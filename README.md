@@ -22,6 +22,8 @@ The model reads; code decides.
 - **Every quote is checked:** an AI point whose quote is not in the request is dropped and counted.
 - **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
 
+More on the design and the main technical decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Run it locally
 
 You need Python 3.12+ and Node 20+.
@@ -44,7 +46,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 23 tests, including the reliability gate
+.venv/bin/python -m pytest          # 26 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 
