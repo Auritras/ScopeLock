@@ -39,3 +39,13 @@ def test_rate_limit(monkeypatch):
     codes = [client.post("/api/review", json={"text": "Need a website for my shop"}).status_code for _ in range(main.LIMIT + 1)]
     assert codes[-1] == 429 and set(codes[:-1]) == {200}
     main._hits.clear()
+
+
+def test_only_scopelock_websites_may_call_the_api():
+    def allowed(origin):
+        r = client.options("/api/review", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+        return r.headers.get("access-control-allow-origin") == origin
+    assert allowed("https://scope-lock-beta.vercel.app")
+    assert allowed("http://localhost:5173")
+    assert not allowed("https://evil.example.com")
+    assert not allowed("https://scope-lock-beta.vercel.app.evil.com")

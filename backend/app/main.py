@@ -34,7 +34,10 @@ MAX_CHARS = 8000
 
 app = FastAPI(title="ScopeLock API", version="0.1.0")
 origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+# The website on Vercel (its production address and its preview links), plus anything listed in CORS_ORIGINS.
+origin_regex = os.getenv("CORS_ORIGIN_REGEX", r"https://scope-lock(-[a-z0-9-]+)?\.vercel\.app")
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_origin_regex=origin_regex,
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 
 class ReviewIn(BaseModel):
