@@ -37,10 +37,9 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 /* The signature moment: red-pen circles draw around vague words, one after another. */
-.pen-circle { position: relative; white-space: pre-wrap; }
-.pen-circle svg { position: absolute; left: -10px; top: -7px; width: calc(100% + 20px); height: calc(100% + 14px); overflow: visible; pointer-events: none; }
-.pen-circle path { fill: none; stroke: var(--color-pen); stroke-width: 2.4; stroke-linecap: round;
-  stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw .55s ease-out forwards; animation-delay: var(--d, 0s); }
+.pen-loops { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pen-loops path { fill: none; stroke: var(--color-pen); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw .55s ease-out forwards; animation-delay: var(--d, 0s); }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 /* Confirmed phrases: a green underline, drawn left to right. */
@@ -66,6 +65,6 @@ h1, h2, h3 { text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
-  .pen-circle path { stroke-dashoffset: 0; }
+  .pen-loops path { stroke-dashoffset: 0; }
   .conf-mark { background-size: 100% 2px; }
 }
