@@ -6,7 +6,7 @@ import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 
 const TBC = 'To be confirmed'
-const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Client reply']]
+const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply']]
 
 export default function Review({ text, data, onNew }) {
   const [tab, setTab] = useState('points')
@@ -77,13 +77,16 @@ export default function Review({ text, data, onNew }) {
   return (
     <div className="min-h-screen">
       <Header>
-        <Ready decided={decided} needed={needed.length} />
         <button onClick={onNew} className="rounded-lg border border-green/30 px-3.5 py-2 text-sm font-semibold text-green hover:bg-green-soft">
           New request
         </button>
       </Header>
 
       <main className="mx-auto grid max-w-6xl gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <ScopeMap title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} fields={needed} decided={decided}
+          questions={questions.length} rounds={rounds.length}
+          onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
+          onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />
         <section aria-labelledby="req-title" className="lg:sticky lg:top-6 lg:self-start">
           <h2 id="req-title" className="font-display text-2xl text-green">The request</h2>
           <p className="mt-1 text-sm text-muted">{data.project_label} · the client’s own words, marked up</p>
@@ -140,23 +143,64 @@ export default function Review({ text, data, onNew }) {
   )
 }
 
-// "Ready: 3 of 10 decided", counting up when the review arrives and as fields are filled in.
-function Ready({ decided, needed }) {
+// A number that counts to its value, so a change (a reply read, a field filled in) is seen happening.
+function Count({ to }) {
   const [shown, setShown] = useState(0)
   useEffect(() => {
-    if (shown === decided) return
-    const t = setTimeout(() => setShown((s) => s + (decided > s ? 1 : -1)), 90)
+    if (shown === to) return
+    const t = setTimeout(() => setShown((s) => s + (to > s ? 1 : -1)), 90)
     return () => clearTimeout(t)
-  }, [shown, decided])
+  }, [shown, to])
+  return <span className="tabular">{shown}</span>
+}
+
+// The page heading from the first thing being made: "Deliverable: logo; Cards" becomes "Logo".
+function titleOf(value = '') {
+  const t = value.split(';')[0].replace(/^[^:]{1,24}:\s*/, '').trim()
+  return t && t[0].toUpperCase() + t.slice(1)
+}
+
+// The scope map: one block per decision this kind of project needs, coloured by where it stands. Clicking a block
+// opens that field in the brief.
+function ScopeMap({ title, fields, decided, questions, rounds, onPick, onAsk }) {
+  const left = fields.length - decided
+  const state = (f) => (f.value.trim() ? 'confirmed' : f.status === 'unclear' ? 'unclear' : 'missing')
+  const look = {
+    confirmed: 'bg-green',
+    unclear: 'bg-[repeating-linear-gradient(-45deg,#8A5A00_0_4px,#C9A35A_4px_8px)]',
+    missing: 'border-2 border-dashed border-pen bg-transparent',
+  }
   return (
-    <div className="hidden items-center gap-3 sm:flex" aria-label={`Ready to start: ${decided} of ${needed} decisions made`}>
-      <div className="flex gap-1" aria-hidden="true">
-        {Array.from({ length: needed }, (_, i) => (
-          <span key={i} className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${i < shown ? 'bg-green' : 'border border-pen bg-transparent'}`} />
-        ))}
+    <section className="lg:col-span-2" aria-labelledby="scope-title">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h1 id="scope-title" className="font-display text-3xl leading-tight text-green sm:text-4xl">{title}</h1>
+          <p className="mt-2 text-lg text-muted">
+            {left === 0
+              ? 'Every decision is settled. The brief is ready to quote on.'
+              : <><span className="font-semibold text-green"><Count to={decided} /> of {fields.length} decisions settled.</span> {left} still open: ask before you quote.</>}
+          </p>
+        </div>
+        {left > 0 && questions > 0 && (
+          <button onClick={onAsk} className="rounded-lg bg-pen px-5 py-3 font-semibold text-white shadow-[0_2px_0_#b8261a] transition-transform hover:-translate-y-px">
+            {rounds ? 'Paste the next reply' : `Ask the ${questions} ${questions === 1 ? 'question' : 'questions'}`}
+          </button>
+        )}
       </div>
-      <span className="tabular text-sm font-semibold text-green">{shown} of {needed} decided</span>
-    </div>
+      <ol className="mt-6 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-5 lg:grid-cols-10" aria-label="Scope map: each decision and where it stands">
+        {fields.map((f) => {
+          const s = state(f)
+          return (
+            <li key={f.decision}>
+              <button onClick={() => onPick(f.decision)} className="group block w-full text-left" aria-label={`${f.label}: ${STATUS[s].label}`}>
+                <span className={`block h-3 rounded-sm transition-colors duration-500 ${look[s]}`} />
+                <span className="mt-1.5 block text-xs leading-snug text-muted group-hover:text-ink">{f.label}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }
 

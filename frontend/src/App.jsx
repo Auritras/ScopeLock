@@ -3,8 +3,15 @@ import { Header } from './Header.jsx'
 import Review from './Review.jsx'
 import { reviewRequest, toJs, wakeServer } from './lib.js'
 import { SAMPLES } from './samples.js'
+import { Specimen } from './Specimen.jsx'
 
 const MAX = 8000
+const LOOP = [
+  ['Paste the request', 'Every phrase is marked confirmed or unclear, and every decision the project needs but the client never mentioned is listed as missing.'],
+  ['Send the questions', 'One per open decision, most important first, as a message or as a link the client fills in on their phone.'],
+  ['Paste the reply', 'Each answer lands in the brief in the client’s words. Answers that are still vague are asked back, quoting them.'],
+  ['Quote with confidence', 'When every decision is settled the brief says Ready, and every line in it points to where the client said it.'],
+]
 
 // Moving between the paste screen and the review is one movement, where the browser supports view transitions.
 const swap = (fn) => (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(fn) : fn())
@@ -48,11 +55,13 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <Header />
-      <main className="mx-auto max-w-3xl px-5 pb-24 pt-10 sm:pt-16">
-        <h1 className="font-display text-4xl leading-[1.05] text-green sm:text-6xl">Paste the client’s message.</h1>
-        <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted">
-          ScopeLock marks what is confirmed, what is unclear and what is missing, quoting the client’s own words,
-          and writes the questions to send back. It never fills a gap with a guess.
+      <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:pt-14">
+       <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+       <div>
+        <h1 className="font-display text-[2.6rem] leading-[1.02] text-green sm:text-6xl">Ask before you build.</h1>
+        <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">
+          Paste the client’s message. ScopeLock marks what is confirmed, what is unclear and what is missing, in the
+          client’s own words, and writes the questions to send back. It never fills a gap with a guess.
         </p>
 
         <form className="mt-8" onSubmit={(e) => { e.preventDefault(); run() }}>
@@ -89,6 +98,22 @@ export default function App() {
             </div>
           </section>
         )}
+       </div>
+       <Specimen />
+       </div>
+
+        <section className="mt-24 border-t-2 border-green pt-8" aria-labelledby="loop">
+          <h2 id="loop" className="font-display text-2xl text-green sm:text-3xl">From a vague message to a brief you can quote on</h2>
+          <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {LOOP.map(([title, body], i) => (
+              <li key={title}>
+                <span className="font-display text-5xl text-pen" aria-hidden="true">{i + 1}</span>
+                <h3 className="mt-2 font-semibold text-green">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         <p className="mt-16 max-w-[62ch] text-sm leading-relaxed text-muted">
           Nothing you paste is stored. Emails and phone numbers are hidden before any AI reads the text, and every point

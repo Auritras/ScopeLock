@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from 'react'
+import { RequestSheet } from './Sheet.jsx'
+
+// The first screen's proof sheet: a real kind of client message is written out, then marked up the way ScopeLock
+// marks every request. It plays once and rests on the finished page. With reduced motion it starts finished.
+const TEXT = 'Hi! Need a site for my bakery, modern look, with online orders. ASAP pls. My nephew will send photos.'
+const MARKS = [
+  ['site for my bakery', 'confirmed'], ['modern look', 'unclear'], ['online orders', 'confirmed'],
+  ['ASAP', 'unclear'], ['My nephew will send photos', 'confirmed'],
+].map(([q, status], i) => ({ id: `s${i}`, status, start: TEXT.indexOf(q), end: TEXT.indexOf(q) + q.length }))
+const NOTES = [
+  ['“modern” like what? ask for 2 examples', 'text-pen-deep'],
+  ['ASAP = which date?', 'text-pen-deep'],
+  ['no budget, no pages, no hosting', 'text-pen-deep'],
+]
+
+export function Specimen() {
+  const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [typed, setTyped] = useState(still ? TEXT.length : 0)
+  const [lit, setLit] = useState(null)
+  const [seen, setSeen] = useState(false)
+  const box = useRef(null)
+  const done = typed >= TEXT.length
+
+  // Start writing only once the sheet is on screen (on a phone it sits below the paste box).
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: 0.4 })
+    io.observe(box.current)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (done || !seen) return
+    const t = setTimeout(() => setTyped((n) => Math.min(TEXT.length, n + 2)), typed === 0 ? 700 : 28)
+    return () => clearTimeout(t)
+  }, [typed, done, seen])
+
+  return (
+    <figure ref={box} className="relative mx-auto w-full max-w-lg lg:mt-6" aria-label="An example: a client request, marked up by ScopeLock">
+      <div className="rotate-[1.2deg]">
+      <div className="rounded-xl border border-line bg-paper shadow-[0_1px_0_#d9cfbf,0_30px_60px_-30px_rgba(15,55,43,.45)]">
+        <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-xs text-muted">
+          <span>From a bakery owner, on WhatsApp</span>
+          <span className="font-mono">9:41</span>
+        </div>
+        {done
+          ? <RequestSheet text={TEXT} points={MARKS} lit={lit} setLit={setLit} frame="" />
+          : (
+            <div className="sheet py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap" aria-hidden="true">
+              {TEXT.slice(0, typed)}<span className="caret" /><span className="text-transparent">{TEXT.slice(typed)}</span>
+            </div>
+          )}
+        <ul className="min-h-[7.5rem] px-5 pb-5 pt-3 font-hand text-[22px] leading-7">
+          {done && NOTES.map(([n, c], i) => (
+            <li key={n} className={`note-in ${c}`} style={{ '--d': `${1.6 + i * 0.45}s` }}>{n}</li>
+          ))}
+        </ul>
+      </div>
+      {done && (
+        <span className="stamp absolute -bottom-5 right-4 inline-block rotate-[-6deg] border-[3px] border-pen bg-bone/90 px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep"
+          style={{ '--d': '3.1s' }}>
+          7 to be confirmed
+        </span>
+      )}
+      </div>
+      <figcaption className="mt-10 max-w-[44ch] text-sm leading-relaxed text-muted">
+        What ScopeLock does to every request: green for what the client actually said, red pen for what two people
+        could read two ways, and a note for every decision nobody mentioned.
+      </figcaption>
+    </figure>
+  )
+}

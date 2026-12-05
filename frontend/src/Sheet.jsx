@@ -7,7 +7,7 @@ export function Chip({ status, label }) {
 }
 
 // The request with its marks: confirmed phrases underlined in green, vague or open phrases circled in red pen.
-export function RequestSheet({ text, points, lit, setLit }) {
+export function RequestSheet({ text, points, lit, setLit, frame = 'mt-4 rounded-xl border border-line' }) {
   const marks = points.filter((p) => p.start >= 0 && p.status !== 'missing').sort((a, b) => a.start - b.start || b.end - a.end)
   const pieces = []
   let at = 0
@@ -31,7 +31,7 @@ export function RequestSheet({ text, points, lit, setLit }) {
   const sheet = useRef(null)
   const loops = usePenLoops(sheet, text, points)
   return (
-    <div ref={sheet} className="sheet relative mt-4 rounded-xl border border-line py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap break-words">
+    <div ref={sheet} className={`sheet relative ${frame} py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap break-words`}>
       {pieces}
       <svg className="pen-loops" aria-hidden="true">
         {loops.map((l, i) => <path key={i} d={l.d} pathLength="100" style={{ '--d': l.delay }} />)}
