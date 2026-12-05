@@ -18,7 +18,12 @@ const swap = (fn) => (document.startViewTransition && !matchMedia('(prefers-redu
 
 export default function App() {
   const [text, setText] = useState(() => sessionStorage.getItem('sl_draft') || '')
-  const [result, setResult] = useState(null) // { text, review }
+  // { text, review }. Kept in this tab's session storage, so a refresh does not lose the review (nothing leaves the browser).
+  const [result, setResult] = useState(() => JSON.parse(sessionStorage.getItem('sl_result') || 'null'))
+  useEffect(() => {
+    if (result) sessionStorage.setItem('sl_result', JSON.stringify(result))
+    else { sessionStorage.removeItem('sl_result'); sessionStorage.removeItem('sl_state') }
+  }, [result])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [waiting, setWaiting] = useState(0) // seconds spent waiting for a sleeping server

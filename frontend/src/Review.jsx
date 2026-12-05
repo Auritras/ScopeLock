@@ -10,16 +10,21 @@ const TBC = 'To be confirmed'
 const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply']]
 
 export default function Review({ text, data, onNew }) {
-  const [tab, setTab] = useState('points')
+  // Edits and replies are kept in this tab's session storage with the review, so a refresh loses nothing.
+  const saved = useRef(JSON.parse(sessionStorage.getItem('sl_state') || 'null')).current
+  const [tab, setTab] = useState(saved?.tab ?? 'points')
   const [lit, setLit] = useState(null) // the point whose quote is lit up
   const [toast, setToast] = useState(null) // { msg, undo? }
   const timer = useRef(null)
   // The brief is editable; a field the user fills in counts as decided.
-  const [fields, setFields] = useState(() => data.brief.map((b) => ({ ...b, value: b.value === TBC ? '' : b.value, replies: [] })))
-  const [checklist, setChecklist] = useState(data.checklist)
-  const [questions, setQuestions] = useState(data.questions)
-  const [asked, setAsked] = useState(() => new Set(data.questions.map((_, i) => i)))
-  const [rounds, setRounds] = useState([]) // [{ reply, result }]: each reply the client sent
+  const [fields, setFields] = useState(() => saved?.fields ?? data.brief.map((b) => ({ ...b, value: b.value === TBC ? '' : b.value, replies: [] })))
+  const [checklist, setChecklist] = useState(saved?.checklist ?? data.checklist)
+  const [questions, setQuestions] = useState(saved?.questions ?? data.questions)
+  const [asked, setAsked] = useState(() => new Set(saved?.asked ?? data.questions.map((_, i) => i)))
+  const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
+  useEffect(() => {
+    sessionStorage.setItem('sl_state', JSON.stringify({ tab, fields, checklist, questions, asked: [...asked], rounds }))
+  }, [tab, fields, checklist, questions, asked, rounds])
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
   const open = needed.filter((f) => !f.value.trim())
