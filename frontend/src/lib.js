@@ -1,14 +1,34 @@
 // Small helpers: the API call, positions, copying.
 
-export async function reviewRequest(text, signal) {
-  const r = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/review`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text }),
-    signal,
-  }).catch(() => {
-    throw new Error('Could not reach the ScopeLock server. Check your connection, or wait a moment if it is waking up.')
-  })
+const API = import.meta.env.VITE_API_URL || ''
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// The free server sleeps when nobody has used it for a while and takes up to a minute to wake.
+// Start waking it as soon as the page opens, so it is usually ready by the time someone pastes.
+export function wakeServer() {
+  fetch(`${API}/api/health`).catch(() => {})
+}
+
+// One review. While the server is waking (no answer, or 502/503/504 from the host), keep trying for about
+// a minute and tell the page, so it can say so instead of failing.
+export async function reviewRequest(text, signal, onWaiting = () => {}) {
+  const started = Date.now()
+  let r
+  for (let attempt = 0; ; attempt++) {
+    r = await fetch(`${API}/api/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal,
+    }).catch((e) => (e.name === 'AbortError' ? Promise.reject(e) : null))
+    const waking = !r || [502, 503, 504].includes(r.status)
+    if (!waking) break
+    if (Date.now() - started > 75000) {
+      throw new Error('The ScopeLock server did not answer. Check your connection and try again.')
+    }
+    onWaiting(Math.round((Date.now() - started) / 1000))
+    await sleep(attempt < 3 ? 2000 : 4000)
+  }
   const body = await r.json().catch(() => ({}))
   if (!r.ok) {
     const d = body.detail

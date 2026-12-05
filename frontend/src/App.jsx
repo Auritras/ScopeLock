@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
 import Review from './Review.jsx'
-import { reviewRequest, toJs } from './lib.js'
+import { reviewRequest, toJs, wakeServer } from './lib.js'
 import { SAMPLES } from './samples.js'
 
 const MAX = 8000
@@ -11,7 +11,10 @@ export default function App() {
   const [result, setResult] = useState(null) // { text, review }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [waiting, setWaiting] = useState(0) // seconds spent waiting for a sleeping server
   const running = useRef(null)
+
+  useEffect(() => { wakeServer() }, [])
 
   // A request being typed survives a refresh (this browser tab only; nothing is sent until "Review").
   useEffect(() => { sessionStorage.setItem('sl_draft', text) }, [text])
@@ -21,11 +24,12 @@ export default function App() {
     if (busy) return // one review at a time: a double click never runs it twice
     if (t.length < 8) return setError('Paste the client’s full message: there is not enough here to review.')
     setError('')
+    setWaiting(0)
     setBusy(true)
     running.current?.abort()
     running.current = new AbortController()
     try {
-      const review = await reviewRequest(t, running.current.signal)
+      const review = await reviewRequest(t, running.current.signal, setWaiting)
       review.points = toJs(t, review.points)
       setResult({ text: t, review })
       window.scrollTo({ top: 0 })
@@ -57,7 +61,7 @@ export default function App() {
               placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
               className="block min-h-64 w-full resize-y bg-transparent py-[7px] pl-14 pr-5 font-mono text-[17px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
           </div>
-          {busy ? <Reading /> : (
+          {busy ? <Reading waiting={waiting} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
               <button type="submit" className="rounded-lg bg-pen px-6 py-3 text-base font-semibold text-white shadow-[0_2px_0_#b8261a] transition-transform hover:-translate-y-px active:translate-y-px">
                 Review request
@@ -92,10 +96,14 @@ export default function App() {
   )
 }
 
-function Reading() {
+function Reading({ waiting }) {
   return (
     <div className="mt-5" role="status" aria-live="polite">
-      <p className="font-medium text-green">Reading the request: checking every phrase against the client’s words…</p>
+      <p className="font-medium text-green">
+        {waiting
+          ? `Waking the server (free hosting sleeps when idle): ${waiting}s. This happens once, then it is quick.`
+          : 'Reading the request: checking every phrase against the client’s words…'}
+      </p>
       <div className="mt-3 grid gap-2" aria-hidden="true">
         {[92, 76, 84].map((w) => <div key={w} className="skeleton h-3 rounded" style={{ width: `${w}%` }} />)}
       </div>
