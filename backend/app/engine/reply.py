@@ -84,16 +84,28 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
         info["note"] = str(e)
 
     # --- 4a: without the AI (or where it found nothing), the sentence that talks about each open decision
+    # The client page sends one "Topic: answer" line per question; those are read first and exactly.
+    for m in re.finditer(r"^[ \t]*([^:\n]{2,40}):[ \t]*(\S[^\n]*)$", reply, re.M):
+        d = next((k for k in asked if DECISIONS[k][0].lower() == m.group(1).strip().lower()), None)
+        if d and d not in found:
+            a, b = m.start(2), m.end(2)
+            while b > a and reply[b - 1].isspace():
+                b -= 1
+            found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered", value=f"{DECISIONS[d][0]}: {reply[a:b]}",
+                              quote=reply[a:b], start=a, end=b)
     mentions = find_mentions(reply, asked)
     for d in asked:
-        if d in found or not mentions.get(d):
+        if d in found:
             continue
-        h = mentions[d][0]
-        a, b = _sentence_span(reply, h.start, h.end)
-        if "#" in masked.text[a:b]:
-            a, b = h.start, h.end
-        found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered", value=reply[a:b],
-                          quote=reply[a:b], start=a, end=b)
+        for h in mentions.get(d, []):
+            a, b = _sentence_span(reply, h.start, h.end)
+            if reply[a:b].rstrip().endswith(":"):
+                continue   # a heading ("Here are my answers:"), not an answer
+            if "#" in masked.text[a:b]:
+                a, b = h.start, h.end
+            found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered", value=reply[a:b],
+                              quote=reply[a:b], start=a, end=b)
+            break
 
     # --- 4b: a vague word inside an answer makes it unclear, with a measurable follow-up
     vague = []

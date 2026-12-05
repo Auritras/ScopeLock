@@ -76,6 +76,17 @@ def test_a_vague_answer_stays_unclear_with_a_sharper_question():
     assert all(f["decision"] != "budget" or a["budget"].status != "answered" for f in r.followups)
 
 
+def test_answers_sent_from_the_client_page_are_read_line_by_line(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    msg = ("Here are my answers about the website project:\n\nPages: Home, menu and contact\n"
+           "Budget: 25,000 rupees\nWhat counts as done: when I approve the final pages")
+    a = by(read_reply(msg, ["pages", "budget", "done", "deadline"]))
+    assert a["pages"].value == "Pages: Home, menu and contact" and msg[a["pages"].start:a["pages"].end] == "Home, menu and contact"
+    assert a["budget"].quote == "25,000 rupees"
+    assert a["done"].status == "answered"
+    assert a["deadline"].status == "open"
+
+
 def test_contact_details_never_reach_the_ai():
     seen = {}
 
