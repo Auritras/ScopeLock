@@ -6,6 +6,13 @@ import { SAMPLES } from './samples.js'
 import { Specimen } from './Specimen.jsx'
 
 const MAX = 8000
+// The held-out scores with the AI, as reported in the README (evals/holdout.json, `python -m evals.run --set holdout --mode ai`).
+const SCORES = [
+  [0, 15, 'requests with a quote that was not in the client’s words. Every quote the AI gives is checked in code.'],
+  [17, 19, 'vague phrases caught, like “sleek”, “ASAP” or “not too expensive”.'],
+  [58, 65, 'missing decisions caught: the budget, the deadline, what counts as done, and the rest.'],
+  [2, 60, 'decisions shown as missing when the client had in fact settled them.'],
+]
 const LOOP = [
   ['Paste the request', 'Every phrase is marked confirmed or unclear, and every decision the project needs but the client never mentioned is listed as missing.'],
   ['Send the questions', 'One per open decision, most important first, as a message or as a link the client fills in on their phone.'],
@@ -118,6 +125,30 @@ export default function App() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="mt-20" aria-labelledby="scores">
+          <h2 id="scores" className="font-display text-2xl text-green sm:text-3xl">Tested on requests it had never seen</h2>
+          <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
+            15 hand-marked client requests, frozen before ScopeLock was first run on them and never tuned on. With the AI reading:
+          </p>
+          <dl className="mt-8 grid gap-x-8 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
+            {SCORES.map(([n, of, what]) => (
+              <div key={what}>
+                <dt className="sr-only">{what}</dt>
+                <dd>
+                  <span className="font-display text-4xl text-green">{n}</span>
+                  <span className="ml-1.5 text-lg text-muted">of {of}</span>
+                  <p className="mt-2 max-w-[28ch] text-sm leading-relaxed">{what}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 max-w-[70ch] text-sm leading-relaxed text-muted">
+            Our own team wrote and marked the test requests, so this is not an independent test. The method, the scores
+            without the AI, and every caveat are in the{' '}
+            <a className="font-semibold text-green underline underline-offset-2" href="https://github.com/Auritras/ScopeLock#tests-and-the-reliability-score" target="_blank" rel="noreferrer">repository</a>.
+          </p>
         </section>
 
         <p className="mt-16 max-w-[62ch] text-sm leading-relaxed text-muted">
