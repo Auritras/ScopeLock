@@ -153,7 +153,7 @@ function Legend() {
     <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
       <li><span className="mr-1.5 inline-block h-0.5 w-5 align-middle bg-green" />Confirmed</li>
       <li><span className="mr-1.5 inline-block h-3 w-5 rounded-full border-2 align-middle border-pen" />Unclear</li>
-      <li>Missing items are listed on the right</li>
+      <li>Missing items are listed in the review</li>
     </ul>
   )
 }
@@ -184,14 +184,14 @@ function Points({ points, lit, setLit }) {
   return (
     <div className="grid gap-8">
       <p className="text-muted">
-        {groups.map(([s, ps]) => `${ps.length} ${STATUS[s].label.toLowerCase()}`).join(', ')}. Hover a point to see the words it comes from.
+        {groups.map(([s, ps]) => `${ps.length} ${STATUS[s].label.toLowerCase()}`).join(', ')}. Point at or tap an item to light up the words it comes from.
       </p>
       {groups.map(([s, ps]) => ps.length > 0 && (
         <section key={s} aria-label={STATUS[s].label}>
           <h3 className={`font-display text-xl ${STATUS[s].text}`}>{STATUS[s].label}</h3>
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {ps.map((p) => (
-              <li key={p.id} onMouseEnter={() => setLit(p.id)} onMouseLeave={() => setLit(null)}
+              <li key={p.id} onMouseEnter={() => setLit(p.id)} onMouseLeave={() => setLit(null)} onClick={() => setLit(lit === p.id ? null : p.id)}
                 className={`py-4 transition-colors ${lit === p.id ? 'bg-paper' : ''}`}>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <Chip status={p.status} />
