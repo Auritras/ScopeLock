@@ -44,7 +44,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 21 tests, including the reliability gate
+.venv/bin/python -m pytest          # 23 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 
@@ -52,8 +52,9 @@ cd backend
 marked by hand: which decisions it settles, which it leaves missing, and which vague words it uses. CI runs them on
 every push and fails if ScopeLock quotes something that is not in a request or its scores drop.
 
-Current score (code checks only): 78/78 missing decisions caught, 0 wrongly shown as missing, 28/28 vague words,
-20/20 project types, 0 quotes not in the request. **Caution:** the word lists were tuned on these same requests, so
+Current score, the same with code checks only and with the AI reading (`--mode ai`): 78/78 missing decisions caught,
+0 wrongly shown as missing, 28/28 vague words, 20/20 project types, and 0 quotes not in the request (the AI's
+quotes were all verified on all 20). **Caution:** the word lists were tuned on these same requests, so
 this is not yet a fair test of new requests. A held-out set, written by someone who did not write the word lists,
 is next.
 

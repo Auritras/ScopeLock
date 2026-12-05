@@ -8,6 +8,7 @@
 
 The model reads; code decides.
 """
+import re
 from dataclasses import asdict, dataclass, field
 
 from . import ai
@@ -16,6 +17,8 @@ from .knowledge import DECISIONS, PROJECT_TYPES
 from .text import find_quote, mask_contacts, sentence_around
 
 TBC = "To be confirmed"
+# "Call me", "email me", "WhatsApp me": contact instructions, never brief requirements.
+CONTACT = re.compile(r"\b(call|email|e-mail|mail|contact|reach|whatsapp|message|ping|dm)\b(\s+(me|us))?", re.I)
 
 
 @dataclass
@@ -87,6 +90,9 @@ def review(text: str, *, post=None) -> Review:
                 continue
             if decision not in DECISIONS and decision != "other":
                 decision = "other"
+            if decision == "other" and CONTACT.search(quote):
+                ai_info["dropped"] += 1   # how to reach the client is not a project requirement
+                continue
             if span in seen:
                 ai_info["dropped"] += 1
                 continue
@@ -98,7 +104,9 @@ def review(text: str, *, post=None) -> Review:
 
     # --- 2: vague words are always Unclear, with a measurable question (code's own finding)
     for hit, decision, question in code.vague:
-        covered = next((p for p in points if p.start <= hit.start and hit.end <= p.end), None)
+        # A vague word inside a point about the same decision makes that point unclear. Inside a point about
+        # another decision (e.g. "professional" inside the deliverable), it still gets its own Unclear point.
+        covered = next((p for p in points if p.start <= hit.start and hit.end <= p.end and p.decision == decision), None)
         if covered:
             covered.status = "unclear"     # a vague word inside a "confirmed" phrase makes it unclear
             covered.question = question
@@ -109,7 +117,8 @@ def review(text: str, *, post=None) -> Review:
     # --- the deliverable, if the AI did not name it
     if not any(p.decision == "deliverable" and p.status == "confirmed" for p in points) and code.type_hit:
         h = code.type_hit
-        add(status="confirmed", decision="deliverable", title=f"A {label.lower()}", quote=h.word, start=h.start, end=h.end)
+        article = "An" if label[0].lower() in "aeiou" else "A"
+        add(status="confirmed", decision="deliverable", title=f"{article} {label.lower()}", quote=h.word, start=h.start, end=h.end)
 
     # --- each needed decision: settled, open, or missing
     for d in needed:

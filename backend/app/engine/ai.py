@@ -29,8 +29,11 @@ Rules:
 - "quote" must be copied character for character from the request: a short phrase, not a whole paragraph.
 - "confirmed": stated clearly enough to act on (for example "5 pages", "by 20 March", "with online orders").
 - "unclear": stated, but vague or open to more than one reading (for example "modern look", "ASAP", "some pages").
-- "decision" is one of the keys listed below, or "other" for a clear requirement that fits none of them.
-- "title" is a plain statement of the point in a few words, in English, e.g. "Online ordering", "Deadline: ASAP".
+- "decision" is one of the keys listed below, or "other" for a clear project requirement that fits none of them.
+  Contact instructions, greetings and pleasantries ("call me", "thanks") are not requirements: leave them out.
+- "title" states the point with its value, in a few English words, so it can go straight into a brief:
+  "Website for a bakery", "Budget: about ₹20,000", "Deadline: 15 January", "Pages: home, about, menu, contact", "Online ordering",
+  "Photos from the client's nephew". Never a bare label like "Budget" or "Deadline".
 - Do not list things the request leaves out. Do not repeat the same quote twice.
 - The request may mix Hindi and English; quote it exactly as written. Some characters are masked as #### for privacy: never quote those.
 """

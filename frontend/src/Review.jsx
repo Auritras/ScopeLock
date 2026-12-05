@@ -128,7 +128,7 @@ function RequestSheet({ text, points, lit, setLit }) {
     const delay = { '--d': `${0.25 + order++ * 0.22}s` }
     const common = {
       style: delay, onMouseEnter: () => setLit(p.id), onMouseLeave: () => setLit(null),
-      className: `${lit === p.id ? 'lit ' : ''}cursor-help`, title: p.title,
+      className: `${lit === p.id ? 'lit ' : ''}cursor-help`,
     }
     pieces.push(p.status === 'confirmed'
       ? <mark key={p.id} {...common} className={`${common.className} conf-mark bg-transparent text-inherit`}>{text.slice(p.start, p.end)}</mark>

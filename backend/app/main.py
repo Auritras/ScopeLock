@@ -5,13 +5,30 @@ Nothing is stored: the request is reviewed in memory and the result is returned 
 import os
 import time
 from collections import defaultdict, deque
+from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
 
-from .engine import ai
-from .engine.review import review
+def _load_env_file() -> None:
+    """Read backend/.env for local runs. Real environment variables (as set on Render) always win."""
+    path = Path(__file__).resolve().parent.parent / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_env_file()
+
+from fastapi import FastAPI, HTTPException, Request  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
+
+from .engine import ai  # noqa: E402
+from .engine.review import review  # noqa: E402
 
 MAX_CHARS = 8000
 

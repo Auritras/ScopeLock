@@ -122,3 +122,19 @@ def test_hinglish_vague_words(monkeypatch):
     r = review("Bhai ek website chahiye, jaldi, aur sasta hona chahiye")
     words = {p.quote.lower() for p in r.points if p.status == "unclear"}
     assert {"jaldi", "sasta"} <= words
+
+
+def test_contact_instructions_are_not_requirements():
+    r = review("Logo for my cafe, call me tomorrow.", post=fake_ai([
+        {"status": "confirmed", "decision": "other", "title": "Contact: call me", "quote": "call me"},
+        {"status": "confirmed", "decision": "deliverable", "title": "Logo for a cafe", "quote": "Logo for my cafe"},
+    ]))
+    assert not any(p.decision == "other" for p in r.points) and r.ai["dropped"] == 1
+
+
+def test_a_vague_word_inside_another_decision_still_gets_its_own_question():
+    r = review("Need a professional video for our company, high quality, ASAP.", post=fake_ai([
+        {"status": "confirmed", "decision": "deliverable", "title": "Company video", "quote": "professional video for our company, high quality"},
+    ]))
+    assert any(p.decision == "done" and p.status == "unclear" and p.quote == "high quality" for p in r.points)
+    assert any(p.decision == "deliverable" and p.status == "confirmed" for p in r.points)

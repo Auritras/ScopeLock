@@ -48,7 +48,7 @@ def score(mode: str = "code") -> dict:
                 tot["problems"].append(f"{c['id']}: {d} is in the request but shown as Missing")
         for w in c["vague"]:
             tot["vague"] += 1
-            if w.lower() in unclear:
+            if any(w.lower() in q for q in unclear):   # flagged on its own, or inside an Unclear phrase
                 tot["vague_caught"] += 1
             else:
                 tot["problems"].append(f"{c['id']}: vague word \"{w}\" not flagged")
