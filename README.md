@@ -36,7 +36,11 @@ The model reads; code decides.
    proposes an answer per decision with the client's exact words, and code drops any quote that is not in the reply,
    marks vague answers unclear and asks them back quoting the client. Each answer lands in the brief, labelled
    "from the client's reply".
-4. **Repeat until every decision is settled** and the brief says it is ready.
+4. **Repeat until every decision is settled** and the brief says it is ready. Print it or save it as a PDF: every
+   agreed line quotes the client, and anything still open says "To be confirmed".
+
+Every sample request comes with two client replies, so the whole loop can be tried in a few clicks. A refresh keeps
+the review, every edit and every reply round (in that browser tab only).
 
 More on the design and the main technical decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -62,7 +66,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 34 tests, including the reliability gate
+.venv/bin/python -m pytest          # 36 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 
