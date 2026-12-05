@@ -1,0 +1,133 @@
+"""The client's reply: which open decisions it settles, in the client's exact words.
+
+Same rule as the review: the model reads, code decides.
+  1. Clean    mask emails and phone numbers in the reply
+  2. AI       the model proposes an answer per open decision, each with the exact words it relies on
+  3. Verify   an answer whose quote is not in the reply, or that is about a decision nobody asked, is dropped
+  4. Code     a vague word inside an answer makes it unclear; without the AI, code finds the sentence that
+              talks about each open decision
+  5. Build    every open decision comes back answered, unclear (with a sharper follow-up) or still open
+"""
+import re
+from dataclasses import asdict, dataclass, field
+
+from . import ai
+from .checks import _words, find_mentions
+from .knowledge import DECISIONS, VAGUE
+from .text import find_quote, mask_contacts
+
+
+@dataclass
+class Answer:
+    decision: str
+    label: str
+    status: str            # answered | unclear | open
+    value: str = ""        # the answer as a brief line ("Deadline: 15 January")
+    quote: str = ""        # the client's exact words ("" when still open)
+    start: int = -1
+    end: int = -1
+    question: str = ""     # what to ask next (unclear and open)
+    source: str = "code"   # code | ai
+
+
+@dataclass
+class ReplyResult:
+    answers: list[Answer] = field(default_factory=list)
+    followups: list[dict] = field(default_factory=list)
+    settled: int = 0
+    ai: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+_END = re.compile(r"[.!?](?=\s|$)|\n")   # a full stop ends a sentence only before a space: "bakery.in" stays whole
+
+
+def _sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
+    left = max([m.end() for m in _END.finditer(text, 0, start)], default=0)
+    m = _END.search(text, end)
+    right = m.start() if m else len(text)
+    while left < right and text[left].isspace():
+        left += 1
+    while right > left and text[right - 1].isspace():
+        right -= 1
+    return left, right
+
+
+def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResult:
+    reply = reply.replace("\r\n", "\n")
+    asked = [d for d in dict.fromkeys(open_decisions) if d in DECISIONS]
+    masked = mask_contacts(reply)
+    found: dict[str, Answer] = {}
+    info = {"used": False, "model": ai.MODEL, "provider": ai.PROVIDER, "proposed": 0, "dropped": 0,
+            "masked": masked.count, "note": ""}
+
+    # --- 2 + 3: the AI's answers, kept only if the quote is really in the reply
+    try:
+        proposed = ai.read_reply(masked.text, asked, post=post) if asked else []
+        info.update(used=True, proposed=len(proposed))
+        for a in proposed:
+            decision = str(a.get("decision", "")).lower()
+            status = str(a.get("status", "")).lower()
+            value = str(a.get("value", "")).strip()[:160]
+            quote = str(a.get("quote", ""))
+            span = find_quote(masked.text, quote) if quote else None
+            if (decision not in asked or decision in found or status not in ("answered", "unclear") or not value
+                    or span is None or "#" in masked.text[span[0]:span[1]]):
+                info["dropped"] += 1
+                continue
+            found[decision] = Answer(decision=decision, label=DECISIONS[decision][0], status=status, value=value,
+                                     quote=reply[span[0]:span[1]], start=span[0], end=span[1],
+                                     question=DECISIONS[decision][2] if status == "unclear" else "", source="ai")
+    except ai.AIError as e:
+        info["note"] = str(e)
+
+    # --- 4a: without the AI (or where it found nothing), the sentence that talks about each open decision
+    mentions = find_mentions(reply, asked)
+    for d in asked:
+        if d in found or not mentions.get(d):
+            continue
+        h = mentions[d][0]
+        a, b = _sentence_span(reply, h.start, h.end)
+        if "#" in masked.text[a:b]:
+            a, b = h.start, h.end
+        found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered", value=reply[a:b],
+                          quote=reply[a:b], start=a, end=b)
+
+    # --- 4b: a vague word inside an answer makes it unclear, with a measurable follow-up
+    vague = []
+    for word in sorted(VAGUE, key=len, reverse=True):
+        for h in _words(reply, [word]):
+            vague.append((h, VAGUE[word][1]))
+    for ans in found.values():
+        hit = next((q for h, q in vague if ans.start <= h.start and h.end <= ans.end), None)
+        if hit and ans.status == "answered":
+            ans.status, ans.question = "unclear", hit
+    # a vague word about a decision the reply otherwise leaves open ("make it look nice") still counts as an answer, an unclear one
+    for word in VAGUE:
+        d, q = VAGUE[word]
+        if d in asked and d not in found:
+            hits = _words(reply, [word])
+            if hits:
+                a, b = _sentence_span(reply, hits[0].start, hits[0].end)
+                if "#" in masked.text[a:b]:
+                    a, b = hits[0].start, hits[0].end
+                found[d] = Answer(decision=d, label=DECISIONS[d][0], status="unclear", value=reply[a:b],
+                                  quote=reply[a:b], start=a, end=b, question=q)
+    # an unclear answer is asked back with the client's own words, so they see what was not enough
+    for ans in found.values():
+        if ans.status == "unclear" and ans.quote and not ans.question.startswith("You wrote"):
+            q = ans.quote if len(ans.quote) <= 60 else ans.quote[:57].rstrip() + "…"
+            ans.question = f"You wrote “{q}”. {ans.question}"
+
+    # --- 5: every open decision comes back, in the order of how much it matters
+    answers = [found.get(d) or Answer(decision=d, label=DECISIONS[d][0], status="open", question=DECISIONS[d][2])
+               for d in asked]
+    answers.sort(key=lambda x: ({"answered": 0, "unclear": 1, "open": 2}[x.status], -DECISIONS[x.decision][4]))
+    followups = [{"text": x.question, "decision": x.decision, "about": x.quote if x.quote and len(x.quote) < 40 else x.label,
+                  "priority": "high" if DECISIONS[x.decision][4] >= 3 else "normal"}
+                 for x in sorted([x for x in answers if x.status != "answered"],
+                                 key=lambda x: (-DECISIONS[x.decision][4], x.status == "unclear"))]
+    return ReplyResult(answers=answers, followups=followups[:8],
+                       settled=sum(1 for x in answers if x.status == "answered"), ai=info)

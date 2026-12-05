@@ -52,8 +52,8 @@ class AIError(Exception):
     pass
 
 
-def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[dict]:
-    """The model's proposed points. `post` lets tests stand in for the network."""
+def _chat(system: str, user: str, key_name: str, *, post=None) -> list[dict]:
+    """One JSON-mode call; returns the list under `key_name`. `post` lets tests stand in for the network."""
     key = api_key()
     if not key:
         raise AIError("No AI key is set, so only the code checks ran.")
@@ -61,7 +61,7 @@ def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[d
         "model": MODEL,
         "temperature": 0,
         "response_format": {"type": "json_object"},
-        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _prompt(masked_text, decisions)}],
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
     }
     try:
         if post:
@@ -81,11 +81,41 @@ def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[d
             r.raise_for_status()
             data = r.json()
         content = data["choices"][0]["message"]["content"]
-        points = json.loads(content).get("points", [])
+        items = json.loads(content).get(key_name, [])
     except AIError:
         raise
     except Exception as e:  # network, bad JSON, unexpected shape: never break the review
         raise AIError(f"The AI reading did not complete ({type(e).__name__}), so only the code checks ran.") from e
-    if not isinstance(points, list):
+    if not isinstance(items, list):
         raise AIError("The AI reading came back in the wrong shape, so only the code checks ran.")
-    return [p for p in points if isinstance(p, dict)]
+    return [p for p in items if isinstance(p, dict)]
+
+
+def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[dict]:
+    """The model's proposed points for a request."""
+    return _chat(SYSTEM, _prompt(masked_text, decisions), "points", post=post)
+
+
+REPLY_SYSTEM = """A freelancer asked a client some questions about a project. You read the client's reply and say which
+open decisions it answers.
+
+Return JSON: {"answers": [{"decision": "<key>", "status": "answered" | "unclear", "value": "<short statement>", "quote": "<exact words>"}]}
+
+Rules:
+- Only use the decision keys listed. At most one answer per decision. Leave out decisions the reply does not address.
+- "quote" must be copied character for character from the reply: the shortest phrase that carries the answer.
+- "answered": clear enough to act on (a date, an amount, a number, a named list, a yes or no).
+- "unclear": the reply talks about it but stays vague, subjective or hedged ("soon", "not too expensive",
+  "something nice", "maybe 3 or 4", "flexible").
+- "value" states the answer with its value, in a few English words, ready for a brief: "Deadline: 15 January",
+  "Budget: ₹25,000", "Pages: home, menu, contact", "Two rounds of changes". Never a bare label.
+- Never guess. Never add details the client did not write.
+- The reply may mix Hindi and English; quote it exactly as written. Some characters are masked as #### for privacy: never quote those.
+"""
+
+
+def read_reply(masked_reply: str, decisions: list[str], *, post=None) -> list[dict]:
+    """The model's proposed answers in a client's reply, for the given open decisions."""
+    keys = "\n".join(f"- {k}: {DECISIONS[k][0]}. We asked: {DECISIONS[k][2]}" for k in decisions)
+    user = f"Open decision keys:\n{keys}\n\nThe client's reply:\n<<<\n{masked_reply}\n>>>"
+    return _chat(REPLY_SYSTEM, user, "answers", post=post)

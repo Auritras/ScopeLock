@@ -28,6 +28,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from .engine import ai  # noqa: E402
+from .engine.reply import read_reply  # noqa: E402
 from .engine.review import review  # noqa: E402
 
 MAX_CHARS = 8000
@@ -73,3 +74,17 @@ def post_review(body: ReviewIn, request: Request):
         raise HTTPException(422, "Paste the client's full message: there is not enough here to review.")
     _limit(request.client.host if request.client else "unknown")
     return review(text).to_dict()
+
+
+class ReplyIn(BaseModel):
+    reply: str = Field(min_length=1, max_length=MAX_CHARS)
+    open: list[str] = Field(min_length=1, max_length=40)   # the decisions still open in the brief
+
+
+@app.post("/api/reply")
+def post_reply(body: ReplyIn, request: Request):
+    text = body.reply.strip()
+    if len(text) < 2:
+        raise HTTPException(422, "Paste the client's reply: there is nothing here to read.")
+    _limit(request.client.host if request.client else "unknown")
+    return read_reply(text, body.open).to_dict()

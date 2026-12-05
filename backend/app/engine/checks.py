@@ -66,16 +66,24 @@ def run_checks(text: str) -> CodeResult:
             taken.append((h.start, h.end))
             res.vague.append((h, decision, question))
     res.vague.sort(key=lambda v: v[0].start)
-    # where each needed decision is talked about (code's own evidence; the AI adds quotes on top)
-    for d in res.decisions:
-        words = DECISIONS[d][3]
+    res.mentions = find_mentions(text, res.decisions)
+    return res
+
+
+def find_mentions(text: str, decisions: list[str]) -> dict[str, list[Hit]]:
+    """Where each decision is talked about (code's own evidence; the AI adds quotes on top)."""
+    out: dict[str, list[Hit]] = {}
+    for d in decisions:
+        words = DECISIONS[d][3] if d in DECISIONS else []
         if words:
-            res.mentions[d] = _words(text, words)
+            out[d] = _words(text, words)
     # concrete dates and money are strong evidence on their own
     for m in re.finditer(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"
                          r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b"
                          r"|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b", text, re.I):
-        res.mentions.setdefault("deadline", []).append(Hit(m.start(), m.end(), m.group(0)))
+        out.setdefault("deadline", []).append(Hit(m.start(), m.end(), m.group(0)))
     for m in re.finditer(r"(?:₹|rs\.?|inr|\$)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakh|l)?\b|\b\d[\d,]*\s?(?:k|lakh|rupees|rs)\b", text, re.I):
-        res.mentions.setdefault("budget", []).append(Hit(m.start(), m.end(), m.group(0)))
-    return res
+        out.setdefault("budget", []).append(Hit(m.start(), m.end(), m.group(0)))
+    for d in out:
+        out[d].sort(key=lambda h: h.start)
+    return out

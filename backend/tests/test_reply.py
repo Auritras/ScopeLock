@@ -1,0 +1,96 @@
+"""The client's reply: answers land on the right open decision, quoted exactly; vague answers stay open."""
+import json
+import os
+
+import pytest
+
+os.environ["RATE_LIMITS"] = "off"
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.engine.reply import read_reply  # noqa: E402
+from app.main import app  # noqa: E402
+
+OPEN = ["pages", "budget", "deadline", "done", "revisions", "hosting", "style"]
+REPLY = "Home, menu, about and contact pages. Budget is ₹25,000. We need it by 15 January. Two rounds of changes is fine."
+
+
+def fake_ai(answers):
+    def post(payload):
+        assert payload["temperature"] == 0 and payload["response_format"] == {"type": "json_object"}
+        return {"choices": [{"message": {"content": json.dumps({"answers": answers})}}]}
+    return post
+
+
+@pytest.fixture(autouse=True)
+def key(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+
+
+def by(result):
+    return {a.decision: a for a in result.answers}
+
+
+def test_answers_are_quoted_exactly_and_invented_ones_dropped():
+    r = read_reply(REPLY, OPEN, post=fake_ai([
+        {"decision": "budget", "status": "answered", "value": "Budget: ₹25,000", "quote": "₹25,000"},
+        {"decision": "deadline", "status": "answered", "value": "Deadline: 15 January", "quote": "by 15 January"},
+        {"decision": "hosting", "status": "answered", "value": "Hosting on GoDaddy", "quote": "GoDaddy hosting"},  # invented
+        {"decision": "features", "status": "answered", "value": "Login", "quote": "menu"},                       # not asked
+    ]))
+    a = by(r)
+    assert a["budget"].status == "answered" and REPLY[a["budget"].start:a["budget"].end] == "₹25,000"
+    assert a["deadline"].value == "Deadline: 15 January"
+    assert a["hosting"].status == "open" and a["hosting"].question
+    assert "features" not in a
+    assert r.ai["dropped"] == 2
+
+
+def test_without_ai_code_finds_the_sentence_for_each_decision(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = read_reply(REPLY, OPEN)
+    a = by(r)
+    assert r.ai["used"] is False
+    assert a["budget"].status == "answered" and a["budget"].quote == "Budget is ₹25,000"
+    assert a["deadline"].status == "answered" and "15 January" in a["deadline"].quote
+    assert a["revisions"].status == "answered"
+    assert a["done"].status == "open"
+
+
+def test_a_vague_word_about_an_open_decision_is_asked_back_in_the_clients_words(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = read_reply("Domain we already have (bakery.in). Just make it look nice.", ["hosting", "style"])
+    a = by(r)
+    assert a["hosting"].quote == "Domain we already have (bakery.in)"
+    assert a["style"].status == "unclear" and a["style"].question.startswith("You wrote “Just make it look nice”")
+
+
+def test_a_vague_answer_stays_unclear_with_a_sharper_question():
+    reply = "Budget is flexible. Make it look modern."
+    r = read_reply(reply, ["budget", "style"], post=fake_ai([
+        {"decision": "style", "status": "answered", "value": "Modern look", "quote": "Make it look modern"},
+    ]))
+    a = by(r)
+    assert a["style"].status == "unclear" and "modern" in a["style"].question
+    assert r.settled == sum(1 for x in r.answers if x.status == "answered")
+    assert all(f["decision"] != "budget" or a["budget"].status != "answered" for f in r.followups)
+
+
+def test_contact_details_never_reach_the_ai():
+    seen = {}
+
+    def post(payload):
+        seen["text"] = payload["messages"][1]["content"]
+        return {"choices": [{"message": {"content": json.dumps({"answers": []})}}]}
+    read_reply("Budget ₹10,000. Call me on 98765 43210 or mail priya@example.com", ["budget"], post=post)
+    assert "98765" not in seen["text"] and "priya@example.com" not in seen["text"]
+
+
+def test_reply_api(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    client = TestClient(app)
+    r = client.post("/api/reply", json={"reply": REPLY, "open": OPEN})
+    assert r.status_code == 200 and r.json()["settled"] >= 3
+    assert client.post("/api/reply", json={"reply": "", "open": OPEN}).status_code == 422
+    assert client.post("/api/reply", json={"reply": "x", "open": []}).status_code == 422
+    assert client.post("/api/reply", json={"reply": "fine", "open": ["nonsense"]}).json()["answers"] == []
