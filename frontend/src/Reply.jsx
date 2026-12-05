@@ -1,0 +1,120 @@
+import { useRef, useState } from 'react'
+import { readReply, toJs } from './lib.js'
+import { Chip, RequestSheet } from './Sheet.jsx'
+
+const KIND = {
+  answered: { status: 'confirmed', label: 'Settled' },
+  unclear: { status: 'unclear', label: 'Still unclear' },
+  open: { status: 'missing', label: 'Not answered' },
+}
+
+// The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
+// with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
+export function ReplyPanel({ open, rounds, onResult }) {
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [waiting, setWaiting] = useState(0)
+  const [error, setError] = useState('')
+  const running = useRef(null)
+
+  const run = async () => {
+    const t = draft.trim()
+    if (busy) return
+    if (t.length < 2) return setError('Paste the client’s reply first.')
+    if (!open.length) return setError('Every decision in the brief is already settled.')
+    setError('')
+    setWaiting(0)
+    setBusy(true)
+    running.current?.abort()
+    running.current = new AbortController()
+    try {
+      const result = await readReply(t, open.map((f) => f.decision), running.current.signal, setWaiting)
+      result.answers = toJs(t, result.answers)
+      onResult(t, result)
+      setDraft('')
+    } catch (e) {
+      if (e.name !== 'AbortError') setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <h3 className="font-display text-2xl text-green">The client’s reply</h3>
+      <p className="mt-2 text-sm text-muted">
+        Paste what the client wrote back. ScopeLock settles each open decision in their exact words, flags answers that
+        are still vague, and rewrites the questions for the next round.
+      </p>
+
+      {open.length > 0 ? (
+        <form className="mt-5" onSubmit={(e) => { e.preventDefault(); run() }}>
+          <label htmlFor="reply" className="sr-only">The client’s reply</label>
+          <div className="sheet rounded-xl border border-line">
+            <textarea id="reply" value={draft} disabled={busy} maxLength={8000}
+              onChange={(e) => { setDraft(e.target.value); setError('') }}
+              onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
+              placeholder="Hi! Home, menu and contact pages. Budget around 20k. Need it before Diwali…"
+              className="block min-h-36 w-full resize-y bg-transparent py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button disabled={busy} className="rounded-lg bg-pen px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_0_#b8261a] disabled:opacity-60">
+              {busy ? 'Reading the reply…' : 'Read the reply'}
+            </button>
+            <span className="text-sm text-muted">Checks it against the {open.length} open {open.length === 1 ? 'decision' : 'decisions'}</span>
+          </div>
+          {busy && waiting > 0 && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…</p>}
+          {error && <p role="alert" className="mt-2 font-medium text-pen-deep">{error}</p>}
+        </form>
+      ) : (
+        <p className="mt-5 rounded-lg border border-green/30 bg-green-soft px-4 py-3 font-semibold text-green">Every decision is settled. The brief is ready to start.</p>
+      )}
+
+      {rounds.length === 0 && (
+        <ol className="mt-8 grid gap-3 text-sm text-muted sm:grid-cols-3">
+          {['Send the questions (key 3) or the client link.', 'The client answers in their own words.', 'Paste the answer here. Repeat until the brief says Ready.'].map((s, i) => (
+            <li key={i} className="rounded-lg border border-dashed border-green/25 p-3">
+              <span className="font-display text-lg text-green">{i + 1}</span><br />{s}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {[...rounds].reverse().map((r, i) => <Round key={rounds.length - i} n={rounds.length - i} round={r} />)}
+    </div>
+  )
+}
+
+function Round({ n, round }) {
+  const [lit, setLit] = useState(null)
+  const marks = round.result.answers.filter((a) => a.start >= 0)
+    .map((a) => ({ id: a.decision, status: KIND[a.status].status, start: a.start, end: a.end }))
+  const groups = ['answered', 'unclear', 'open'].map((k) => [k, round.result.answers.filter((a) => a.status === k)])
+  const ai = round.result.ai
+  return (
+    <section className="mt-10 border-t-2 border-green pt-5" aria-label={`Reply ${n}`}>
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h4 className="font-display text-xl text-green">Reply {n}</h4>
+        <span className="text-sm text-muted">
+          {round.result.settled} settled · {groups[1][1].length} still unclear · {groups[2][1].length} not answered
+          {!ai.used && ' · code checks only'}
+        </span>
+      </div>
+      <RequestSheet text={round.reply} points={marks} lit={lit} setLit={setLit} />
+      <ul className="mt-5 divide-y divide-line border-y border-line">
+        {groups.flatMap(([k, as]) => as.map((a) => (
+          <li key={a.decision} onMouseEnter={() => setLit(a.decision)} onMouseLeave={() => setLit(null)}
+            className={`grid gap-1 py-3 transition-colors ${lit === a.decision ? 'bg-paper' : ''}`}>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <Chip status={KIND[k].status} label={KIND[k].label} />
+              <span className="font-semibold">{k === 'answered' ? a.value : a.label}</span>
+            </div>
+            {a.quote && <p className="font-mono text-sm">“{a.quote}”</p>}
+            {k !== 'answered' && a.question && <p className="text-sm"><span className="font-semibold text-green">Ask next: </span>{a.question}</p>}
+          </li>
+        )))}
+      </ul>
+      {!ai.used && ai.note && <p className="mt-2 text-sm text-muted">{ai.note}</p>}
+    </section>
+  )
+}

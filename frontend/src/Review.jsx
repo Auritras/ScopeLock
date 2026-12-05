@@ -1,9 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
+import { ReplyPanel } from './Reply.jsx'
+import { Chip, RequestSheet } from './Sheet.jsx'
 
 const TBC = 'To be confirmed'
-const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions']]
+const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Client reply']]
 
 export default function Review({ text, data, onNew }) {
   const [tab, setTab] = useState('points')
@@ -11,11 +13,30 @@ export default function Review({ text, data, onNew }) {
   const [toast, setToast] = useState(null) // { msg, undo? }
   const timer = useRef(null)
   // The brief is editable; a field the user fills in counts as decided.
-  const [fields, setFields] = useState(() => data.brief.map((b) => ({ ...b, value: b.value === TBC ? '' : b.value })))
+  const [fields, setFields] = useState(() => data.brief.map((b) => ({ ...b, value: b.value === TBC ? '' : b.value, replies: [] })))
   const [checklist, setChecklist] = useState(data.checklist)
+  const [questions, setQuestions] = useState(data.questions)
   const [asked, setAsked] = useState(() => new Set(data.questions.map((_, i) => i)))
+  const [rounds, setRounds] = useState([]) // [{ reply, result }]: each reply the client sent
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
+  const open = needed.filter((f) => !f.value.trim())
+
+  // A reply settles open fields in the client's words; what is still vague or unanswered becomes the next questions.
+  const applyReply = (reply, result) => {
+    const by = Object.fromEntries(result.answers.map((a) => [a.decision, a]))
+    setFields((fs) => fs.map((f) => {
+      const a = by[f.decision]
+      if (!a || f.value.trim() || a.status === 'open') return f
+      const replies = [...f.replies, a.quote]
+      return a.status === 'answered' ? { ...f, value: a.value, status: 'confirmed', replies } : { ...f, status: 'unclear', replies }
+    }))
+    setQuestions(result.followups)
+    setAsked(new Set(result.followups.map((_, i) => i)))
+    setRounds((rs) => [...rs, { reply, result }])
+    const left = result.answers.length - result.settled
+    say(`Reply read: ${result.settled} settled${left ? `, ${left} still open` : ', nothing left open'}`)
+  }
 
   const say = (msg, undo) => {
     clearTimeout(timer.current)
@@ -26,7 +47,7 @@ export default function Review({ text, data, onNew }) {
   useEffect(() => {
     const key = (e) => {
       if (e.target.closest('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return
-      const i = ['1', '2', '3'].indexOf(e.key)
+      const i = ['1', '2', '3', '4'].indexOf(e.key)
       if (i !== -1) setTab(TABS[i][0])
       if (e.key.toLowerCase() === 'n') onNew()
     }
@@ -35,19 +56,21 @@ export default function Review({ text, data, onNew }) {
   }, [onNew])
 
   const message = useMemo(() => {
-    const qs = data.questions.filter((_, i) => asked.has(i))
+    const qs = questions.filter((_, i) => asked.has(i))
+    const intro = rounds.length ? 'Thanks for the answers! Just a few more so nothing is left to guess:' : 'Hi! Before I start, a few quick questions so I build exactly what you need:'
     return qs.length
-      ? `Hi! Before I start, a few quick questions so I build exactly what you need:\n\n${qs.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}\n\nThanks!`
+      ? `${intro}\n\n${qs.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}\n\nThanks!`
       : ''
-  }, [data.questions, asked])
+  }, [questions, asked, rounds.length])
 
   const markdown = () => [
     `# Project brief: ${data.project_label}`,
     `Drafted with ScopeLock from the client's request. "${TBC}" means the client has not said yet.`,
     ...fields.map((f) => `\n## ${f.label}\n${f.value.trim() || TBC}`),
     checklist.length ? `\n## Deliverables checklist\n${checklist.map((c) => `- [ ] ${c}`).join('\n')}` : '',
-    message ? `\n## Questions for the client\n${data.questions.filter((_, i) => asked.has(i)).map((q, i) => `${i + 1}. ${q.text}`).join('\n')}` : '',
+    message ? `\n## Questions for the client\n${questions.filter((_, i) => asked.has(i)).map((q, i) => `${i + 1}. ${q.text}`).join('\n')}` : '',
     `\n## The client's request\n${text.split('\n').map((l) => `> ${l}`).join('\n')}`,
+    ...rounds.map((r, i) => `\n## The client's reply ${i + 1}\n${r.reply.split('\n').map((l) => `> ${l}`).join('\n')}`),
   ].join('\n')
 
   return (
@@ -73,7 +96,7 @@ export default function Review({ text, data, onNew }) {
             {TABS.map(([k, label], i) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
                 className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${tab === k ? 'bg-green text-bone' : 'text-green hover:bg-green-soft'}`}>
-                {label} <span className="tabular font-normal opacity-75">{k === 'points' ? data.points.length : k === 'questions' ? data.questions.length : `${decided}/${needed.length}`}</span>
+                {label} <span className="tabular font-normal opacity-75">{{ points: data.points.length, questions: questions.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]}</span>
                 <span className="sr-only"> (key {i + 1})</span>
               </button>
             ))}
@@ -86,12 +109,13 @@ export default function Review({ text, data, onNew }) {
                 onDownload={() => { download('brief.md', markdown()); say('Brief downloaded') }} />
             )}
             {tab === 'questions' && (
-              <Questions questions={data.questions} asked={asked} setAsked={setAsked} message={message}
+              <Questions questions={questions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
                 onCopy={async () => say((await copyText(message)) ? 'Questions copied: paste them into WhatsApp or email' : 'Copy failed: select the text and copy it')} />
             )}
+            {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} />}
           </div>
           <p className="mt-10 text-sm text-muted">
-            Keys: <kbd className="font-mono">1</kbd> <kbd className="font-mono">2</kbd> <kbd className="font-mono">3</kbd> switch sections ·{' '}
+            Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">4</kbd> switch sections ·{' '}
             <kbd className="font-mono">N</kbd> new request
           </p>
         </section>
@@ -126,92 +150,6 @@ function Ready({ decided, needed }) {
   )
 }
 
-// The request with its marks: confirmed phrases underlined in green, vague or open phrases circled in red pen.
-function RequestSheet({ text, points, lit, setLit }) {
-  const marks = points.filter((p) => p.start >= 0 && p.status !== 'missing').sort((a, b) => a.start - b.start || b.end - a.end)
-  const pieces = []
-  let at = 0
-  let order = 0
-  for (const p of marks) {
-    if (p.start < at) continue // overlapping marks: the first one wins
-    if (p.start > at) pieces.push(text.slice(at, p.start))
-    const delay = { '--d': `${0.25 + order++ * 0.22}s` }
-    const common = {
-      style: delay, onMouseEnter: () => setLit(p.id), onMouseLeave: () => setLit(null),
-      className: `${lit === p.id ? 'lit ' : ''}cursor-help`,
-    }
-    pieces.push(p.status === 'confirmed'
-      ? <mark key={p.id} {...common} className={`${common.className} conf-mark bg-transparent text-inherit`}>{text.slice(p.start, p.end)}</mark>
-      : (
-        <span key={p.id} {...common} className={`${common.className} pen-circle`}>{text.slice(p.start, p.end)}</span>
-      ))
-    at = p.end
-  }
-  pieces.push(text.slice(at))
-  const sheet = useRef(null)
-  const loops = usePenLoops(sheet, text, points)
-  return (
-    <div ref={sheet} className="sheet relative mt-4 rounded-xl border border-line py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap break-words">
-      {pieces}
-      <svg className="pen-loops" aria-hidden="true">
-        {loops.map((l, i) => <path key={i} d={l.d} pathLength="100" style={{ '--d': l.delay }} />)}
-      </svg>
-    </div>
-  )
-}
-
-// Red-pen loops drawn from each circled phrase's real size, one loop per line it covers,
-// so a long phrase gets rounded ends with room to spare instead of a stretched ellipse.
-function usePenLoops(sheet, text, points) {
-  const [loops, setLoops] = useState([])
-  useLayoutEffect(() => {
-    const el = sheet.current
-    if (!el) return
-    const measure = () => {
-      const box = el.getBoundingClientRect()
-      const ox = box.left + el.clientLeft, oy = box.top + el.clientTop
-      const next = []
-      for (const span of el.querySelectorAll('.pen-circle')) {
-        const delay = span.style.getPropertyValue('--d')
-        // One loop per line: merge the pieces on each line, and skip a lone space left hanging at a line end.
-        const lines = new Map()
-        for (const r of span.getClientRects()) {
-          if (r.width < 12) continue
-          const key = Math.round(r.top)
-          const l = lines.get(key)
-          lines.set(key, l ? { left: Math.min(l.left, r.left), right: Math.max(l.right, r.right), top: r.top, height: r.height }
-            : { left: r.left, right: r.right, top: r.top, height: r.height })
-        }
-        for (const r of lines.values()) next.push({ d: loop(r.left - ox, r.top - oy, r.right - r.left, r.height), delay })
-      }
-      setLoops(next)
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    document.fonts?.ready.then(measure)
-    return () => ro.disconnect()
-  }, [sheet, text, points])
-  return loops
-}
-
-// A hand-drawn loop around a box: rounded ends, a slight tilt, and an overshoot where the pen meets its start.
-function loop(x, y, w, h) {
-  const px = 7, py = 5
-  const L = x - px, R = x + w + px, T = y - py, B = y + h + py
-  const r = (B - T) / 2, k = r * 0.55, M = (T + B) / 2
-  const f = (n) => n.toFixed(1)
-  return [
-    `M ${f(L + r + 4)} ${f(T + 1)}`,
-    `L ${f(R - r)} ${f(T - 1)}`,
-    `C ${f(R - r + k)} ${f(T - 1)}, ${f(R)} ${f(M - k)}, ${f(R)} ${f(M)}`,
-    `C ${f(R)} ${f(M + k)}, ${f(R - r + k)} ${f(B)}, ${f(R - r)} ${f(B)}`,
-    `L ${f(L + r)} ${f(B + 1)}`,
-    `C ${f(L + r - k)} ${f(B + 1)}, ${f(L)} ${f(M + k)}, ${f(L)} ${f(M)}`,
-    `C ${f(L)} ${f(M - k)}, ${f(L + r - k)} ${f(T + 2)}, ${f(L + r + 16)} ${f(T + 3)}`,
-  ].join(' ')
-}
-
 function Legend() {
   return (
     <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
@@ -236,11 +174,6 @@ function HowRead({ ai }) {
       </ul>
     </details>
   )
-}
-
-function Chip({ status }) {
-  const s = STATUS[status]
-  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${s.bg} ${s.text}`}><span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />{s.label}</span>
 }
 
 function Points({ points, lit, setLit }) {
@@ -304,6 +237,7 @@ function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDow
                 className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${
                   f.value.trim() ? 'border-line bg-paper' : 'border-dashed border-pen/50 bg-transparent placeholder:font-mono placeholder:text-pen-deep'}`} />
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
+              {f.replies.length > 0 && <p className="mt-1 font-mono text-xs text-green">From the client’s reply: {f.replies.map((s) => `“${s}”`).join(', ')}</p>}
             </div>
           )
         })}
@@ -338,7 +272,7 @@ function Checklist({ items, setItems, say }) {
   )
 }
 
-function Questions({ questions, asked, setAsked, message, onCopy }) {
+function Questions({ questions, asked, setAsked, message, onCopy, onReply }) {
   const toggle = (i) => setAsked((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n })
   return (
     <div>
@@ -366,6 +300,11 @@ function Questions({ questions, asked, setAsked, message, onCopy }) {
           <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-line bg-paper p-4 font-sans leading-relaxed">{message}</pre>
         </section>
       )}
+      {questions.length === 0 && <p className="mt-5 rounded-lg border border-green/30 bg-green-soft px-4 py-3 font-semibold text-green">Nothing left to ask.</p>}
+      <button onClick={onReply} className="mt-8 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-dashed border-green/30 px-5 py-4 text-left hover:border-green hover:bg-green-soft">
+        <span><span className="block font-semibold text-green">Got an answer?</span><span className="text-sm text-muted">Paste the client’s reply and the brief fills itself in, in their words.</span></span>
+        <span aria-hidden="true" className="font-display text-2xl text-green">→</span>
+      </button>
     </div>
   )
 }

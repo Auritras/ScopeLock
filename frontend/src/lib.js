@@ -11,14 +11,19 @@ export function wakeServer() {
 
 // One review. While the server is waking (no answer, or 502/503/504 from the host), keep trying for about
 // a minute and tell the page, so it can say so instead of failing.
-export async function reviewRequest(text, signal, onWaiting = () => {}) {
+export const reviewRequest = (text, signal, onWaiting) => post('/api/review', { text }, signal, onWaiting)
+
+// The client's reply, read against the decisions still open in the brief.
+export const readReply = (reply, open, signal, onWaiting) => post('/api/reply', { reply, open }, signal, onWaiting)
+
+async function post(path, payload, signal, onWaiting = () => {}) {
   const started = Date.now()
   let r
   for (let attempt = 0; ; attempt++) {
-    r = await fetch(`${API}/api/review`, {
+    r = await fetch(`${API}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(payload),
       signal,
     }).catch((e) => (e.name === 'AbortError' ? Promise.reject(e) : null))
     const waking = !r || [502, 503, 504].includes(r.status)
@@ -32,7 +37,7 @@ export async function reviewRequest(text, signal, onWaiting = () => {}) {
   const body = await r.json().catch(() => ({}))
   if (!r.ok) {
     const d = body.detail
-    throw new Error(typeof d === 'string' ? d : Array.isArray(d) ? 'Paste a request of up to 8,000 characters.' : 'The review did not complete. Try again.')
+    throw new Error(typeof d === 'string' ? d : Array.isArray(d) ? 'Paste up to 8,000 characters.' : 'That did not complete. Try again.')
   }
   return body
 }
