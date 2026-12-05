@@ -138,3 +138,32 @@ def test_a_vague_word_inside_another_decision_still_gets_its_own_question():
     ]))
     assert any(p.decision == "done" and p.status == "unclear" and p.quote == "high quality" for p in r.points)
     assert any(p.decision == "deliverable" and p.status == "confirmed" for p in r.points)
+
+
+def test_emoji_and_other_scripts_keep_quotes_exact(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    text = "🎉🎉 Landing page for Aamras 🥭, live by Sunday 🙏, bright and fun! मुझे जल्दी चाहिए"
+    r = review(text, post=None)
+    for p in r.points:
+        if p.start >= 0:
+            assert text[p.start:p.end] == p.quote   # positions count code points, like the browser converts
+
+
+def test_ai_quotes_after_emoji_land_on_the_right_words():
+    text = "🙏🙏 Need a website, with a booking form 📅 and online payments."
+    r = review(text, post=fake_ai([
+        {"status": "confirmed", "decision": "features", "title": "Booking form", "quote": "a booking form"},
+        {"status": "confirmed", "decision": "features", "title": "Online payments", "quote": "online payments"},
+    ]))
+    got = {p.quote for p in r.points if p.source == "ai"}
+    assert got == {"a booking form", "online payments"}
+    for p in r.points:
+        if p.start >= 0:
+            assert text[p.start:p.end] == p.quote
+
+
+def test_the_longest_allowed_request_works(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    text = ("Need a website for my shop with a contact form and a gallery, modern and fast. " * 120)[:8000]
+    r = review(text)
+    assert r.points and len(r.questions) <= 8

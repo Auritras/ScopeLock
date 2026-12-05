@@ -67,7 +67,7 @@ def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[d
         if post:
             data = post(payload)
         else:
-            r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=40)
+            r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=25)
             if r.status_code == 429:
                 # The free plan limits tokens per minute. Wait as long as asked (up to 8 s) and try once more.
                 try:
@@ -75,7 +75,7 @@ def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[d
                 except ValueError:
                     wait = 3.0
                 time.sleep(wait)
-                r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=40)
+                r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=25)
             if r.status_code == 429:
                 raise AIError("The AI service is busy right now, so only the code checks ran. Try again in a minute.")
             r.raise_for_status()
