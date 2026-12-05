@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from 'react'
+import { Header } from './Header.jsx'
+import Review from './Review.jsx'
+import { reviewRequest, toJs } from './lib.js'
+import { SAMPLES } from './samples.js'
+
+const MAX = 8000
+
+export default function App() {
+  const [text, setText] = useState(() => sessionStorage.getItem('sl_draft') || '')
+  const [result, setResult] = useState(null) // { text, review }
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const running = useRef(null)
+
+  // A request being typed survives a refresh (this browser tab only; nothing is sent until "Review").
+  useEffect(() => { sessionStorage.setItem('sl_draft', text) }, [text])
+
+  const run = async (value = text) => {
+    const t = value.trim()
+    if (busy) return // one review at a time: a double click never runs it twice
+    if (t.length < 8) return setError('Paste the client’s full message: there is not enough here to review.')
+    setError('')
+    setBusy(true)
+    running.current?.abort()
+    running.current = new AbortController()
+    try {
+      const review = await reviewRequest(t, running.current.signal)
+      review.points = toJs(t, review.points)
+      setResult({ text: t, review })
+      window.scrollTo({ top: 0 })
+    } catch (e) {
+      if (e.name !== 'AbortError') setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (result) return <Review text={result.text} data={result.review} onNew={() => setResult(null)} />
+
+  return (
+    <div className="min-h-screen">
+      <Header />
+      <main className="mx-auto max-w-3xl px-5 pb-24 pt-10 sm:pt-16">
+        <h1 className="font-display text-4xl leading-[1.05] text-green sm:text-6xl">Paste the client’s message.</h1>
+        <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-muted">
+          ScopeLock marks what is confirmed, what is unclear and what is missing, quoting the client’s own words,
+          and writes the questions to send back. It never fills a gap with a guess.
+        </p>
+
+        <form className="mt-8" onSubmit={(e) => { e.preventDefault(); run() }}>
+          <label htmlFor="request" className="sr-only">The client’s request</label>
+          <div className="sheet rounded-xl border border-line shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)]">
+            <textarea id="request" value={text} maxLength={MAX} disabled={busy}
+              onChange={(e) => { setText(e.target.value); setError('') }}
+              onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
+              placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
+              className="block min-h-64 w-full resize-y bg-transparent py-[7px] pl-14 pr-5 font-mono text-[17px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
+          </div>
+          {busy ? <Reading /> : (
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <button type="submit" className="rounded-lg bg-pen px-6 py-3 text-base font-semibold text-white shadow-[0_2px_0_#b8261a] transition-transform hover:-translate-y-px active:translate-y-px">
+                Review request
+              </button>
+              <span className="text-sm text-muted"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd></span>
+              <span className="tabular ml-auto text-sm text-muted">{text.length.toLocaleString()} / {MAX.toLocaleString()}</span>
+            </div>
+          )}
+          {error && <p role="alert" className="mt-3 font-medium text-pen-deep">{error}</p>}
+        </form>
+
+        {!busy && (
+          <section className="mt-12" aria-labelledby="try">
+            <h2 id="try" className="font-semibold">No request to hand? Try one of these.</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {SAMPLES.map((s) => (
+                <button key={s.label} type="button" onClick={() => { setText(s.text); run(s.text) }}
+                  className="rounded-full border border-green/25 bg-paper px-4 py-2 text-sm font-medium text-green hover:border-green hover:bg-green-soft">
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <p className="mt-16 max-w-[62ch] text-sm leading-relaxed text-muted">
+          Nothing you paste is stored. Emails and phone numbers are hidden before any AI reads the text, and every point
+          ScopeLock shows is checked against the client’s exact words.
+        </p>
+      </main>
+    </div>
+  )
+}
+
+function Reading() {
+  return (
+    <div className="mt-5" role="status" aria-live="polite">
+      <p className="font-medium text-green">Reading the request: checking every phrase against the client’s words…</p>
+      <div className="mt-3 grid gap-2" aria-hidden="true">
+        {[92, 76, 84].map((w) => <div key={w} className="skeleton h-3 rounded" style={{ width: `${w}%` }} />)}
+      </div>
+    </div>
+  )
+}

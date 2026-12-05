@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* ScopeLock tokens: Bone 60% (paper), Bottle Green 30% (structure, Confirmed), Vermilion 10% (the red pen:
+   Missing, circles around vague words, the one main action). Ochre is Unclear, so the three labels never rely
+   on two shades of one colour. */
+@theme {
+  --color-bone: #EFE7DA;
+  --color-paper: #F8F3EA;
+  --color-green: #0F372B;
+  --color-green-soft: #DCE6DE;
+  --color-pen: #E5392B;
+  --color-pen-deep: #B8261A;     /* vermilion for text: 5.1:1 on paper */
+  --color-pen-soft: #FBE1DD;
+  --color-ochre: #8A5A00;        /* Unclear: 5.6:1 on paper */
+  --color-ochre-soft: #F6E8C8;
+  --color-ink: #1B1A17;
+  --color-muted: #5E584D;        /* 6.3:1 on bone */
+  --color-line: #D9CFBF;
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+html { background: var(--color-bone); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+.tabular { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; border-radius: 4px; }
+::selection { background: #F7DC4E; }
+
+/* Ruled paper behind the request, with the red margin line of a proof sheet. */
+.sheet {
+  background:
+    linear-gradient(to right, transparent 38px, rgba(229, 57, 43, .35) 38px 40px, transparent 40px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(27, 26, 23, .07) 31px 32px),
+    var(--color-paper);
+}
+
+/* The signature moment: red-pen circles draw around vague words, one after another. */
+.pen-circle { position: relative; white-space: pre-wrap; }
+.pen-circle svg { position: absolute; left: -10px; top: -7px; width: calc(100% + 20px); height: calc(100% + 14px); overflow: visible; pointer-events: none; }
+.pen-circle path { fill: none; stroke: var(--color-pen); stroke-width: 2.4; stroke-linecap: round;
+  stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw .55s ease-out forwards; animation-delay: var(--d, 0s); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Confirmed phrases: a green underline, drawn left to right. */
+.conf-mark { background-image: linear-gradient(var(--color-green), var(--color-green)); background-repeat: no-repeat;
+  background-position: 0 100%; background-size: 0% 2px; animation: underline .5s ease-out forwards; animation-delay: var(--d, 0s); }
+@keyframes underline { to { background-size: 100% 2px; } }
+
+/* The stamp lands when the brief still has open fields. */
+.stamp { animation: stamp .45s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: var(--d, 0s); }
+@keyframes stamp { from { opacity: 0; transform: rotate(10deg) scale(1.7); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+.shake { animation: shake .4s ease-in-out; }
+@keyframes shake { 0%, 100% { transform: rotate(-4deg); } 25% { transform: rotate(-4deg) translateX(-3px); } 75% { transform: rotate(-4deg) translateX(3px); } }
+
+/* A point linked to its quote: hovering one lights the other. */
+.lit { background-color: #F7DC4E66; border-radius: 3px; }
+
+/* Skeleton lines while the request is read. */
+.skeleton { background: linear-gradient(90deg, #E4DACA 0%, #F2EADD 50%, #E4DACA 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.toast-in { animation: toast .25s ease-out both; }
+@keyframes toast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  .pen-circle path { stroke-dashoffset: 0; }
+  .conf-mark { background-size: 100% 2px; }
+}
