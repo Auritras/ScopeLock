@@ -10,7 +10,8 @@ const KIND = {
 
 // The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
 // with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
-export function ReplyPanel({ open, rounds, onResult }) {
+export function ReplyPanel({ open, rounds, onResult, samples = [] }) {
+  const sample = samples[rounds.length]
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(0)
@@ -49,6 +50,13 @@ export function ReplyPanel({ open, rounds, onResult }) {
 
       {open.length > 0 ? (
         <form className="mt-5" onSubmit={(e) => { e.preventDefault(); run() }}>
+          {sample && !draft && (
+            <button type="button" onClick={() => setDraft(sample)}
+              className="mb-3 flex w-full items-center gap-3 rounded-lg border border-dashed border-pen/50 bg-pen-soft/40 px-4 py-3 text-left text-sm hover:border-pen">
+              <span className="font-semibold text-pen-deep">Trying a sample?</span>
+              <span className="text-ink">Fill in the sample client’s {rounds.length ? 'second ' : ''}reply</span>
+            </button>
+          )}
           <label htmlFor="reply" className="sr-only">The client’s reply</label>
           <div className="sheet rounded-xl border border-line">
             <textarea id="reply" value={draft} disabled={busy} maxLength={8000}

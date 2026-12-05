@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
 import { ReplyPanel } from './Reply.jsx'
+import { SAMPLES } from './samples.js'
 import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 
@@ -125,7 +126,7 @@ export default function Review({ text, data, onNew }) {
                 }}
                 onCopy={async () => say((await copyText(message)) ? 'Questions copied: paste them into WhatsApp or email' : 'Copy failed: select the text and copy it')} />
             )}
-            {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} />}
+            {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} />}
           </div>
           <p className="mt-10 text-sm text-muted">
             Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">4</kbd> switch sections ·{' '}
@@ -181,6 +182,11 @@ function ScopeMap({ title, fields, decided, questions, rounds, onPick, onAsk }) 
               : <><span className="font-semibold text-green"><Count to={decided} /> of {fields.length} decisions settled.</span> {left} still open: ask before you quote.</>}
           </p>
         </div>
+        {left === 0 && (
+          <span className="stamp inline-block rotate-[-5deg] border-4 border-green px-4 py-1.5 font-display text-xl tracking-wide text-green">
+            Ready to quote
+          </span>
+        )}
         {left > 0 && questions > 0 && (
           <button onClick={onAsk} className="rounded-lg bg-pen px-5 py-3 font-semibold text-white shadow-[0_2px_0_#b8261a] transition-transform hover:-translate-y-px">
             {rounds ? 'Paste the next reply' : `Ask the ${questions} ${questions === 1 ? 'question' : 'questions'}`}
