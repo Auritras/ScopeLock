@@ -106,7 +106,9 @@ Rules:
 - "quote" must be copied character for character from the reply: the shortest phrase that carries the answer.
 - "answered": clear enough to act on (a date, an amount, a number, a named list, a yes or no).
 - "unclear": the reply talks about it but stays vague, subjective or hedged ("soon", "not too expensive",
-  "something nice", "maybe 3 or 4", "flexible").
+  "something nice", "maybe 3 or 4", "flexible", "before Diwali" with no date).
+- A named example to follow ("like the Theobroma website", "jaise Bewakoof ki site") is a clear answer for the look.
+  Saying who will provide something ("we will send the photos") is a clear answer for content, even without a date.
 - "value" states the answer with its value, in a few English words, ready for a brief: "Deadline: 15 January",
   "Budget: ₹25,000", "Pages: home, menu, contact", "Two rounds of changes". Never a bare label.
 - Never guess. Never add details the client did not write.

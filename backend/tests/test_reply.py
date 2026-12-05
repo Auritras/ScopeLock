@@ -87,6 +87,21 @@ def test_answers_sent_from_the_client_page_are_read_line_by_line(monkeypatch):
     assert a["deadline"].status == "open"
 
 
+def test_a_named_example_settles_the_look_even_with_a_vague_word():
+    reply = "Design simple rakhna, jaise Bewakoof ki site. Make it nice."
+    r = read_reply(reply, ["style"], post=fake_ai([
+        {"decision": "style", "status": "unclear", "value": "Simple, like Bewakoof", "quote": "Design simple rakhna, jaise Bewakoof ki site"},
+    ]))
+    assert by(r)["style"].status == "answered"
+
+
+def test_with_the_ai_loose_word_matches_are_not_taken_as_answers():
+    r = read_reply("We would like it before the new year.", ["style", "deadline"], post=fake_ai([
+        {"decision": "deadline", "status": "unclear", "value": "Before the new year", "quote": "before the new year"},
+    ]))
+    assert by(r)["style"].status == "open"
+
+
 def test_contact_details_never_reach_the_ai():
     seen = {}
 

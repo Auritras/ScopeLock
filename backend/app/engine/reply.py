@@ -41,6 +41,8 @@ class ReplyResult:
         return asdict(self)
 
 
+# "like the Theobroma website", "jaise Bewakoof ki site": a named example to follow
+EXAMPLE = re.compile(r"(?i:\blike|\bjaise|\bsimilar to)\s+(?:the\s+|a\s+)?[A-Z][\w.'-]+")
 _END = re.compile(r"[.!?](?=\s|$)|\n")   # a full stop ends a sentence only before a space: "bakery.in" stays whole
 
 
@@ -93,7 +95,9 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
                 b -= 1
             found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered", value=f"{DECISIONS[d][0]}: {reply[a:b]}",
                               quote=reply[a:b], start=a, end=b)
-    mentions = find_mentions(reply, asked)
+    # Without the AI, the sentence that talks about each open decision. (With it, the AI has already judged them:
+    # loose word matches such as "would like it" would only add noise.)
+    mentions = find_mentions(reply, asked) if not info["used"] else {}
     for d in asked:
         if d in found:
             continue
@@ -113,6 +117,9 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
         for h in _words(reply, [word]):
             vague.append((h, VAGUE[word][1]))
     for ans in found.values():
+        if ans.decision == "style" and EXAMPLE.search(ans.quote):
+            ans.status, ans.question = "answered", ""   # a named example to follow is a clear answer for the look
+            continue
         hit = next((q for h, q in vague if ans.start <= h.start and h.end <= ans.end), None)
         if hit and ans.status == "answered":
             ans.status, ans.question = "unclear", hit
@@ -125,8 +132,9 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
                 a, b = _sentence_span(reply, hits[0].start, hits[0].end)
                 if "#" in masked.text[a:b]:
                     a, b = hits[0].start, hits[0].end
-                found[d] = Answer(decision=d, label=DECISIONS[d][0], status="unclear", value=reply[a:b],
-                                  quote=reply[a:b], start=a, end=b, question=q)
+                named = d == "style" and EXAMPLE.search(reply[a:b])
+                found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered" if named else "unclear",
+                                  value=reply[a:b], quote=reply[a:b], start=a, end=b, question="" if named else q)
     # an unclear answer is asked back with the client's own words, so they see what was not enough
     for ans in found.values():
         if ans.status == "unclear" and ans.quote and not ans.question.startswith("You wrote"):
