@@ -6,6 +6,9 @@ confirmed points, and a short list of questions to send back. It never fills a g
 
 Built by **GodCoders** for the BriefReady brief.
 
+**Try it:** https://scope-lock-beta.vercel.app (the API runs on Render's free plan, so the first review after a quiet
+spell can take up to a minute while the server wakes; the page says so and keeps trying).
+
 ## How it works
 
 ```
@@ -46,7 +49,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 26 tests, including the reliability gate
+.venv/bin/python -m pytest          # 27 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 
