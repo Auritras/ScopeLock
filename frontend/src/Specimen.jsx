@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { still } from './motion.js'
 import { RequestSheet } from './Sheet.jsx'
 
 // The first screen's proof sheet: a real kind of client message is written out, then marked up the way ScopeLock
@@ -15,8 +16,7 @@ const NOTES = [
 ]
 
 export function Specimen() {
-  const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [typed, setTyped] = useState(still ? TEXT.length : 0)
+  const [typed, setTyped] = useState(still() ? TEXT.length : 0)
   const [lit, setLit] = useState(null)
   const [seen, setSeen] = useState(false)
   const box = useRef(null)
@@ -36,8 +36,16 @@ export function Specimen() {
   }, [typed, done, seen])
 
   return (
-    <figure ref={box} className="relative mx-auto w-full max-w-lg lg:mt-6" aria-label="An example: a client request, marked up by ScopeLock">
-      <div className="rotate-[1.2deg]">
+    <figure ref={box} className="relative mx-auto w-full max-w-lg lg:mt-6" aria-label="An example: a client request, marked up by ScopeLock"
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse' || still()) return
+        const r = e.currentTarget.getBoundingClientRect()
+        e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 7}deg`)
+        e.currentTarget.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -7}deg`)
+      }}
+      onPointerLeave={(e) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg') }}>
+      <div aria-hidden="true" className="halftone pointer-events-none absolute -right-8 -top-10 -z-10 h-72 w-72" />
+      <div className="tilt">
       <div className="rounded-xl border border-line bg-paper shadow-[0_1px_0_#d9cfbf,0_30px_60px_-30px_rgba(15,55,43,.45)]">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-xs text-muted">
           <span>From a bakery owner, on WhatsApp</span>

@@ -24,6 +24,7 @@ The model reads; code decides.
 - **Vague words** ("modern", "ASAP", "jaldi") are found in code, each with a measurable question to ask instead.
 - **Every quote is checked:** an AI point whose quote is not in the request is dropped and counted.
 - **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
+- **A first look while typing:** the red pen underlines vague words in the box as they are typed, and ticks off a budget figure, a date and an example to follow. It runs in the browser from a copy of the server's word list, and a test keeps the two lists the same. A `.txt` file can be dropped on the box, and `?` lists the keyboard shortcuts.
 
 ### The loop: from the first message to a brief you can quote on
 
@@ -66,7 +67,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 36 tests, including the reliability gate
+.venv/bin/python -m pytest          # 37 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 

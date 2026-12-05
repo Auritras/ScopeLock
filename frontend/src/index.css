@@ -109,7 +109,55 @@ h1, h2, h3 { text-wrap: balance; }
 .pen-chip:hover rect, .pen-chip:focus-visible rect, .pen-chip[aria-pressed="true"] rect { stroke-dashoffset: 0; }
 .pen-chip[aria-pressed="true"] { background: var(--color-pen-soft); }
 
+/* ---------- Surfaces ---------- */
+/* Paper grain over the whole page, so the bone colour reads as stock, not a flat fill. */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* The first screen sits on a cutting mat: a fine green grid with a heavier line every five squares, fading out. */
+.mat::before { content: ''; position: absolute; inset: -56px -40px -40px; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(15, 55, 43, .085) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 55, 43, .085) 1px, transparent 1px),
+    linear-gradient(rgba(15, 55, 43, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 55, 43, .04) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  mask-image: radial-gradient(ellipse 75% 70% at 45% 40%, #000 30%, transparent 75%); }
+
+/* A printer's halftone behind the proof sheet: red dots that thin out toward the page. */
+.halftone { background-image: radial-gradient(var(--color-pen) 1.6px, transparent 2px); background-size: 11px 11px; opacity: .3;
+  mask-image: radial-gradient(circle at 70% 30%, #000 0%, transparent 68%); animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(-14px, 10px); } }
+
+/* A ruler along the bottom of the header: ticks every 8px, a longer one every 40px. */
+.ruler { background-image: linear-gradient(90deg, rgba(15, 55, 43, .35) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 55, 43, .2) 1px, transparent 1px);
+  background-size: 40px 8px, 8px 4px; background-repeat: repeat-x; pointer-events: none; }
+
+/* The proof sheet leans toward the pointer, a little. */
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(1.2deg); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* The logo: the red loop takes a turn on hover. */
+.logo img { transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); }
+.logo:hover img { transform: rotate(-14deg) scale(1.08); }
+
+/* ---------- While typing ---------- */
+.draft-mark { color: transparent; background: linear-gradient(var(--color-pen-soft), var(--color-pen-soft)) no-repeat 0 60% / 0% 70%;
+  text-decoration: underline wavy var(--color-pen); text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+  animation: hl .45s ease-out forwards; border-radius: 2px; }
+@keyframes hl { to { background-size: 100% 70%; } }
+.tick circle { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 3 3; transition: stroke-dasharray .3s, fill .3s; }
+.tick path { fill: none; stroke: var(--color-bone); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .4s ease-out .1s; }
+.tick.is-on circle { fill: var(--color-green); stroke-dasharray: 0; }
+.tick.is-on path { stroke-dashoffset: 0; }
+.note-pop { animation: notepop .45s cubic-bezier(.3, 1.5, .5, 1) both; transform-origin: left center; }
+@keyframes notepop { from { opacity: 0; transform: translateY(6px) rotate(-3deg) scale(.9); } to { opacity: 1; transform: rotate(-1deg); } }
+
+/* The shortcuts sheet drops in. */
+.keys[open] { animation: keys .3s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes keys { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+
 /* ---------- Landing ---------- */
+/* A dashed red line runs through the four steps, drawn left to right. */
+.connector { height: 0; border-top: 2px dashed rgba(229, 57, 43, .55); clip-path: inset(0 100% 0 0); transition: clip-path .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--d, 0s) + .45s); }
+.in .connector { clip-path: inset(0 0 0 0); }
 /* The headline's words rise in one after another; red pen underlines "before". */
 .rise { display: inline-block; opacity: 0; transform: translateY(.45em); animation: rise .65s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: var(--d, 0s); }
 .rise-block { opacity: 0; animation: rise .7s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: var(--d, 0s); transform: translateY(12px); }
@@ -140,6 +188,7 @@ h1, h2, h3 { text-wrap: balance; }
 @media print {
   @page { margin: 16mm; }
   html { background: #fff; }
+  body::before { display: none; }
   body > #root > div > *:not(.print-doc) { display: none !important; }
   .print-doc { display: block; color: var(--color-ink); }
   .print-doc tr, .print-doc li { break-inside: avoid; }
@@ -152,5 +201,9 @@ h1, h2, h3 { text-wrap: balance; }
   .rise, .rise-block, .reveal, .num-pop { opacity: 1 !important; transform: none !important; }
   .squiggle path { stroke-dashoffset: 0; }
   .rule::before { transform: scaleX(1); }
+  .connector { clip-path: none; }
+  .draft-mark { background-size: 100% 70%; }
+  .tilt { transform: rotate(1.2deg); }
+  .halftone { animation: none; }
   .conf-mark { background-size: 100% 2px; }
 }

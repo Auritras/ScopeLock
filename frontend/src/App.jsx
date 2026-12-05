@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { PenButton, PenChip } from './Buttons.jsx'
+import { DraftMarks, DraftNotes } from './Draft.jsx'
 import { Header } from './Header.jsx'
 import { CountUp } from './CountUp.jsx'
 import { still, useInView } from './motion.js'
@@ -7,6 +8,7 @@ import Review from './Review.jsx'
 import { reviewRequest, toJs, wakeServer } from './lib.js'
 import { SAMPLES } from './samples.js'
 import { Specimen } from './Specimen.jsx'
+import { vagueMarks } from './vague.js'
 
 const MAX = 8000
 // The held-out scores with the AI, as reported in the README (evals/holdout.json, `python -m evals.run --set holdout --mode ai`).
@@ -42,11 +44,37 @@ export default function App() {
   const box = useRef(null)
   const [picked, setPicked] = useState(null)
   const [flash, setFlash] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const marks = useMemo(() => vagueMarks(text), [text])
   const [loopRef, loopIn] = useInView()
   const [scoreRef, scoreIn] = useInView(0.3)
 
   useEffect(() => { wakeServer() }, [])
   useEffect(() => () => cancelAnimationFrame(typing.current), [])
+
+  // The box grows with the text, so the red-pen layer under it always lines up and nothing scrolls inside it.
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [text, result])
+
+  // A text file dropped on the box is read into it (in the browser; nothing is uploaded).
+  const drop = async (e) => {
+    e.preventDefault()
+    setDragging(false)
+    const file = e.dataTransfer.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('text/') && !/\.(txt|md|eml)$/i.test(file.name)) {
+      return setError('Drop a text file (.txt, .md or .eml), or paste the message.')
+    }
+    cancelAnimationFrame(typing.current)
+    setText((await file.text()).slice(0, MAX))
+    setPicked(null)
+    setError('')
+    setFlash((n) => n + 1)
+  }
 
   // A sample is written into the box, quickly, as if typed. Nothing runs until "Review request".
   const fill = (s) => {
@@ -95,10 +123,10 @@ export default function App() {
   if (result) return <Review text={result.text} data={result.review} onNew={() => swap(() => setResult(null))} />
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-clip">
       <Header />
       <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:pt-14">
-       <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+       <div className="mat relative grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
        <div>
         <h1 className="font-display text-[2.6rem] leading-[1.02] text-green sm:text-6xl">
           <span className="sr-only">Ask before you build.</span>
@@ -125,22 +153,26 @@ export default function App() {
 
         <form className="rise-block mt-8" style={{ '--d': '.6s' }} onSubmit={(e) => { e.preventDefault(); run() }}>
           <label htmlFor="request" className="sr-only">The client’s request</label>
-          <div className="sheet relative rounded-xl border border-line shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)]">
+          <div onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={drop}
+            className={`sheet relative rounded-xl border shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)] transition-colors ${dragging ? 'border-pen border-dashed' : 'border-line'}`}>
+            <DraftMarks text={text} marks={marks} />
             <textarea ref={box} id="request" value={text} maxLength={MAX} disabled={busy}
               onChange={(e) => { cancelAnimationFrame(typing.current); setText(e.target.value); setError(''); setPicked(null) }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
-              className="block min-h-64 w-full resize-y bg-transparent py-[7px] pl-14 pr-5 font-mono text-[17px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
+              className="relative block min-h-64 w-full resize-none overflow-hidden bg-transparent py-[7px] pl-14 pr-5 font-mono text-[17px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
+            {dragging && <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-xl bg-paper/85 font-hand text-3xl text-pen-deep">Drop the text file here</span>}
             {flash > 0 && <span key={flash} aria-hidden="true" className="sheet-fill pointer-events-none absolute inset-0 rounded-xl" />}
           </div>
           {busy ? <Reading waiting={waiting} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
               <PenButton type="submit" className="text-base">Review request</PenButton>
-              <span className="text-sm text-muted"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd></span>
+              <span className="text-sm text-muted"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden sm:inline"> · or drop a .txt file on the box</span></span>
               <span className="tabular ml-auto text-sm text-muted">{text.length.toLocaleString()} / {MAX.toLocaleString()}</span>
             </div>
           )}
           {error && <p role="alert" className="mt-3 font-medium text-pen-deep">{error}</p>}
+          {!busy && <DraftNotes text={text} marks={marks} />}
         </form>
 
         {!busy && (
@@ -162,7 +194,8 @@ export default function App() {
           <h2 id="loop" className="font-display text-2xl text-green sm:text-3xl">From a vague message to a brief you can quote on</h2>
           <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {LOOP.map(([title, body], i) => (
-              <li key={title} className="reveal" style={{ '--d': `${0.15 + i * 0.12}s` }}>
+              <li key={title} className="reveal relative" style={{ '--d': `${0.15 + i * 0.12}s` }}>
+                {i < LOOP.length - 1 && <span aria-hidden="true" className="connector absolute left-12 -right-6 top-6 hidden lg:block" />}
                 <span className="num-pop inline-block font-display text-5xl text-pen" aria-hidden="true">{i + 1}</span>
                 <h3 className="mt-2 font-semibold text-green">{title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{body}</p>
