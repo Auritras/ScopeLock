@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react'
+import { copyText } from './lib.js'
+import { answersMessage, decodeShare } from './share.js'
+
+// What the client sees when they open the link: what is agreed so far, and the questions to answer, one box each.
+// Nothing typed here leaves the browser until the client chooses to send it.
+export default function Client({ code }) {
+  const [data, setData] = useState(null)
+  const [bad, setBad] = useState(false)
+  const [answers, setAnswers] = useState(() => JSON.parse(sessionStorage.getItem(`sl_ans_${code.slice(0, 40)}`) || '{}'))
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => { decodeShare(code).then(setData, () => setBad(true)) }, [code])
+  useEffect(() => { sessionStorage.setItem(`sl_ans_${code.slice(0, 40)}`, JSON.stringify(answers)) }, [answers, code])
+
+  if (bad) return <Shell><p className="text-lg">This link is incomplete. Ask for it to be sent again, copied in full.</p></Shell>
+  if (!data) return <Shell><p className="text-muted">Opening…</p></Shell>
+
+  const done = data.q.filter((_, i) => (answers[i] || '').trim()).length
+  const message = answersMessage(data.p, data.q, answers)
+  const send = encodeURIComponent(message)
+
+  return (
+    <Shell>
+      <p className="font-mono text-sm uppercase tracking-wider text-pen-deep">Before work starts</p>
+      <h1 className="mt-2 font-display text-3xl leading-tight text-green sm:text-5xl">Your {data.p.toLowerCase()} project: {data.q.length} quick {data.q.length === 1 ? 'question' : 'questions'}</h1>
+      <p className="mt-4 max-w-[60ch] text-lg text-muted">
+        Your answers decide the price, the timeline and what “finished” means, so nothing is left to guess later.
+        Answer what you can; skip what you don’t know yet.
+      </p>
+
+      {data.a.length > 0 && (
+        <section className="mt-10" aria-labelledby="agreed">
+          <h2 id="agreed" className="font-display text-xl text-green">Agreed so far</h2>
+          <ul className="mt-3 grid gap-2">
+            {data.a.map(([label, value], i) => (
+              <li key={i} className="flex gap-3 rounded-lg border border-line bg-paper px-4 py-3">
+                <span aria-hidden="true" className="mt-0.5 font-bold text-green">✓</span>
+                <span><span className="block text-sm text-muted">{label}</span><span className="font-medium">{value}</span></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mt-10" aria-labelledby="qs">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="qs" className="font-display text-xl text-green">Your answers</h2>
+          <span className="tabular text-sm font-semibold text-green">{done} of {data.q.length} answered</span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-green/10" aria-hidden="true">
+          <div className="h-full rounded-full bg-green transition-[width] duration-500" style={{ width: `${(done / data.q.length) * 100}%` }} />
+        </div>
+        <ol className="mt-5 grid gap-5">
+          {data.q.map(([label, text], i) => (
+            <li key={i}>
+              <label htmlFor={`a-${i}`} className="block">
+                <span className="font-mono text-xs uppercase tracking-wider text-muted">{i + 1} · {label}</span>
+                <span className="mt-1 block text-lg font-semibold">{text}</span>
+              </label>
+              <textarea id={`a-${i}`} rows={2} value={answers[i] || ''} onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+                placeholder="Your answer"
+                className="field-sizing-content mt-2 block min-h-16 w-full resize-none rounded-lg border border-line bg-paper px-3 py-2.5 leading-6 focus:border-green focus:outline-none" />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-10 rounded-xl bg-green p-5 text-bone sm:p-6" aria-labelledby="send">
+        <h2 id="send" className="font-display text-xl">Send your answers back</h2>
+        <p className="mt-1 text-sm opacity-80">{done ? 'They go as one message, from your own WhatsApp or email.' : 'Answer at least one question first.'}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a aria-disabled={!done} href={done ? `https://wa.me/?text=${send}` : undefined} target="_blank" rel="noreferrer"
+            className={`rounded-lg bg-pen px-4 py-2.5 font-semibold text-white ${done ? '' : 'pointer-events-none opacity-50'}`}>WhatsApp</a>
+          <a aria-disabled={!done} href={done ? `mailto:?subject=${encodeURIComponent(`Answers: ${data.p} project`)}&body=${send}` : undefined}
+            className={`rounded-lg bg-bone px-4 py-2.5 font-semibold text-green ${done ? '' : 'pointer-events-none opacity-50'}`}>Email</a>
+          <button disabled={!done} onClick={async () => { setCopied(await copyText(message)); setTimeout(() => setCopied(false), 2000) }}
+            className="rounded-lg border border-bone/40 px-4 py-2.5 font-semibold disabled:opacity-50">{copied ? 'Copied' : 'Copy'}</button>
+        </div>
+      </section>
+
+      <p className="mt-10 text-sm text-muted">
+        Made with ScopeLock. This page is built from the link itself: nothing you type here is stored or sent anywhere until you send it.
+      </p>
+    </Shell>
+  )
+}
+
+function Shell({ children }) {
+  return (
+    <div className="min-h-screen">
+      <header className="border-b border-green/15">
+        <div className="mx-auto flex max-w-2xl items-center gap-2.5 px-5 py-4">
+          <img src="/favicon.svg" alt="" className="h-7 w-7" />
+          <span className="font-display text-lg text-green">ScopeLock</span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-2xl px-5 pb-24 pt-10">{children}</main>
+    </div>
+  )
+}

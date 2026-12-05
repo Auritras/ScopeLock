@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
 import { ReplyPanel } from './Reply.jsx'
+import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 
 const TBC = 'To be confirmed'
@@ -110,6 +111,15 @@ export default function Review({ text, data, onNew }) {
             )}
             {tab === 'questions' && (
               <Questions questions={questions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
+                onLink={async (preview) => {
+                  const url = await clientLink({
+                    project: data.project_label,
+                    agreed: fields.filter((f) => f.value.trim()).map((f) => [f.label, f.value.trim()]),
+                    questions: questions.filter((_, i) => asked.has(i)).map((q) => [fields.find((f) => f.decision === q.decision)?.label || 'Other', q.text]),
+                  })
+                  if (preview) return window.open(url, '_blank', 'noopener')
+                  say((await copyText(url)) ? 'Client link copied: send it on WhatsApp or email' : 'Copy failed: try again')
+                }}
                 onCopy={async () => say((await copyText(message)) ? 'Questions copied: paste them into WhatsApp or email' : 'Copy failed: select the text and copy it')} />
             )}
             {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} />}
@@ -272,7 +282,7 @@ function Checklist({ items, setItems, say }) {
   )
 }
 
-function Questions({ questions, asked, setAsked, message, onCopy, onReply }) {
+function Questions({ questions, asked, setAsked, message, onCopy, onReply, onLink }) {
   const toggle = (i) => setAsked((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n })
   return (
     <div>
@@ -301,6 +311,19 @@ function Questions({ questions, asked, setAsked, message, onCopy, onReply }) {
         </section>
       )}
       {questions.length === 0 && <p className="mt-5 rounded-lg border border-green/30 bg-green-soft px-4 py-3 font-semibold text-green">Nothing left to ask.</p>}
+      {message && (
+        <section className="mt-8 rounded-xl border border-green/20 bg-paper p-5" aria-labelledby="link">
+          <h4 id="link" className="font-display text-lg text-green">Or send the client a page to fill in</h4>
+          <p className="mt-1 text-sm text-muted">
+            One link: the client sees what is agreed so far and answers each question in its own box, then sends the answers
+            back from their WhatsApp or email. The link carries everything itself, so nothing is stored on any server.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button onClick={() => onLink(false)} className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy client link</button>
+            <button onClick={() => onLink(true)} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">See what the client sees</button>
+          </div>
+        </section>
+      )}
       <button onClick={onReply} className="mt-8 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-dashed border-green/30 px-5 py-4 text-left hover:border-green hover:bg-green-soft">
         <span><span className="block font-semibold text-green">Got an answer?</span><span className="text-sm text-muted">Paste the client’s reply and the brief fills itself in, in their words.</span></span>
         <span aria-hidden="true" className="font-display text-2xl text-green">→</span>
