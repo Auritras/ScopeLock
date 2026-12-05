@@ -139,6 +139,8 @@ export default function Review({ text, data, onNew }) {
           </p>
         </section>
       </main>
+      <PrintBrief title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} label={data.project_label}
+        fields={fields} checklist={checklist} questions={questions.filter((_, i) => asked.has(i))} text={text} rounds={rounds} />
       {toast && (
         <div role="status" className="toast-in fixed bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg">
           {toast.msg}
@@ -158,6 +160,64 @@ function Count({ to }) {
     return () => clearTimeout(t)
   }, [shown, to])
   return <span className="tabular">{shown}</span>
+}
+
+// The brief as a document to hand over: only shown when printing (or saving as PDF). Every agreed line says where
+// the client said it; everything else says "To be confirmed".
+function PrintBrief({ title, label, fields, checklist, questions, text, rounds }) {
+  const needed = fields.filter((f) => f.decision !== 'other')
+  const left = needed.filter((f) => !f.value.trim()).length
+  return (
+    <article className="print-doc" aria-hidden="true">
+      <header className="flex items-start justify-between gap-6 border-b-2 border-green pb-3">
+        <div>
+          <p className="text-sm text-muted">Project brief · {label}</p>
+          <h1 className="font-display text-3xl text-green">{title}</h1>
+        </div>
+        <div className="text-right text-sm">
+          <p>{new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <p className={`mt-1 inline-block border-2 px-2 py-0.5 font-mono font-medium ${left ? 'border-pen text-pen-deep' : 'border-green text-green'}`}>
+            {left ? `${left} to be confirmed` : 'Ready to start'}
+          </p>
+        </div>
+      </header>
+      <table className="mt-4 w-full border-collapse text-sm">
+        <tbody>
+          {fields.map((f) => (
+            <tr key={f.decision} className="border-b border-line align-top">
+              <th className="w-44 py-2 pr-4 text-left font-semibold">{f.label}</th>
+              <td className="py-2">
+                {f.value.trim() ? <span className="font-medium">{f.value.trim()}</span> : <span className="font-mono text-pen-deep">To be confirmed</span>}
+                {[...f.sources.map((s) => ['request', s]), ...f.replies.map((s) => ['reply', s])].map(([from, s], i) => (
+                  <span key={i} className="block font-mono text-xs text-muted">Client’s {from}: “{s}”{f.value.trim() ? '' : ', not settled yet'}</span>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {checklist.length > 0 && (
+        <section className="mt-5">
+          <h2 className="font-display text-lg text-green">Deliverables</h2>
+          <ul className="mt-1 text-sm">{checklist.map((c, i) => <li key={i}>☐ {c}</li>)}</ul>
+        </section>
+      )}
+      {questions.length > 0 && left > 0 && (
+        <section className="mt-5">
+          <h2 className="font-display text-lg text-green">Still to agree</h2>
+          <ol className="mt-1 list-decimal pl-5 text-sm">{questions.map((q, i) => <li key={i}>{q.text}</li>)}</ol>
+        </section>
+      )}
+      <section className="mt-5 text-sm">
+        <h2 className="font-display text-lg text-green">The client’s words</h2>
+        <p className="mt-1 whitespace-pre-wrap border-l-2 border-line pl-3 font-mono text-xs">{text}</p>
+        {rounds.map((r, i) => (
+          <p key={i} className="mt-2 whitespace-pre-wrap border-l-2 border-line pl-3 font-mono text-xs"><span className="font-sans font-semibold">Reply {i + 1}: </span>{r.reply}</p>
+        ))}
+      </section>
+      <p className="mt-6 text-xs text-muted">Drafted with ScopeLock. Nothing in this brief was assumed: every agreed line quotes the client.</p>
+    </article>
+  )
 }
 
 // The page heading from the first thing being made: "Deliverable: logo; Cards" becomes "Logo".
@@ -285,6 +345,7 @@ function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDow
           : <span key="ready" className="stamp inline-block rotate-[-4deg] border-[3px] border-green px-3 py-1 font-mono text-sm font-medium tracking-wide text-green">Ready to start</span>}
         <div className="ml-auto flex gap-2">
           <button onClick={onCopy} className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy brief</button>
+          <button onClick={() => window.print()} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Print or save as PDF</button>
           <button onClick={onDownload} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Download .md</button>
         </div>
       </div>
@@ -302,7 +363,9 @@ function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDow
                 className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${
                   f.value.trim() ? 'border-line bg-paper' : 'border-dashed border-pen/50 bg-transparent placeholder:font-mono placeholder:text-pen-deep'}`} />
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
-              {f.replies.length > 0 && <p className="mt-1 font-mono text-xs text-green">From the client’s reply: {f.replies.map((s) => `“${s}”`).join(', ')}</p>}
+              {f.replies.length > 0 && (f.value.trim()
+                ? <p className="mt-1 font-mono text-xs text-green">From the client’s reply: {f.replies.map((s) => `“${s}”`).join(', ')}</p>
+                : <p className="mt-1 font-mono text-xs text-ochre">The client replied {f.replies.map((s) => `“${s}”`).join(', ')}: not settled yet</p>)}
             </div>
           )
         })}

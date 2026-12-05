@@ -70,6 +70,16 @@ h1, h2, h3 { text-wrap: balance; }
 .toast-in { animation: toast .25s ease-out both; }
 @keyframes toast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+/* Printing (or saving as PDF) shows only the brief as a clean document. */
+.print-doc { display: none; }
+@media print {
+  @page { margin: 16mm; }
+  html { background: #fff; }
+  body > #root > div > *:not(.print-doc) { display: none !important; }
+  .print-doc { display: block; color: var(--color-ink); }
+  .print-doc tr, .print-doc li { break-inside: avoid; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   .pen-loops path { stroke-dashoffset: 0; }
