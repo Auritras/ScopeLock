@@ -52,11 +52,26 @@ cd backend
 marked by hand: which decisions it settles, which it leaves missing, and which vague words it uses. CI runs them on
 every push and fails if ScopeLock quotes something that is not in a request or its scores drop.
 
-Current score, the same with code checks only and with the AI reading (`--mode ai`): 78/78 missing decisions caught,
-0 wrongly shown as missing, 28/28 vague words, 20/20 project types, and 0 quotes not in the request (the AI's
-quotes were all verified on all 20). **Caution:** the word lists were tuned on these same requests, so
-this is not yet a fair test of new requests. A held-out set, written by someone who did not write the word lists,
-is next.
+**Two sets, kept apart.** `cases.json` (20 requests) is the *tuning* set: the word lists were fixed on it, so it
+scores 100% in both modes (78/78 missing decisions, 0 wrongly missing, 28/28 vague words, 20/20 types, 0 quotes
+not in the request). That proves nothing about new requests. `holdout.json` (15 requests) was written and
+committed before it was ever run, and nothing is tuned to it:
+
+| Held-out set (15 requests never tuned on) | Code checks only | With the AI reading |
+|---|---|---|
+| Missing decisions caught | 61/65 (94%) | 58/65 (89%) |
+| Wrongly shown as missing | 6/60 | 2/60 |
+| Vague words flagged | 3/19 (16%) | 17/19 (89%) |
+| Project type correct | 15/15 | 15/15 |
+| Quotes not in the request | 0 | 0 |
+
+What it shows: a fixed word list does not generalise to new wording ("sleek", "timeless"); the AI does, and the
+verifier keeps it honest (no invented quotes in either set). Honest notes: the held-out set was written by the same
+team member who wrote the word lists; a few of its hand marks contradict ScopeLock's own rule (a vague mention makes
+a decision Unclear, not Missing), and they are left as written; the AI column comes after one general prompt change
+("subjective words about look, feel, quality, speed or price are unclear"), made after seeing the first held-out run,
+so it is not fully blind. Reproduce with `python -m evals.run --set holdout --mode ai` (needs `GROQ_API_KEY`; it
+paces requests for the free plan and reports how many reviews actually used the AI).
 
 ## Privacy
 

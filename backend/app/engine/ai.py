@@ -6,6 +6,7 @@ still runs on the code checks and says so.
 """
 import json
 import os
+import time
 
 import httpx
 
@@ -29,6 +30,9 @@ Rules:
 - "quote" must be copied character for character from the request: a short phrase, not a whole paragraph.
 - "confirmed": stated clearly enough to act on (for example "5 pages", "by 20 March", "with online orders").
 - "unclear": stated, but vague or open to more than one reading (for example "modern look", "ASAP", "some pages").
+  Any subjective word about look, feel, quality, speed, ease or price is unclear unless the request gives a measurable
+  detail with it (a date, a number, a named example): two people could picture it differently. So are approximate
+  amounts and hedges ("roughly", "if possible"). List each such phrase as its own unclear point.
 - "decision" is one of the keys listed below, or "other" for a clear project requirement that fits none of them.
   Contact instructions, greetings and pleasantries ("call me", "thanks") are not requirements: leave them out.
 - "title" states the point with its value, in a few English words, so it can go straight into a brief:
@@ -64,6 +68,14 @@ def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[d
             data = post(payload)
         else:
             r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=40)
+            if r.status_code == 429:
+                # The free plan limits tokens per minute. Wait as long as asked (up to 8 s) and try once more.
+                try:
+                    wait = min(8.0, float(r.headers.get("retry-after", "3")))
+                except ValueError:
+                    wait = 3.0
+                time.sleep(wait)
+                r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=40)
             if r.status_code == 429:
                 raise AIError("The AI service is busy right now, so only the code checks ran. Try again in a minute.")
             r.raise_for_status()

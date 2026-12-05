@@ -11,6 +11,7 @@ Run:  python -m evals.run            (code checks only, the same every time: thi
       python -m evals.run --mode ai  (with GROQ_API_KEY set, also checks that every AI quote is real)
 """
 import argparse
+import time
 import json
 import os
 import sys
@@ -19,16 +20,19 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
-def score(mode: str = "code") -> dict:
+def score(mode: str = "code", cases_file: str = "cases.json") -> dict:
     if mode == "code":
         os.environ["GROQ_API_KEY"] = ""
     from app.engine.review import review
 
-    cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+    cases = json.loads((HERE / cases_file).read_text(encoding="utf-8"))
     tot = {"cases": len(cases), "missing": 0, "missing_caught": 0, "present": 0, "false_missing": 0,
-           "vague": 0, "vague_caught": 0, "type_ok": 0, "bad_quotes": 0, "problems": []}
-    for c in cases:
+           "vague": 0, "vague_caught": 0, "type_ok": 0, "bad_quotes": 0, "ai_used": 0, "problems": []}
+    for i, c in enumerate(cases):
+        if mode == "ai" and i:
+            time.sleep(12)   # stay inside the free AI plan's tokens-per-minute limit
         r = review(c["text"])
+        tot["ai_used"] += r.ai["used"]
         missing = {p.decision for p in r.points if p.status == "missing"}
         unclear = {p.quote.lower() for p in r.points if p.status == "unclear"}
         if r.project_type == c["type"]:
@@ -62,15 +66,19 @@ def score(mode: str = "code") -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["code", "ai"], default="code")
+    ap.add_argument("--set", choices=["tuning", "holdout"], default="tuning",
+                    help="tuning: cases.json (word lists were fixed on these); holdout: holdout.json (never tuned on)")
     args = ap.parse_args()
-    t = score(args.mode)
+    t = score(args.mode, "holdout.json" if args.set == "holdout" else "cases.json")
     pct = lambda a, b: f"{100 * a / b:.0f}%" if b else "n/a"
-    print(f"{t['cases']} sample requests, mode: {args.mode}")
+    print(f"{t['cases']} sample requests ({args.set} set), mode: {args.mode}")
     print(f"  missing decisions caught   {t['missing_caught']}/{t['missing']} ({pct(t['missing_caught'], t['missing'])})")
     print(f"  wrongly shown as missing   {t['false_missing']}/{t['present']}")
     print(f"  vague words flagged        {t['vague_caught']}/{t['vague']} ({pct(t['vague_caught'], t['vague'])})")
     print(f"  project type correct       {t['type_ok']}/{t['cases']}")
     print(f"  quotes not in the request  {t['bad_quotes']}")
+    if args.mode == "ai":
+        print(f"  reviews that used the AI   {t['ai_used']}/{t['cases']}")
     for p in t["problems"]:
         print("  -", p)
     return 0
