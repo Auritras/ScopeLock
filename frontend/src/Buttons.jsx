@@ -73,9 +73,9 @@ export function Tabs({ tabs, value, onChange, label }) {
 }
 
 // A sample to try: hovering it draws a red-pen loop around it, the mark ScopeLock puts on vague phrases.
-export function PenChip({ children, ...props }) {
+export function PenChip({ children, active = false, ...props }) {
   return (
-    <button type="button" {...props}
+    <button type="button" aria-pressed={active} {...props}
       className="pen-chip relative rounded-full border border-green/25 bg-paper px-4 py-2 text-sm font-medium text-green">
       {children}
       <svg aria-hidden="true" className="pointer-events-none absolute -inset-[5px] h-[calc(100%+10px)] w-[calc(100%+10px)] overflow-visible">

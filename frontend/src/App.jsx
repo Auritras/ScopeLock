@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { PenButton, PenChip } from './Buttons.jsx'
 import { Header } from './Header.jsx'
+import { CountUp } from './CountUp.jsx'
+import { still, useInView } from './motion.js'
 import Review from './Review.jsx'
 import { reviewRequest, toJs, wakeServer } from './lib.js'
 import { SAMPLES } from './samples.js'
@@ -36,8 +38,35 @@ export default function App() {
   const [error, setError] = useState('')
   const [waiting, setWaiting] = useState(0) // seconds spent waiting for a sleeping server
   const running = useRef(null)
+  const typing = useRef(0)
+  const box = useRef(null)
+  const [picked, setPicked] = useState(null)
+  const [flash, setFlash] = useState(0)
+  const [loopRef, loopIn] = useInView()
+  const [scoreRef, scoreIn] = useInView(0.3)
 
   useEffect(() => { wakeServer() }, [])
+  useEffect(() => () => cancelAnimationFrame(typing.current), [])
+
+  // A sample is written into the box, quickly, as if typed. Nothing runs until "Review request".
+  const fill = (s) => {
+    cancelAnimationFrame(typing.current)
+    setError('')
+    setPicked(s.label)
+    setFlash((n) => n + 1)
+    box.current.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' })
+    if (matchMedia('(pointer: fine)').matches) box.current.focus({ preventScroll: true })
+    if (still()) return setText(s.text)
+    const t0 = performance.now()
+    const dur = Math.min(1100, 300 + s.text.length * 3)
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur)
+      setText(s.text.slice(0, Math.ceil(s.text.length * k)))
+      if (k < 1) typing.current = requestAnimationFrame(step)
+      else box.current?.setSelectionRange(s.text.length, s.text.length)
+    }
+    typing.current = requestAnimationFrame(step)
+  }
 
   // A request being typed survives a refresh (this browser tab only; nothing is sent until "Review").
   useEffect(() => { sessionStorage.setItem('sl_draft', text) }, [text])
@@ -71,20 +100,38 @@ export default function App() {
       <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:pt-14">
        <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
        <div>
-        <h1 className="font-display text-[2.6rem] leading-[1.02] text-green sm:text-6xl">Ask before you build.</h1>
-        <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">
+        <h1 className="font-display text-[2.6rem] leading-[1.02] text-green sm:text-6xl">
+          <span className="sr-only">Ask before you build.</span>
+          <span aria-hidden="true">
+            {['Ask', 'before', 'you', 'build.'].map((w, i) => (
+              <Fragment key={w}>
+                <span className={`rise ${w === 'before' ? 'relative' : ''}`} style={{ '--d': `${0.08 + i * 0.09}s` }}>
+                  {w}
+                  {w === 'before' && (
+                    <svg className="squiggle absolute -bottom-2 left-0 h-3 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none">
+                      <path pathLength="100" d="M2 8 C 20 2, 30 11, 50 6 S 80 3, 98 7" />
+                    </svg>
+                  )}
+                </span>
+                {i < 3 && ' '}
+              </Fragment>
+            ))}
+          </span>
+        </h1>
+        <p className="rise-block mt-5 max-w-[56ch] text-lg leading-relaxed text-muted" style={{ '--d': '.45s' }}>
           Paste the client’s message. ScopeLock marks what is confirmed, what is unclear and what is missing, in the
           client’s own words, and writes the questions to send back. It never fills a gap with a guess.
         </p>
 
-        <form className="mt-8" onSubmit={(e) => { e.preventDefault(); run() }}>
+        <form className="rise-block mt-8" style={{ '--d': '.6s' }} onSubmit={(e) => { e.preventDefault(); run() }}>
           <label htmlFor="request" className="sr-only">The client’s request</label>
-          <div className="sheet rounded-xl border border-line shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)]">
-            <textarea id="request" value={text} maxLength={MAX} disabled={busy}
-              onChange={(e) => { setText(e.target.value); setError('') }}
+          <div className="sheet relative rounded-xl border border-line shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)]">
+            <textarea ref={box} id="request" value={text} maxLength={MAX} disabled={busy}
+              onChange={(e) => { cancelAnimationFrame(typing.current); setText(e.target.value); setError(''); setPicked(null) }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
               className="block min-h-64 w-full resize-y bg-transparent py-[7px] pl-14 pr-5 font-mono text-[17px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
+            {flash > 0 && <span key={flash} aria-hidden="true" className="sheet-fill pointer-events-none absolute inset-0 rounded-xl" />}
           </div>
           {busy ? <Reading waiting={waiting} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -97,11 +144,12 @@ export default function App() {
         </form>
 
         {!busy && (
-          <section className="mt-12" aria-labelledby="try">
+          <section className="rise-block mt-12" style={{ '--d': '.75s' }} aria-labelledby="try">
             <h2 id="try" className="font-semibold">No request to hand? Try one of these.</h2>
+            <p className="mt-1 text-sm text-muted">It goes into the box above. Read it, change it, then press Review request.</p>
             <div className="mt-3 flex flex-wrap gap-3">
               {SAMPLES.map((s) => (
-                <PenChip key={s.label} onClick={() => { setText(s.text); run(s.text) }}>{s.label}</PenChip>
+                <PenChip key={s.label} active={picked === s.label} onClick={() => fill(s)}>{s.label}</PenChip>
               ))}
             </div>
           </section>
@@ -110,12 +158,12 @@ export default function App() {
        <Specimen />
        </div>
 
-        <section className="mt-24 border-t-2 border-green pt-8" aria-labelledby="loop">
+        <section ref={loopRef} className={`rule mt-24 pt-8 ${loopIn ? 'in' : ''}`} aria-labelledby="loop">
           <h2 id="loop" className="font-display text-2xl text-green sm:text-3xl">From a vague message to a brief you can quote on</h2>
           <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {LOOP.map(([title, body], i) => (
-              <li key={title}>
-                <span className="font-display text-5xl text-pen" aria-hidden="true">{i + 1}</span>
+              <li key={title} className="reveal" style={{ '--d': `${0.15 + i * 0.12}s` }}>
+                <span className="num-pop inline-block font-display text-5xl text-pen" aria-hidden="true">{i + 1}</span>
                 <h3 className="mt-2 font-semibold text-green">{title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{body}</p>
               </li>
@@ -123,17 +171,17 @@ export default function App() {
           </ol>
         </section>
 
-        <section className="mt-20" aria-labelledby="scores">
+        <section ref={scoreRef} className={`mt-20 ${scoreIn ? 'in' : ''}`} aria-labelledby="scores">
           <h2 id="scores" className="font-display text-2xl text-green sm:text-3xl">Tested on requests it had never seen</h2>
           <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
             15 hand-marked client requests, frozen before ScopeLock was first run on them and never tuned on. With the AI reading:
           </p>
           <dl className="mt-8 grid gap-x-8 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
-            {SCORES.map(([n, of, what]) => (
-              <div key={what}>
+            {SCORES.map(([n, of, what], i) => (
+              <div key={what} className="reveal" style={{ '--d': `${i * 0.1}s` }}>
                 <dt className="sr-only">{what}</dt>
                 <dd>
-                  <span className="font-display text-4xl text-green">{n}</span>
+                  <span className="font-display text-4xl text-green"><CountUp to={n} run={scoreIn} /></span>
                   <span className="ml-1.5 text-lg text-muted">of {of}</span>
                   <p className="mt-2 max-w-[28ch] text-sm leading-relaxed">{what}</p>
                 </dd>
