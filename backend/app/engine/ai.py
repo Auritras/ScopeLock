@@ -1,0 +1,76 @@
+"""The AI reading: an open-weight model on Groq proposes points, each with the exact words it relies on.
+
+It only proposes. It never decides what is Missing, never writes the brief, and every quote it gives is
+checked against the request in code (review.py). If there is no key, or the call fails, the review
+still runs on the code checks and says so.
+"""
+import json
+import os
+
+import httpx
+
+from .knowledge import DECISIONS
+
+API_URL = os.getenv("AI_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/") + "/chat/completions"
+MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-120b")
+PROVIDER = os.getenv("AI_PROVIDER_NAME", "Groq")
+
+
+def api_key() -> str:
+    return os.getenv("GROQ_API_KEY", "").strip()
+
+
+SYSTEM = """You read a client's project request for a freelancer and list what the request actually says.
+
+Return JSON: {"points": [{"status": "confirmed" | "unclear", "decision": "<key>", "title": "<short statement>", "quote": "<exact words>"}]}
+
+Rules:
+- Only list what the request states. Never guess, never add details the client did not write.
+- "quote" must be copied character for character from the request: a short phrase, not a whole paragraph.
+- "confirmed": stated clearly enough to act on (for example "5 pages", "by 20 March", "with online orders").
+- "unclear": stated, but vague or open to more than one reading (for example "modern look", "ASAP", "some pages").
+- "decision" is one of the keys listed below, or "other" for a clear requirement that fits none of them.
+- "title" is a plain statement of the point in a few words, in English, e.g. "Online ordering", "Deadline: ASAP".
+- Do not list things the request leaves out. Do not repeat the same quote twice.
+- The request may mix Hindi and English; quote it exactly as written. Some characters are masked as #### for privacy: never quote those.
+"""
+
+
+def _prompt(text: str, decisions: list[str]) -> str:
+    keys = "\n".join(f"- {k}: {DECISIONS[k][0]}" for k in ["deliverable"] + [d for d in decisions if d != "deliverable"])
+    return f"Decision keys:\n{keys}\n- other: anything else the client clearly requires\n\nThe request:\n<<<\n{text}\n>>>"
+
+
+class AIError(Exception):
+    pass
+
+
+def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[dict]:
+    """The model's proposed points. `post` lets tests stand in for the network."""
+    key = api_key()
+    if not key:
+        raise AIError("No AI key is set, so only the code checks ran.")
+    payload = {
+        "model": MODEL,
+        "temperature": 0,
+        "response_format": {"type": "json_object"},
+        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _prompt(masked_text, decisions)}],
+    }
+    try:
+        if post:
+            data = post(payload)
+        else:
+            r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=40)
+            if r.status_code == 429:
+                raise AIError("The AI service is busy right now, so only the code checks ran. Try again in a minute.")
+            r.raise_for_status()
+            data = r.json()
+        content = data["choices"][0]["message"]["content"]
+        points = json.loads(content).get("points", [])
+    except AIError:
+        raise
+    except Exception as e:  # network, bad JSON, unexpected shape: never break the review
+        raise AIError(f"The AI reading did not complete ({type(e).__name__}), so only the code checks ran.") from e
+    if not isinstance(points, list):
+        raise AIError("The AI reading came back in the wrong shape, so only the code checks ran.")
+    return [p for p in points if isinstance(p, dict)]

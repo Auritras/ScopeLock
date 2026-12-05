@@ -1,0 +1,124 @@
+"""The review pipeline: code checks, the verifier, the brief, questions and privacy."""
+import json
+
+import pytest
+
+from app.engine import ai
+from app.engine.review import TBC, review
+from app.engine.text import find_quote, mask_contacts
+
+BAKERY = "Need a site for my bakery, modern look, with online orders, ASAP. My nephew will send photos."
+
+
+def fake_ai(points):
+    """Stands in for the AI service: returns the given points as the model's JSON reply."""
+    def post(payload):
+        assert payload["temperature"] == 0 and payload["response_format"] == {"type": "json_object"}
+        return {"choices": [{"message": {"content": json.dumps({"points": points})}}]}
+    return post
+
+
+@pytest.fixture(autouse=True)
+def key(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+
+
+def test_without_ai_the_code_checks_still_run(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review(BAKERY)
+    assert r.ai["used"] is False and "only the code checks" in r.ai["note"]
+    assert r.project_type == "website"
+    by = {(p.status, p.decision) for p in r.points}
+    assert ("unclear", "style") in by and ("unclear", "deadline") in by   # "modern", "ASAP"
+    assert ("missing", "budget") in by and ("missing", "pages") in by
+    assert ("confirmed", "deliverable") in by
+
+
+def test_every_quote_is_really_in_the_request():
+    r = review(BAKERY, post=fake_ai([
+        {"status": "confirmed", "decision": "features", "title": "Online ordering", "quote": "with online orders"},
+        {"status": "confirmed", "decision": "pages", "title": "5 pages", "quote": "five pages"},          # invented
+        {"status": "confirmed", "decision": "content", "title": "Photos from the client's nephew", "quote": "My nephew will send photos"},
+    ]))
+    assert r.ai["used"] and r.ai["proposed"] == 3 and r.ai["dropped"] == 1
+    for p in r.points:
+        if p.status != "missing":
+            assert BAKERY[p.start:p.end] == p.quote
+    assert not any(p.title == "5 pages" for p in r.points)
+
+
+def test_the_brief_only_uses_confirmed_points():
+    r = review(BAKERY, post=fake_ai([
+        {"status": "confirmed", "decision": "features", "title": "Online ordering", "quote": "online orders"},
+    ]))
+    brief = {b["decision"]: b for b in r.brief}
+    assert brief["features"]["value"] == "Online ordering" and brief["features"]["sources"] == ["online orders"]
+    assert brief["pages"]["value"] == TBC and brief["budget"]["value"] == TBC
+    assert brief["deadline"]["value"] == TBC       # "ASAP" is unclear, so it is not filled in
+    assert "Online ordering" in r.checklist
+
+
+def test_a_vague_word_inside_a_confirmed_phrase_makes_it_unclear():
+    r = review("Build a website with a modern look by next week.", post=fake_ai([
+        {"status": "confirmed", "decision": "style", "title": "Modern look", "quote": "a modern look"},
+    ]))
+    style = [p for p in r.points if p.decision == "style"]
+    assert len(style) == 1 and style[0].status == "unclear" and "modern" in style[0].question
+
+
+def test_one_question_per_open_decision_most_important_first():
+    r = review("Need an app quickly and cheap, ASAP.")
+    decisions = [q["decision"] for q in r.questions]
+    assert len(decisions) == len(set(decisions)) and len(r.questions) <= 8
+    assert r.questions[0]["priority"] == "high"
+
+
+def test_contact_details_never_reach_the_ai():
+    seen = {}
+
+    def post(payload):
+        seen["text"] = payload["messages"][1]["content"]
+        return {"choices": [{"message": {"content": json.dumps({"points": [
+            {"status": "confirmed", "decision": "other", "title": "Call the client", "quote": "##########"}]})}}]}
+
+    r = review("Logo for my cafe. Email me at riya.k@example.com or call +91 98765 43210.", post=post)
+    assert "example.com" not in seen["text"] and "98765" not in seen["text"]
+    assert r.ai["masked"] == 2 and r.ai["dropped"] == 1   # a quote of masked text is never kept
+
+
+def test_a_failing_ai_call_falls_back_to_code_checks():
+    def post(payload):
+        raise RuntimeError("network down")
+    r = review(BAKERY, post=post)
+    assert r.ai["used"] is False and "did not complete" in r.ai["note"] and r.points
+
+
+@pytest.mark.parametrize("text,kind", [
+    ("Need a website for my clinic", "website"), ("Make an Android app for orders", "app"),
+    ("Design a logo for Chai Point", "logo"), ("Edit 3 reels for Instagram", "video"),
+    ("Write 10 blog posts on fitness", "content"), ("Can you help with my project?", "generic"),
+])
+def test_project_types(text, kind, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    assert review(text).project_type == kind
+
+
+def test_find_quote_is_tolerant_but_honest():
+    t = "We need “modern”   design,\nASAP!"
+    assert find_quote(t, '"modern" design, asap') is not None
+    assert find_quote(t, "classic design") is None
+    s, e = find_quote(t, "ASAP")
+    assert t[s:e] == "ASAP"
+
+
+def test_masking_keeps_positions_and_leaves_prices_alone():
+    m = mask_contacts("Budget Rs 15000, call 9876543210 by 2026.")
+    assert len(m.text) == len("Budget Rs 15000, call 9876543210 by 2026.")
+    assert "15000" in m.text and "2026" in m.text and "9876543210" not in m.text and m.count == 1
+
+
+def test_hinglish_vague_words(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review("Bhai ek website chahiye, jaldi, aur sasta hona chahiye")
+    words = {p.quote.lower() for p in r.points if p.status == "unclear"}
+    assert {"jaldi", "sasta"} <= words

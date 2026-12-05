@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Secrets: never commit
+.env
+*.env
+!.env.example
+# Node
+node_modules/
+dist/
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
