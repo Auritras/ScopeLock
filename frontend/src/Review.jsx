@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
+import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
 import { ReplyPanel } from './Reply.jsx'
 import { SAMPLES } from './samples.js'
 import { clientLink } from './share.js'
@@ -11,7 +12,7 @@ const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions
 
 export default function Review({ text, data, onNew }) {
   // Edits and replies are kept in this tab's session storage with the review, so a refresh loses nothing.
-  const saved = useRef(JSON.parse(sessionStorage.getItem('sl_state') || 'null')).current
+  const [saved] = useState(() => JSON.parse(sessionStorage.getItem('sl_state') || 'null'))
   const [tab, setTab] = useState(saved?.tab ?? 'points')
   const [lit, setLit] = useState(null) // the point whose quote is lit up
   const [toast, setToast] = useState(null) // { msg, undo? }
@@ -49,6 +50,12 @@ export default function Review({ text, data, onNew }) {
     clearTimeout(timer.current)
     setToast({ msg, undo })
     timer.current = setTimeout(() => setToast(null), undo ? 5000 : 2400)
+  }
+  // Copy buttons confirm in their own label; only a failed copy needs a message.
+  const copied = async (attempt) => {
+    const ok = await attempt
+    if (!ok) say('Copy failed: select the text and copy it')
+    return ok
   }
 
   useEffect(() => {
@@ -102,21 +109,14 @@ export default function Review({ text, data, onNew }) {
         </section>
 
         <section aria-label="Review">
-          <div role="tablist" aria-label="Review sections" className="flex gap-1 rounded-xl border border-green/15 bg-paper p-1">
-            {TABS.map(([k, label], i) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                className={`flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${tab === k ? 'bg-green text-bone' : 'text-green hover:bg-green-soft'}`}>
-                {label} <span className="tabular font-normal opacity-75">{{ points: data.points.length, questions: questions.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]}</span>
-                <span className="sr-only"> (key {i + 1})</span>
-              </button>
-            ))}
-          </div>
+          <Tabs label="Review sections" value={tab} onChange={setTab}
+            tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: questions.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]])} />
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
               <Brief fields={fields} setFields={setFields} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
-                onCopy={async () => say((await copyText(markdown())) ? 'Brief copied' : 'Copy failed: select the text and copy it')}
-                onDownload={() => { download('brief.md', markdown()); say('Brief downloaded') }} />
+                onCopy={() => copied(copyText(markdown()))}
+                onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
             {tab === 'questions' && (
               <Questions questions={questions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
@@ -127,9 +127,9 @@ export default function Review({ text, data, onNew }) {
                     questions: questions.filter((_, i) => asked.has(i)).map((q) => [fields.find((f) => f.decision === q.decision)?.label || 'Other', q.text]),
                   })
                   if (preview) return window.open(url, '_blank', 'noopener')
-                  say((await copyText(url)) ? 'Client link copied: send it on WhatsApp or email' : 'Copy failed: try again')
+                  return copied(copyText(url))
                 }}
-                onCopy={async () => say((await copyText(message)) ? 'Questions copied: paste them into WhatsApp or email' : 'Copy failed: select the text and copy it')} />
+                onCopy={() => copied(copyText(message))} />
             )}
             {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} />}
           </div>
@@ -167,6 +167,7 @@ function Count({ to }) {
 function PrintBrief({ title, label, fields, checklist, questions, text, rounds }) {
   const needed = fields.filter((f) => f.decision !== 'other')
   const left = needed.filter((f) => !f.value.trim()).length
+  const [today] = useState(() => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }))
   return (
     <article className="print-doc" aria-hidden="true">
       <header className="flex items-start justify-between gap-6 border-b-2 border-green pb-3">
@@ -175,7 +176,7 @@ function PrintBrief({ title, label, fields, checklist, questions, text, rounds }
           <h1 className="font-display text-3xl text-green">{title}</h1>
         </div>
         <div className="text-right text-sm">
-          <p>{new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <p>{today}</p>
           <p className={`mt-1 inline-block border-2 px-2 py-0.5 font-mono font-medium ${left ? 'border-pen text-pen-deep' : 'border-green text-green'}`}>
             {left ? `${left} to be confirmed` : 'Ready to start'}
           </p>
@@ -253,9 +254,9 @@ function ScopeMap({ title, fields, decided, questions, rounds, onPick, onAsk }) 
           </span>
         )}
         {left > 0 && questions > 0 && (
-          <button onClick={onAsk} className="rounded-lg bg-pen px-5 py-3 font-semibold text-white shadow-[0_2px_0_#b8261a] transition-transform hover:-translate-y-px">
+          <PenButton onClick={onAsk} className="px-5">
             {rounds ? 'Paste the next reply' : `Ask the ${questions} ${questions === 1 ? 'question' : 'questions'}`}
-          </button>
+          </PenButton>
         )}
       </div>
       <ol className="mt-6 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-5 lg:grid-cols-10" aria-label="Scope map: each decision and where it stands">
@@ -344,9 +345,9 @@ function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDow
           ? <span key={shake} className={`stamp ${shake ? 'shake' : ''} inline-block rotate-[-4deg] border-[3px] border-pen px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep`}>{open} to be confirmed</span>
           : <span key="ready" className="stamp inline-block rotate-[-4deg] border-[3px] border-green px-3 py-1 font-mono text-sm font-medium tracking-wide text-green">Ready to start</span>}
         <div className="ml-auto flex gap-2">
-          <button onClick={onCopy} className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy brief</button>
+          <SwapButton onClick={onCopy} done="Copied" className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy brief</SwapButton>
           <button onClick={() => window.print()} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Print or save as PDF</button>
-          <button onClick={onDownload} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Download .md</button>
+          <SwapButton onClick={onDownload} done="Saved" className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Download .md</SwapButton>
         </div>
       </div>
       <p className="mt-2 text-sm text-muted">Built only from what the client confirmed. Fill in an open field once the client answers, and it counts as decided.</p>
@@ -401,12 +402,17 @@ function Checklist({ items, setItems, say }) {
 }
 
 function Questions({ questions, asked, setAsked, message, onCopy, onReply, onLink }) {
-  const toggle = (i) => setAsked((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n })
+  const toggle = (i) => setAsked((s) => {
+    const n = new Set(s)
+    if (n.has(i)) n.delete(i)
+    else n.add(i)
+    return n
+  })
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
         <h3 className="font-display text-2xl text-green">Questions for the client</h3>
-        <button onClick={onCopy} disabled={!message} className="ml-auto rounded-lg bg-pen px-4 py-2 text-sm font-semibold text-white shadow-[0_2px_0_#b8261a] disabled:opacity-40">Copy questions</button>
+        <SwapButton onClick={onCopy} disabled={!message} done="Copied" className="ml-auto rounded-lg bg-pen px-4 py-2 text-sm font-semibold text-white shadow-[0_2px_0_#b8261a] disabled:opacity-40">Copy questions</SwapButton>
       </div>
       <p className="mt-2 text-sm text-muted">Most important first, one per open decision. Untick any you already know the answer to.</p>
       <ol className="mt-5 grid gap-2">
@@ -437,14 +443,14 @@ function Questions({ questions, asked, setAsked, message, onCopy, onReply, onLin
             back from their WhatsApp or email. The link carries everything itself, so nothing is stored on any server.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={() => onLink(false)} className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy client link</button>
+            <SwapButton onClick={() => onLink(false)} done="Link copied" className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy client link</SwapButton>
             <button onClick={() => onLink(true)} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">See what the client sees</button>
           </div>
         </section>
       )}
-      <button onClick={onReply} className="mt-8 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-dashed border-green/30 px-5 py-4 text-left hover:border-green hover:bg-green-soft">
+      <button onClick={onReply} className="arrow-shift mt-8 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-dashed border-green/30 px-5 py-4 text-left hover:border-green hover:bg-green-soft">
         <span><span className="block font-semibold text-green">Got an answer?</span><span className="text-sm text-muted">Paste the client’s reply and the brief fills itself in, in their words.</span></span>
-        <span aria-hidden="true" className="font-display text-2xl text-green">→</span>
+        <span aria-hidden="true" className="arr font-display text-2xl text-green">→</span>
       </button>
     </div>
   )

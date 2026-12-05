@@ -57,7 +57,15 @@ export async function copyText(text) {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
-    return false
+    // Older browsers, or a page without clipboard permission: copy through a hidden text box instead.
+    const box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true })
+    box.style.cssText = 'position:fixed;opacity:0;top:0;left:0'
+    document.body.append(box)
+    box.select()
+    let ok = false
+    try { ok = document.execCommand('copy') } catch { ok = false }
+    box.remove()
+    return ok
   }
 }
 

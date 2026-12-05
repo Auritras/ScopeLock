@@ -70,6 +70,48 @@ h1, h2, h3 { text-wrap: balance; }
 .toast-in { animation: toast .25s ease-out both; }
 @keyframes toast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+/* ---------- Buttons ---------- */
+/* The main action: a springy press, a label that rolls over, and a viewfinder that locks on. */
+.pen-btn { transition: transform .3s cubic-bezier(.3, 1.7, .5, 1), box-shadow .2s; }
+.pen-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.pen-btn:active:not(:disabled) { transform: translateY(1px) scale(.96); box-shadow: 0 0 0 #b8261a; transition-duration: .08s; }
+.roll { display: inline-block; height: 1.5em; line-height: 1.5em; overflow: hidden; vertical-align: top; }
+.roll-in { display: flex; flex-direction: column; transition: transform .42s cubic-bezier(.2, .8, .2, 1); }
+.pen-btn:hover:not(:disabled) .roll-in, .pen-btn:focus-visible .roll-in { transform: translateY(-50%); }
+.vf i { position: absolute; width: 11px; height: 11px; border: 0 solid var(--color-green); opacity: 0;
+  transition: top .35s cubic-bezier(.2, .8, .2, 1), left .35s cubic-bezier(.2, .8, .2, 1), right .35s cubic-bezier(.2, .8, .2, 1),
+    bottom .35s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
+.vf i:nth-child(1) { top: -14px; left: -14px; border-width: 2.5px 0 0 2.5px; }
+.vf i:nth-child(2) { top: -14px; right: -14px; border-width: 2.5px 2.5px 0 0; }
+.vf i:nth-child(3) { bottom: -14px; left: -14px; border-width: 0 0 2.5px 2.5px; }
+.vf i:nth-child(4) { bottom: -14px; right: -14px; border-width: 0 2.5px 2.5px 0; }
+.vf:hover:not(:disabled) i, .vf:focus-visible i { opacity: 1; }
+.vf:hover:not(:disabled) i:nth-child(1), .vf:focus-visible i:nth-child(1) { top: -6px; left: -6px; }
+.vf:hover:not(:disabled) i:nth-child(2), .vf:focus-visible i:nth-child(2) { top: -6px; right: -6px; }
+.vf:hover:not(:disabled) i:nth-child(3), .vf:focus-visible i:nth-child(3) { bottom: -6px; left: -6px; }
+.vf:hover:not(:disabled) i:nth-child(4), .vf:focus-visible i:nth-child(4) { bottom: -6px; right: -6px; }
+.vf:focus-visible { outline-offset: 8px; outline-color: transparent; }
+
+/* Copy and download: the label slides out and the confirmation slides in, in the same place. */
+.swap { position: relative; overflow: hidden; }
+.swap-a, .swap-b { transition: transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+.swap-a { display: block; }
+.swap-b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform: translateX(105%); opacity: 0; }
+.swap.is-done .swap-a { transform: translateX(-105%); opacity: 0; }
+.swap.is-done .swap-b { transform: none; opacity: 1; }
+
+/* The tab marker glides; it overshoots a touch, like a dock. */
+.tab-mark { transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), width .45s cubic-bezier(.3, 1.3, .5, 1); }
+
+/* Samples: a red-pen loop draws around the one under the pointer. */
+.pen-chip rect { width: calc(100% - 3px); height: calc(100% - 3px); fill: none; stroke: var(--color-pen); stroke-width: 2;
+  stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .45s ease-out; }
+.pen-chip:hover rect, .pen-chip:focus-visible rect { stroke-dashoffset: 0; }
+
+/* "Got an answer? →": the arrow moves on toward the reply. */
+.arrow-shift .arr { display: inline-block; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.arrow-shift:hover .arr, .arrow-shift:focus-visible .arr { transform: translateX(6px); }
+
 /* Printing (or saving as PDF) shows only the brief as a clean document. */
 .print-doc { display: none; }
 @media print {
@@ -83,5 +125,6 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   .pen-loops path { stroke-dashoffset: 0; }
+  .roll-in, .pen-btn:hover .roll-in { transform: none !important; }
   .conf-mark { background-size: 100% 2px; }
 }

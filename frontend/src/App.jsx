@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { PenButton, PenChip } from './Buttons.jsx'
 import { Header } from './Header.jsx'
 import Review from './Review.jsx'
 import { reviewRequest, toJs, wakeServer } from './lib.js'
@@ -87,9 +88,7 @@ export default function App() {
           </div>
           {busy ? <Reading waiting={waiting} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-              <button type="submit" className="rounded-lg bg-pen px-6 py-3 text-base font-semibold text-white shadow-[0_2px_0_#b8261a] transition-transform hover:-translate-y-px active:translate-y-px">
-                Review request
-              </button>
+              <PenButton type="submit" className="text-base">Review request</PenButton>
               <span className="text-sm text-muted"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd></span>
               <span className="tabular ml-auto text-sm text-muted">{text.length.toLocaleString()} / {MAX.toLocaleString()}</span>
             </div>
@@ -100,12 +99,9 @@ export default function App() {
         {!busy && (
           <section className="mt-12" aria-labelledby="try">
             <h2 id="try" className="font-semibold">No request to hand? Try one of these.</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-3">
               {SAMPLES.map((s) => (
-                <button key={s.label} type="button" onClick={() => { setText(s.text); run(s.text) }}
-                  className="rounded-full border border-green/25 bg-paper px-4 py-2 text-sm font-medium text-green hover:border-green hover:bg-green-soft">
-                  {s.label}
-                </button>
+                <PenChip key={s.label} onClick={() => { setText(s.text); run(s.text) }}>{s.label}</PenChip>
               ))}
             </div>
           </section>

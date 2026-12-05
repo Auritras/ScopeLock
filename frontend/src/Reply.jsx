@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { PenButton } from './Buttons.jsx'
 import { readReply, toJs } from './lib.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 
@@ -66,9 +67,7 @@ export function ReplyPanel({ open, rounds, onResult, samples = [] }) {
               className="block min-h-36 w-full resize-y bg-transparent py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button disabled={busy} className="rounded-lg bg-pen px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_0_#b8261a] disabled:opacity-60">
-              {busy ? 'Reading the reply…' : 'Read the reply'}
-            </button>
+            <PenButton disabled={busy} className="px-5 py-2.5 text-sm">{busy ? 'Reading the reply…' : 'Read the reply'}</PenButton>
             <span className="text-sm text-muted">Checks it against the {open.length} open {open.length === 1 ? 'decision' : 'decisions'}</span>
           </div>
           {busy && waiting > 0 && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…</p>}
