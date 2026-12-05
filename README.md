@@ -25,6 +25,19 @@ The model reads; code decides.
 - **Every quote is checked:** an AI point whose quote is not in the request is dropped and counted.
 - **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
 
+### The loop: from the first message to a brief you can quote on
+
+1. **Paste the request.** Confirmed phrases are underlined, unclear ones circled in red pen, and every decision the
+   project needs but the client never mentioned is listed as missing. A scope map shows every decision at a glance.
+2. **Send the questions,** as one message or as a **client link**: a page where the client sees what is agreed so far
+   and answers each question in its own box, then sends the answers back from their own WhatsApp or email. The link
+   carries everything after the `#`, which browsers never send to a server, so nothing is stored.
+3. **Paste the reply.** `POST /api/reply` reads it against the decisions still open, with the same rule: the model
+   proposes an answer per decision with the client's exact words, and code drops any quote that is not in the reply,
+   marks vague answers unclear and asks them back quoting the client. Each answer lands in the brief, labelled
+   "from the client's reply".
+4. **Repeat until every decision is settled** and the brief says it is ready.
+
 More on the design and the main technical decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Run it locally
@@ -49,7 +62,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 27 tests, including the reliability gate
+.venv/bin/python -m pytest          # 34 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 
@@ -80,8 +93,9 @@ paces requests for the free plan and reports how many reviews actually used the 
 
 ## Privacy
 
-Nothing pasted is stored. Emails and phone numbers are masked before the AI reads the text, and the AI provider
-receives only the request text.
+Nothing pasted is stored. Emails and phone numbers are masked before the AI reads the text (the request and every
+reply), and the AI provider receives only that text. A client link holds the agreed points and the questions inside
+the link itself, never the request, and the client's answers leave their browser only when they send them.
 
 ## Repository layout
 
@@ -89,6 +103,7 @@ receives only the request text.
 backend/   FastAPI service
   app/engine/  text.py (masking, quotes)  knowledge.py (types, decisions, vague words)
                checks.py (code checks)    ai.py (AI reading)    review.py (the pipeline)
+               reply.py (the client's reply, read against the open decisions)
   evals/       cases.json (sample requests)  run.py (scorer)
   tests/       API, pipeline and reliability-gate tests
 frontend/  React + Vite + Tailwind CSS
@@ -97,7 +112,7 @@ frontend/  React + Vite + Tailwind CSS
 ## Disclosure
 
 - Built during the official build window. No code was copied from earlier projects.
-- External services: Groq (AI reading), Google Fonts (Archivo Black, Instrument Sans, IBM Plex Mono).
+- External services: Groq (AI reading), Google Fonts (Archivo Black, Instrument Sans, IBM Plex Mono, Caveat).
 - AI assistance: the team used Claude Code (Anthropic) as a coding assistant; every change is reviewed by the team.
 - Open-source libraries are listed in `backend/requirements.txt` and `frontend/package.json`.
 
