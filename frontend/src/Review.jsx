@@ -8,7 +8,8 @@ const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions
 export default function Review({ text, data, onNew }) {
   const [tab, setTab] = useState('points')
   const [lit, setLit] = useState(null) // the point whose quote is lit up
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState(null) // { msg, undo? }
+  const timer = useRef(null)
   // The brief is editable; a field the user fills in counts as decided.
   const [fields, setFields] = useState(() => data.brief.map((b) => ({ ...b, value: b.value === TBC ? '' : b.value })))
   const [checklist, setChecklist] = useState(data.checklist)
@@ -16,7 +17,11 @@ export default function Review({ text, data, onNew }) {
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
 
-  const say = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2400) }
+  const say = (msg, undo) => {
+    clearTimeout(timer.current)
+    setToast({ msg, undo })
+    timer.current = setTimeout(() => setToast(null), undo ? 5000 : 2400)
+  }
 
   useEffect(() => {
     const key = (e) => {
@@ -76,7 +81,7 @@ export default function Review({ text, data, onNew }) {
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
-              <Brief fields={fields} setFields={setFields} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided}
+              <Brief fields={fields} setFields={setFields} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
                 onCopy={async () => say((await copyText(markdown())) ? 'Brief copied' : 'Copy failed: select the text and copy it')}
                 onDownload={() => { download('brief.md', markdown()); say('Brief downloaded') }} />
             )}
@@ -91,7 +96,12 @@ export default function Review({ text, data, onNew }) {
           </p>
         </section>
       </main>
-      {toast && <p role="status" className="toast-in fixed bottom-5 left-1/2 -translate-x-1/2 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg">{toast}</p>}
+      {toast && (
+        <div role="status" className="toast-in fixed bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg">
+          {toast.msg}
+          {toast.undo && <button onClick={() => { toast.undo(); setToast(null) }} className="rounded bg-bone px-2.5 py-1 text-green">Undo</button>}
+        </div>
+      )}
     </div>
   )
 }
@@ -209,7 +219,7 @@ function Points({ points, lit, setLit }) {
   )
 }
 
-function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDownload }) {
+function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDownload, say }) {
   const [shake, setShake] = useState(0)
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setShake((n) => n + 1) }, [open])
@@ -244,12 +254,12 @@ function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDow
           )
         })}
       </div>
-      <Checklist items={checklist} setItems={setChecklist} />
+      <Checklist items={checklist} setItems={setChecklist} say={say} />
     </div>
   )
 }
 
-function Checklist({ items, setItems }) {
+function Checklist({ items, setItems, say }) {
   const [draft, setDraft] = useState('')
   return (
     <section className="mt-10" aria-labelledby="cl">
@@ -260,7 +270,7 @@ function Checklist({ items, setItems }) {
           <li key={i} className="flex items-center gap-3 rounded-lg border border-line bg-paper px-3 py-2">
             <span aria-hidden="true" className="h-4 w-4 rounded border-2 border-green" />
             <span className="flex-1">{it}</span>
-            <button onClick={() => setItems(items.filter((_, j) => j !== i))} className="text-sm font-semibold text-muted hover:text-pen-deep" aria-label={`Remove ${it}`}>Remove</button>
+            <button onClick={() => { const before = items; setItems(items.filter((_, j) => j !== i)); say(`Removed “${it}”`, () => setItems(before)) }} className="text-sm font-semibold text-muted hover:text-pen-deep" aria-label={`Remove ${it}`}>Remove</button>
           </li>
         ))}
       </ul>

@@ -6,6 +6,9 @@ import { SAMPLES } from './samples.js'
 
 const MAX = 8000
 
+// Moving between the paste screen and the review is one movement, where the browser supports view transitions.
+const swap = (fn) => (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(fn) : fn())
+
 export default function App() {
   const [text, setText] = useState(() => sessionStorage.getItem('sl_draft') || '')
   const [result, setResult] = useState(null) // { text, review }
@@ -31,7 +34,7 @@ export default function App() {
     try {
       const review = await reviewRequest(t, running.current.signal, setWaiting)
       review.points = toJs(t, review.points)
-      setResult({ text: t, review })
+      swap(() => setResult({ text: t, review }))
       window.scrollTo({ top: 0 })
     } catch (e) {
       if (e.name !== 'AbortError') setError(e.message)
@@ -40,7 +43,7 @@ export default function App() {
     }
   }
 
-  if (result) return <Review text={result.text} data={result.review} onNew={() => setResult(null)} />
+  if (result) return <Review text={result.text} data={result.review} onNew={() => swap(() => setResult(null))} />
 
   return (
     <div className="min-h-screen">
