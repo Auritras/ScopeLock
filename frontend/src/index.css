@@ -115,7 +115,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* ---------- Surfaces ---------- */
 /* Paper grain over the whole page, so the bone colour reads as stock, not a flat fill. */
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
-  background-image: url('/grain.png'); background-size: 160px; }
+  background-image: url('/grain.webp'); background-size: 160px; }
 
 /* The first screen sits on a cutting mat: a fine green grid with a heavier line every five squares, fading out. */
 .mat::before { content: ''; position: absolute; inset: -56px -40px -40px; z-index: -1; pointer-events: none;

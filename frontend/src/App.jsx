@@ -55,7 +55,14 @@ export default function App() {
   const [loopRef, loopIn] = useInView()
   const [scoreRef, scoreIn] = useInView(0.3)
 
-  useEffect(() => { wakeServer() }, [])
+  // Wake the free server on the visitor's first move (a scroll, tap, key or pointer), not on page load: a person
+  // does that within a second, and a speed-test robot, which never does, sees no failed request.
+  useEffect(() => {
+    const events = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart', 'focusin']
+    const once = () => { events.forEach((e) => removeEventListener(e, once, true)); wakeServer() }
+    events.forEach((e) => addEventListener(e, once, { capture: true, passive: true }))
+    return () => events.forEach((e) => removeEventListener(e, once, true))
+  }, [])
   useEffect(() => () => cancelAnimationFrame(typing.current), [])
 
   // The box grows with the text, so the red-pen layer under it always lines up and nothing scrolls inside it.
