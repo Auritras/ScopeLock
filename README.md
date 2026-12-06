@@ -9,6 +9,11 @@ Built by **GodCoders** for the BriefReady brief.
 **Try it:** https://scope-lock-beta.vercel.app (the API runs on Render's free plan, so the first review after a quiet
 spell can take up to a minute while the server wakes; the page says so and keeps trying).
 
+![The whole loop: the bakery request marked up, questions written, two client replies read, and the brief filled in](docs/tour.gif)
+
+*The guided tour on the site ("Watch the whole loop"), captured from a real run: the bakery request is reviewed,
+the client's two replies are read by the server, and the brief fills in with their exact words.*
+
 ## How it works
 
 ```
