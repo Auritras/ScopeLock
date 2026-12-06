@@ -100,22 +100,31 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
       for (let i = 0; i < 450 && !stop; i++) { if (live.current.rounds >= n) return true; await wait(200) }
       return false
     }
-    const top = () => window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
+    const behavior = still() ? 'auto' : 'smooth'
+    const top = () => window.scrollTo({ top: 0, behavior })
+    // Side by side (wide screens) everything is near the top. Stacked (phones), the request and the tabs are far
+    // below the summary, so each step scrolls to what its caption is about.
+    const wide = () => matchMedia('(min-width: 1024px)').matches
+    const look = (id) => setTimeout(() => {
+      if (wide()) return top()
+      const el = document.getElementById(id)
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 8, behavior })
+    }, 80)
     const show = (step, say) => setTour({ step, of: 5, say })
     const fail = () => setTour((t) => ({ ...t, done: true, say: 'The tour stopped: the server did not answer in time. Everything shown so far is real; try the Reply tab yourself.' }))
     ;(async () => {
       show(1, 'The request, marked up: green is what the client said, red pen is what two people could read two ways, and every decision nobody mentioned is listed as missing.')
-      setTab('points'); top(); await wait(6500); if (stop) return
+      setTab('points'); look('req-title'); await wait(6500); if (stop) return
       show(2, 'One question per open decision, most important first, ready to send on WhatsApp, by email, or as a page the client fills in.')
-      setTab('questions'); await wait(6500); if (stop) return
+      setTab('questions'); look('review-tabs'); await wait(6500); if (stop) return
       show(3, 'The client replies. ScopeLock reads the reply against the open decisions and keeps the client’s exact words.')
-      setTab('reply'); setAutoReply(replies[0])
+      setTab('reply'); look('review-tabs'); setAutoReply(replies[0])
       if (!(await until(1))) return stop || fail()
       top(); await wait(4000); if (stop) return
       show(4, 'Each answer lands in the brief, quoting the reply. What is still vague is asked back, quoting it too.')
-      setTab('brief'); await wait(6000); if (stop) return
+      setTab('brief'); look('review-tabs'); await wait(6000); if (stop) return
       show(5, 'The second reply settles what was left vague.')
-      setTab('reply'); setAutoReply(replies[1])
+      setTab('reply'); look('review-tabs'); setAutoReply(replies[1])
       if (!(await until(2))) return stop || fail()
       top(); await wait(1200); if (stop) return
       const left = live.current.left
@@ -193,7 +202,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
 
         <section aria-label="Review">
           {/* The tabs stay at the top while a long section scrolls; once they are stuck they get a backing. */}
-          <span ref={setSentinel} aria-hidden="true" className="block h-px" />
+          <span ref={setSentinel} id="review-tabs" aria-hidden="true" className="block h-px" />
           <div className={`sticky top-0 z-30 -mx-5 px-5 py-2 transition-[background-color,box-shadow] sm:mx-0 sm:px-0 ${stuck ? 'bg-bone shadow-[0_10px_18px_-14px_rgba(15,55,43,.45)]' : ''}`}>
             <Tabs label="Review sections" value={tab} onChange={setTab}
               tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: sending.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]])} />
