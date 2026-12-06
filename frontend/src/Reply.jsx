@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PenButton } from './Buttons.jsx'
 import { readReply, toJs } from './lib.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
@@ -11,7 +11,7 @@ const KIND = {
 
 // The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
 // with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
-export function ReplyPanel({ open, rounds, onResult, samples = [] }) {
+export function ReplyPanel({ open, rounds, onResult, samples = [], auto = null }) {
   const sample = samples[rounds.length]
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -19,8 +19,8 @@ export function ReplyPanel({ open, rounds, onResult, samples = [] }) {
   const [error, setError] = useState('')
   const running = useRef(null)
 
-  const run = async () => {
-    const t = draft.trim()
+  const run = async (value = draft) => {
+    const t = value.trim()
     if (busy) return
     if (t.length < 2) return setError('Paste the client’s reply first.')
     if (!open.length) return setError('Every decision in the brief is already settled.')
@@ -40,6 +40,24 @@ export function ReplyPanel({ open, rounds, onResult, samples = [] }) {
       setBusy(false)
     }
   }
+
+  // The guided tour: write the sample reply in, as if typed, then read it.
+  const runRef = useRef(run)
+  useEffect(() => { runRef.current = run })
+  useEffect(() => {
+    if (!auto) return
+    let raf
+    const t0 = performance.now()
+    const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(1600, 300 + auto.length * 6)
+    const step = (now) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1
+      setDraft(auto.slice(0, Math.ceil(auto.length * k)))
+      if (k < 1) raf = requestAnimationFrame(step)
+      else runRef.current(auto)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [auto])
 
   return (
     <div>

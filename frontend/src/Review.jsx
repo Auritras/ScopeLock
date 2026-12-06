@@ -3,6 +3,7 @@ import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
 import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
 import { ReplyPanel } from './Reply.jsx'
+import { still } from './motion.js'
 import { SAMPLES } from './samples.js'
 import { saveRecentState } from './recent.js'
 import { clientLink } from './share.js'
@@ -26,7 +27,7 @@ const TONES = {
 }
 const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply']]
 
-export default function Review({ text, data, onNew, onEdit }) {
+export default function Review({ text, data, onNew, onEdit, demo = false, onDemoEnd }) {
   // Edits and replies are kept in this tab's session storage with the review, so a refresh loses nothing.
   const [saved] = useState(() => JSON.parse(sessionStorage.getItem('sl_state') || 'null'))
   const [tab, setTab] = useState(saved?.tab ?? 'points')
@@ -41,6 +42,8 @@ export default function Review({ text, data, onNew, onEdit }) {
   const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
   const [tone, setTone] = useState(saved?.tone ?? 'friendly')
   const [fresh, setFresh] = useState(() => new Set()) // decisions the last reply just moved (not saved)
+  const [tour, setTour] = useState(null) // the guided tour: { step, of, say, done? }
+  const [autoReply, setAutoReply] = useState(null)
   useEffect(() => {
     const state = { tab, fields, checklist, questions, asked: [...asked], rounds, tone }
     sessionStorage.setItem('sl_state', JSON.stringify(state))
@@ -79,9 +82,49 @@ export default function Review({ text, data, onNew, onEdit }) {
     setQuestions(result.followups)
     setAsked(new Set(result.followups.map((_, i) => i)))
     setRounds((rs) => [...rs, { reply, result }])
+    setAutoReply(null) // a tour's reply is read once, never again on the next visit to the tab
     const left = result.answers.length - result.settled
     say(`Reply read: ${result.settled} settled${left ? `, ${left} still open` : ', nothing left open'}`)
   }
+
+  // The guided tour ("Watch the whole loop"): each step shows one part of the loop, then moves on by itself. The
+  // replies are the sample's own, read by the real server, so everything shown is real.
+  const live = useRef({ rounds: 0, left: 0 })
+  useEffect(() => { live.current = { rounds: rounds.length, left: needed.length - decided } })
+  useEffect(() => {
+    if (!demo) return
+    const replies = SAMPLES.find((s) => s.text === text)?.replies || []
+    let stop = false
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    const until = async (n) => {
+      for (let i = 0; i < 450 && !stop; i++) { if (live.current.rounds >= n) return true; await wait(200) }
+      return false
+    }
+    const top = () => window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
+    const show = (step, say) => setTour({ step, of: 5, say })
+    const fail = () => setTour((t) => ({ ...t, done: true, say: 'The tour stopped: the server did not answer in time. Everything shown so far is real; try the Reply tab yourself.' }))
+    ;(async () => {
+      show(1, 'The request, marked up: green is what the client said, red pen is what two people could read two ways, and every decision nobody mentioned is listed as missing.')
+      setTab('points'); top(); await wait(6500); if (stop) return
+      show(2, 'One question per open decision, most important first, ready to send on WhatsApp, by email, or as a page the client fills in.')
+      setTab('questions'); await wait(6500); if (stop) return
+      show(3, 'The client replies. ScopeLock reads the reply against the open decisions and keeps the client’s exact words.')
+      setTab('reply'); setAutoReply(replies[0])
+      if (!(await until(1))) return stop || fail()
+      top(); await wait(4000); if (stop) return
+      show(4, 'Each answer lands in the brief, quoting the reply. What is still vague is asked back, quoting it too.')
+      setTab('brief'); await wait(6000); if (stop) return
+      show(5, 'The second reply settles what was left vague.')
+      setTab('reply'); setAutoReply(replies[1])
+      if (!(await until(2))) return stop || fail()
+      top(); await wait(1200); if (stop) return
+      const left = live.current.left
+      setTour((t) => ({ ...t, step: 5, done: true, say: left
+        ? `${left} ${left === 1 ? 'decision is' : 'decisions are'} still open: those go back to the client, and the loop repeats until the brief says Ready to quote.`
+        : 'Every decision is settled: the brief says Ready to quote, and every line in it points to where the client said it.' }))
+    })()
+    return () => { stop = true }
+  }, [demo, text])
 
   const say = (msg, undo) => {
     clearTimeout(timer.current)
@@ -175,7 +218,7 @@ export default function Review({ text, data, onNew, onEdit }) {
                 }}
                 onCopy={() => copied(copyText(message))} />
             )}
-            {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} />}
+            {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
           </div>
           <p className="mt-10 text-sm text-muted">
             Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">4</kbd> switch sections ·{' '}
@@ -185,12 +228,31 @@ export default function Review({ text, data, onNew, onEdit }) {
       </main>
       <PrintBrief title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} label={data.project_label}
         fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} />
+      {tour && <Tour tour={tour} onStop={() => { setTour(null); setAutoReply(null); onDemoEnd?.() }} />}
       {toast && (
-        <div role="status" className="toast-in fixed bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg">
+        <div role="status" className={`toast-in fixed ${tour ? 'bottom-36' : 'bottom-5'} left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg`}>
           {toast.msg}
           {toast.undo && <button onClick={() => { toast.undo(); setToast(null) }} className="rounded bg-bone px-2.5 py-1 text-green">Undo</button>}
         </div>
       )}
+    </div>
+  )
+}
+
+// The guided tour's caption: which step, what it shows, and a way out.
+function Tour({ tour, onStop }) {
+  return (
+    <div role="status" aria-live="polite" className="toast-in fixed inset-x-3 bottom-4 z-50 mx-auto max-w-2xl rounded-2xl bg-green p-4 text-bone shadow-2xl sm:p-5">
+      <div className="flex items-center gap-3">
+        <span className="shrink-0 text-sm font-semibold">{tour.done ? 'That is the whole loop' : `Step ${tour.step} of ${tour.of}`}</span>
+        <span className="flex flex-1 gap-1" aria-hidden="true">
+          {Array.from({ length: tour.of }, (_, i) => (
+            <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${i < tour.step || tour.done ? 'bg-pen' : 'bg-bone/25'}`} />
+          ))}
+        </span>
+        <button onClick={onStop} className="shrink-0 rounded-md px-2 py-1 text-sm font-semibold underline underline-offset-2 hover:bg-bone/10">{tour.done ? 'Close' : 'Stop the tour'}</button>
+      </div>
+      <p key={tour.say} className="tone-in mt-2 leading-relaxed">{tour.say}</p>
     </div>
   )
 }

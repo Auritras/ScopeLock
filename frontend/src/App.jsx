@@ -51,6 +51,7 @@ export default function App() {
   const marks = useMemo(() => vagueMarks(text), [text])
   const [recent, setRecent] = useState(loadRecent)
   const [undo, setUndo] = useState(null) // the review just left with "New request", for a few seconds
+  const [demo, setDemo] = useState(false) // the guided tour of the whole loop is running
   const [loopRef, loopIn] = useInView()
   const [scoreRef, scoreIn] = useInView(0.3)
 
@@ -116,6 +117,14 @@ export default function App() {
     typing.current = requestAnimationFrame(step)
   }
 
+  // "Watch the whole loop": the bakery sample is written in and reviewed, then the review screen plays the rest.
+  const watch = () => {
+    const s = SAMPLES[0]
+    setDemo(true)
+    fill(s)
+    setTimeout(() => run(s.text), still() ? 200 : 1500)
+  }
+
   // A request being typed survives a refresh (this browser tab only; nothing is sent until "Review").
   useEffect(() => { sessionStorage.setItem('sl_draft', text) }, [text])
 
@@ -149,6 +158,7 @@ export default function App() {
       window.scrollTo({ top: 0 })
     } catch (e) {
       if (e.name !== 'AbortError') setError(e.message)
+      setDemo(false)
     } finally {
       setBusy(false)
     }
@@ -158,6 +168,7 @@ export default function App() {
   const leave = (msg = 'Started a new request.') => {
     setUndo({ result, state: sessionStorage.getItem('sl_state'), msg })
     setRecent(loadRecent()) // the review's latest edits and replies are in the list now
+    setDemo(false)
     swap(() => setResult(null))
   }
   // "Edit the request" goes back to the box with the request in it; the review can still be brought back.
@@ -180,7 +191,7 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
-  if (result) return <Review text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} />
+  if (result) return <Review text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} demo={demo} onDemoEnd={() => setDemo(false)} />
 
   return (
     <div className="min-h-screen overflow-x-clip">
@@ -245,6 +256,14 @@ export default function App() {
                 <PenChip key={s.label} active={picked === s.label} onClick={() => fill(s)}>{s.label}</PenChip>
               ))}
             </div>
+            <button type="button" onClick={watch}
+              className="arrow-shift mt-5 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-dashed border-green/30 px-5 py-4 text-left hover:border-green hover:bg-green-soft">
+              <span>
+                <span className="block font-semibold text-green">Watch the whole loop</span>
+                <span className="text-sm text-muted">The bakery request, reviewed, answered twice by the client, and turned into a brief. About a minute, all real.</span>
+              </span>
+              <span aria-hidden="true" className="arr font-display text-2xl text-green">▶</span>
+            </button>
           </section>
         )}
         {!busy && <Recent list={recent} onOpen={open} onRemove={(id) => setRecent(removeRecent(id))} onClear={() => setRecent(clearRecent())} />}

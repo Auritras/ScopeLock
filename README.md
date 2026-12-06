@@ -43,7 +43,9 @@ The model reads; code decides.
    agreed line quotes the client, anything still open says "To be confirmed", and it ends with sign-off lines for
    the client and the freelancer.
 
-Every sample request comes with two client replies, so the whole loop can be tried in a few clicks. A refresh keeps
+Every sample request comes with two client replies, so the whole loop can be tried in a few clicks, or watched in
+about a minute with **Watch the whole loop**: a guided tour that reviews the bakery request, reads both replies on
+the real server and ends on the updated brief. A refresh keeps
 the review, every edit and every reply round (in that browser tab only).
 
 More on the design and the main technical decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
