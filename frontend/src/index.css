@@ -62,6 +62,13 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* A point linked to its quote: hovering one lights the other. */
 .lit { background-color: #F7DC4E66; border-radius: 3px; }
+/* What a client reply just settled: a green ring that spreads and fades, once. */
+.just-settled { animation: settle 1.8s ease-out .2s 1 both; }
+@keyframes settle {
+  0% { box-shadow: 0 0 0 0 rgba(15, 55, 43, .5); }
+  35% { box-shadow: 0 0 0 5px rgba(15, 55, 43, .18); }
+  100% { box-shadow: 0 0 0 12px rgba(15, 55, 43, 0); }
+}
 /* The message swaps voice with a quick re-ink. */
 .tone-in { animation: tone .35s ease-out; }
 @keyframes tone { from { opacity: .35; filter: blur(1.5px); } }

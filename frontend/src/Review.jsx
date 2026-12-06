@@ -40,6 +40,7 @@ export default function Review({ text, data, onNew, onEdit }) {
   const [asked, setAsked] = useState(() => new Set(saved?.asked ?? data.questions.map((_, i) => i)))
   const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
   const [tone, setTone] = useState(saved?.tone ?? 'friendly')
+  const [fresh, setFresh] = useState(() => new Set()) // decisions the last reply just moved (not saved)
   useEffect(() => {
     const state = { tab, fields, checklist, questions, asked: [...asked], rounds, tone }
     sessionStorage.setItem('sl_state', JSON.stringify(state))
@@ -67,6 +68,8 @@ export default function Review({ text, data, onNew, onEdit }) {
   // A reply settles open fields in the client's words; what is still vague or unanswered becomes the next questions.
   const applyReply = (reply, result) => {
     const by = Object.fromEntries(result.answers.map((a) => [a.decision, a]))
+    // What this reply moved: settled, or answered but still vague. Highlighted once, in the map and the brief.
+    setFresh(new Set(fields.filter((f) => by[f.decision] && !f.value.trim() && by[f.decision].status !== 'open').map((f) => f.decision)))
     setFields((fs) => fs.map((f) => {
       const a = by[f.decision]
       if (!a || f.value.trim() || a.status === 'open') return f
@@ -132,7 +135,7 @@ export default function Review({ text, data, onNew, onEdit }) {
       </Header>
 
       <main id="main" tabIndex={-1} className="mx-auto grid max-w-6xl focus:outline-none gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <ScopeMap title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} fields={needed} decided={decided}
+        <ScopeMap title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} fields={needed} decided={decided} fresh={fresh}
           questions={sending.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
           onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />
@@ -155,7 +158,7 @@ export default function Review({ text, data, onNew, onEdit }) {
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
-              <Brief fields={fields} setFields={setFields} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
+              <Brief fresh={fresh} fields={fields} setFields={setFields} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
                 onCopy={() => copied(copyText(markdown()))}
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
@@ -279,7 +282,7 @@ function titleOf(value = '') {
 
 // The scope map: one block per decision this kind of project needs, coloured by where it stands. Clicking a block
 // opens that field in the brief.
-function ScopeMap({ title, fields, decided, questions, rounds, onPick, onAsk }) {
+function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk }) {
   const left = fields.length - decided
   const state = (f) => (f.value.trim() ? 'confirmed' : f.status === 'unclear' ? 'unclear' : 'missing')
   const look = {
@@ -315,7 +318,7 @@ function ScopeMap({ title, fields, decided, questions, rounds, onPick, onAsk }) 
           return (
             <li key={f.decision} style={{ '--i': i }}>
               <button onClick={() => onPick(f.decision)} className="group block w-full text-left" aria-label={`${f.label}: ${STATUS[s].label}`}>
-                <span className={`block h-3 rounded-sm transition-colors duration-500 ${look[s]}`} />
+                <span className={`block h-3 rounded-sm transition-colors duration-500 ${look[s]} ${fresh.has(f.decision) ? 'just-settled' : ''}`} />
                 <span className="mt-1.5 block text-xs leading-snug text-muted group-hover:text-ink">{f.label}</span>
               </button>
             </li>
@@ -419,7 +422,7 @@ function Points({ points, lit, setLit }) {
   )
 }
 
-function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDownload, say }) {
+function Brief({ fresh, fields, setFields, checklist, setChecklist, open, onCopy, onDownload, say }) {
   const [shake, setShake] = useState(0)
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setShake((n) => n + 1) }, [open])
@@ -448,11 +451,14 @@ function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDow
           return (
             <div key={f.decision}>
               <div className="flex items-baseline justify-between gap-3">
-                <label htmlFor={`f-${f.decision}`} className="font-semibold">{f.label}</label>
+                <label htmlFor={`f-${f.decision}`} className="font-semibold">
+                  {f.label}
+                  {fresh.has(f.decision) && <span className="note-pop ml-2 font-hand text-lg font-normal text-green">from the reply</span>}
+                </label>
                 <Chip status={status} />
               </div>
               <textarea id={`f-${f.decision}`} rows={1} value={f.value} placeholder={TBC} onChange={(e) => set(i, e.target.value)}
-                className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${
+                className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${fresh.has(f.decision) ? 'just-settled' : ''} ${
                   f.value.trim() ? 'border-line bg-paper' : 'border-dashed border-pen/50 bg-transparent placeholder:font-mono placeholder:text-pen-deep'}`} />
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
               {f.replies.length > 0 && (f.value.trim()
