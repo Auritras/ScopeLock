@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Footer } from './Footer.jsx'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
@@ -89,19 +89,19 @@ export default function Review({ text, data, onNew, onEdit }) {
     return () => removeEventListener('keydown', key)
   }, [])
 
-  const message = useMemo(() => {
-    const qs = questions.filter((_, i) => asked.has(i))
-    if (!qs.length) return ''
-    const [intro, outro] = TONES[tone][rounds.length ? 1 : 0]
-    return `${intro}\n\n${qs.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}${outro ? `\n\n${outro}` : ''}`
-  }, [questions, asked, rounds.length, tone])
+  // The questions that go to the client: ticked, and not emptied while being reworded.
+  const sending = questions.filter((q, i) => asked.has(i) && q.text.trim())
+  const [intro, outro] = TONES[tone][rounds.length ? 1 : 0]
+  const message = sending.length
+    ? `${intro}\n\n${sending.map((q, i) => `${i + 1}. ${q.text.trim()}`).join('\n')}${outro ? `\n\n${outro}` : ''}`
+    : ''
 
   const markdown = () => [
     `# Project brief: ${data.project_label}`,
     `Drafted with ScopeLock from the client's request. "${TBC}" means the client has not said yet.`,
     ...fields.map((f) => `\n## ${f.label}\n${f.value.trim() || TBC}`),
     checklist.length ? `\n## Deliverables checklist\n${checklist.map((c) => `- [ ] ${c}`).join('\n')}` : '',
-    message ? `\n## Questions for the client\n${questions.filter((_, i) => asked.has(i)).map((q, i) => `${i + 1}. ${q.text}`).join('\n')}` : '',
+    message ? `\n## Questions for the client\n${sending.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}` : '',
     `\n## The client's request\n${text.split('\n').map((l) => `> ${l}`).join('\n')}`,
     ...rounds.map((r, i) => `\n## The client's reply ${i + 1}\n${r.reply.split('\n').map((l) => `> ${l}`).join('\n')}`),
   ].join('\n')
@@ -116,7 +116,7 @@ export default function Review({ text, data, onNew, onEdit }) {
 
       <main id="main" tabIndex={-1} className="mx-auto grid max-w-6xl focus:outline-none gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <ScopeMap title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} fields={needed} decided={decided}
-          questions={questions.length} rounds={rounds.length}
+          questions={sending.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
           onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />
         <section aria-labelledby="req-title" className="lg:sticky lg:top-6 lg:self-start">
@@ -130,7 +130,7 @@ export default function Review({ text, data, onNew, onEdit }) {
 
         <section aria-label="Review">
           <Tabs label="Review sections" value={tab} onChange={setTab}
-            tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: questions.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]])} />
+            tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: sending.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]])} />
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
@@ -139,12 +139,12 @@ export default function Review({ text, data, onNew, onEdit }) {
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
             {tab === 'questions' && (
-              <Questions tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
+              <Questions tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
                 onLink={async (preview) => {
                   const url = await clientLink({
                     project: data.project_label,
                     agreed: fields.filter((f) => f.value.trim()).map((f) => [f.label, f.value.trim()]),
-                    questions: questions.filter((_, i) => asked.has(i)).map((q) => [fields.find((f) => f.decision === q.decision)?.label || 'Other', q.text]),
+                    questions: sending.map((q) => [fields.find((f) => f.decision === q.decision)?.label || 'Other', q.text]),
                   })
                   if (preview) return window.open(url, '_blank', 'noopener')
                   return copied(copyText(url))
@@ -161,7 +161,7 @@ export default function Review({ text, data, onNew, onEdit }) {
       </main>
       <Footer />
       <PrintBrief title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} label={data.project_label}
-        fields={fields} checklist={checklist} questions={questions.filter((_, i) => asked.has(i))} text={text} rounds={rounds} />
+        fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} />
       {toast && (
         <div role="status" className="toast-in fixed bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg">
           {toast.msg}
@@ -348,19 +348,30 @@ function Points({ points, lit, setLit }) {
     el?.focus({ preventScroll: true })
     setFrom(null)
   }
+  const [only, setOnly] = useState('all') // show one kind of point, or all
   const groups = ['missing', 'unclear', 'confirmed'].map((s) => [s, points.filter((p) => p.status === s)])
+  const shown = groups.filter(([s]) => only === 'all' || only === s)
   return (
     <div className="grid gap-8">
-      <p className="text-muted">
-        {groups.map(([s, ps]) => `${ps.length} ${STATUS[s].label.toLowerCase()}`).join(', ')}. Point at or tap an item to light up the words it comes from.
-      </p>
+      <div>
+        <div role="radiogroup" aria-label="Show points" className="flex flex-wrap gap-2 text-sm">
+          {[['all', 'All', points.length], ...groups.map(([s, ps]) => [s, STATUS[s].label, ps.length])].map(([k, label, n]) => (
+            <button key={k} role="radio" aria-checked={only === k} onClick={() => setOnly(k)} disabled={!n}
+              className={`rounded-full border px-3.5 py-1.5 font-semibold transition-colors disabled:opacity-40 ${only === k
+                ? 'border-green bg-green text-bone' : `border-line bg-paper hover:border-green/40 ${k === 'all' ? 'text-green' : STATUS[k].text}`}`}>
+              {label} <span className="tabular font-normal opacity-80">{n}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-muted">Point at or tap an item to light up the words it comes from.</p>
+      </div>
       {from && (
         <button onClick={back} className="toast-in fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-green px-5 py-2.5 text-sm font-semibold text-bone shadow-lg lg:hidden">
           ↓ Back to the points
         </button>
       )}
-      {groups.map(([s, ps]) => ps.length > 0 && (
-        <section key={s} aria-label={STATUS[s].label}>
+      {shown.map(([s, ps]) => ps.length > 0 && (
+        <section key={s} aria-label={STATUS[s].label} className="tone-in">
           <h3 className={`font-display text-xl ${STATUS[s].text}`}>{STATUS[s].label}</h3>
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {ps.map((p) => (
@@ -461,33 +472,69 @@ function Checklist({ items, setItems, say }) {
   )
 }
 
-function Questions({ tone, setTone, subject, questions, asked, setAsked, message, onCopy, onReply, onLink }) {
+function Questions({ tone, setTone, subject, questions, setQuestions, asked, setAsked, message, onCopy, onReply, onLink }) {
   const toggle = (i) => setAsked((s) => {
     const n = new Set(s)
     if (n.has(i)) n.delete(i)
     else n.add(i)
     return n
   })
+  // Questions can be reworded, reordered and added to. "Asked" follows each question when it moves.
+  const [draft, setDraft] = useState('')
+  const edit = (i, text) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, text } : q)))
+  const move = (i, by) => {
+    const j = i + by
+    setQuestions((qs) => { const n = [...qs]; [n[i], n[j]] = [n[j], n[i]]; return n })
+    setAsked((s) => new Set([...s].map((k) => (k === i ? j : k === j ? i : k))))
+  }
+  const remove = (i) => {
+    setQuestions((qs) => qs.filter((_, j) => j !== i))
+    setAsked((s) => new Set([...s].filter((k) => k !== i).map((k) => (k > i ? k - 1 : k))))
+  }
+  const add = () => {
+    const text = draft.trim()
+    if (!text) return
+    setQuestions((qs) => [...qs, { text, about: '', priority: 'normal', decision: 'other', own: true, id: `own-${Date.now()}` }])
+    setAsked((s) => new Set([...s, questions.length]))
+    setDraft('')
+  }
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
         <h3 className="font-display text-2xl text-green">Questions for the client</h3>
         <SwapButton onClick={onCopy} disabled={!message} done="Copied" className="ml-auto rounded-lg bg-pen px-4 py-2 text-sm font-semibold text-white shadow-[0_2px_0_#b8261a] disabled:opacity-40">Copy questions</SwapButton>
       </div>
-      <p className="mt-2 text-sm text-muted">Most important first, one per open decision. Untick any you already know the answer to.</p>
+      <p className="mt-2 text-sm text-muted">Most important first, one per open decision. Untick any you already know the answer to; click a question to reword it.</p>
       <ol className="mt-5 grid gap-2">
         {questions.map((q, i) => (
-          <li key={i}>
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 hover:border-green/40">
-              <input type="checkbox" checked={asked.has(i)} onChange={() => toggle(i)} className="mt-1 h-4 w-4 accent-[#0F372B]" />
-              <span className="flex-1">
-                <span className="font-medium">{q.text}</span>
-                <span className="mt-0.5 block text-sm text-muted">About {q.about.length < 40 ? `“${q.about}”` : 'the request'}{q.priority === 'high' ? ' · ask first' : ''}</span>
+          <li key={q.id ?? i} className="q-row flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 focus-within:border-green/50 hover:border-green/40">
+            <input type="checkbox" checked={asked.has(i)} onChange={() => toggle(i)} aria-label={`Ask: ${q.text}`} className="mt-1.5 h-4 w-4 shrink-0 accent-[#0F372B]" />
+            <span className="min-w-0 flex-1">
+              <textarea rows={1} value={q.text} onChange={(e) => edit(i, e.target.value)} aria-label={`Question ${i + 1}`}
+                className={`field-sizing-content block w-full resize-none rounded bg-transparent px-1 py-0.5 font-medium leading-6 hover:bg-bone/60 focus:bg-white focus:outline-none ${asked.has(i) ? '' : 'text-muted line-through decoration-1'}`} />
+              <span className="mt-0.5 block px-1 text-sm text-muted">
+                {q.own ? 'Your own question' : <>About {q.about.length < 40 ? `“${q.about}”` : 'the request'}{q.priority === 'high' ? ' · ask first' : ''}</>}
               </span>
-            </label>
+            </span>
+            <span className="flex shrink-0 flex-col items-center gap-0.5">
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move question ${i + 1} up`}
+                className="grid h-7 w-7 place-items-center rounded text-muted hover:bg-green-soft hover:text-green disabled:invisible">↑</button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === questions.length - 1} aria-label={`Move question ${i + 1} down`}
+                className="grid h-7 w-7 place-items-center rounded text-muted hover:bg-green-soft hover:text-green disabled:invisible">↓</button>
+            </span>
+            {q.own && (
+              <button type="button" onClick={() => remove(i)} aria-label={`Remove question ${i + 1}`}
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted hover:bg-pen-soft hover:text-pen-deep">×</button>
+            )}
           </li>
         ))}
       </ol>
+      <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); add() }}>
+        <label htmlFor="q-add" className="sr-only">Add your own question</label>
+        <input id="q-add" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add your own question"
+          className="min-w-0 flex-1 rounded-lg border border-dashed border-green/30 bg-transparent px-3 py-2 focus:border-green focus:bg-paper focus:outline-none" />
+        <button className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Add</button>
+      </form>
       {message && (
         <section className="mt-8" aria-labelledby="msg">
           <div className="flex flex-wrap items-center justify-between gap-3">

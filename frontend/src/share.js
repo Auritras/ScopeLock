@@ -35,5 +35,7 @@ export const shareCode = () => (location.hash.startsWith('#c=') ? location.hash.
 // The client's answers as one message, one "Topic: answer" line each, so ScopeLock can read it back in.
 export function answersMessage(project, questions, answers) {
   const lines = questions.map(([label], i) => [label, (answers[i] || '').trim()]).filter(([, a]) => a)
+  const extra = (answers.extra || '').trim()
+  if (extra) lines.push(['Also', extra])
   return `Here are my answers about the ${project.toLowerCase()} project:\n\n${lines.map(([l, a]) => `${l}: ${a.replace(/\s*\n\s*/g, ' ')}`).join('\n')}`
 }

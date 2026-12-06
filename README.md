@@ -32,8 +32,8 @@ The model reads; code decides.
 
 1. **Paste the request.** Confirmed phrases are underlined, unclear ones circled in red pen, and every decision the
    project needs but the client never mentioned is listed as missing. A scope map shows every decision at a glance.
-2. **Send the questions,** as one message (friendly, formal or short, opened straight in WhatsApp or email) or as a **client link**: a page where the client sees what is agreed so far
-   and answers each question in its own box (or taps "Not sure yet"), then sends the answers back from their own WhatsApp or email. The link
+2. **Send the questions,** reworded, reordered or added to as you like, as one message (friendly, formal or short, opened straight in WhatsApp or email) or as a **client link**: a page where the client sees what is agreed so far
+   and answers each question in its own box (or taps "Not sure yet", and can add anything the questions missed), then sends the answers back from their own WhatsApp or email. The link
    carries everything after the `#`, which browsers never send to a server, so nothing is stored.
 3. **Paste the reply.** `POST /api/reply` reads it against the decisions still open, with the same rule: the model
    proposes an answer per decision with the client's exact words, and code drops any quote that is not in the reply,

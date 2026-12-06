@@ -33,6 +33,7 @@ export default function Client({ code }) {
   const done = data.q.filter((_, i) => (answers[i] || '').trim()).length
   const message = answersMessage(data.p, data.q, answers)
   const send = encodeURIComponent(message)
+  const can = done > 0 || Boolean((answers.extra || '').trim()) // something to send
   const set = (i, v) => { setSent(''); setAnswers((a) => ({ ...a, [i]: v })) }
 
   return (
@@ -89,18 +90,27 @@ export default function Client({ code }) {
             </li>
           ))}
         </ol>
+        <div className="mt-8">
+          <label htmlFor="a-extra" className="block">
+            <span className="font-mono text-xs uppercase tracking-wider text-muted">Optional</span>
+            <span className="mt-1 block text-lg font-semibold">Anything else we should know?</span>
+            <span className="block text-sm text-muted">Something the questions missed: a must-have, a worry, a site you like.</span>
+          </label>
+          <textarea id="a-extra" rows={2} value={answers.extra || ''} onChange={(e) => set('extra', e.target.value)} placeholder="Anything else"
+            className="field-sizing-content mt-2 block min-h-16 w-full resize-none rounded-lg border border-dashed border-line bg-paper/60 px-3 py-2.5 leading-6 focus:border-green focus:bg-paper focus:outline-none" />
+        </div>
       </section>
 
       <section ref={setSendBox} id="send-back" className="mt-10 scroll-mt-6 rounded-xl bg-green p-5 text-bone sm:p-6" aria-labelledby="send">
         <h2 id="send" className="font-display text-xl">Send your answers back</h2>
-        <p className="mt-1 text-sm opacity-80">{done ? 'They go as one message, from your own WhatsApp or email.' : 'Answer at least one question first.'}</p>
+        <p className="mt-1 text-sm opacity-80">{can ? 'They go as one message, from your own WhatsApp or email.' : 'Answer at least one question first.'}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <a aria-disabled={!done} href={done ? `https://wa.me/?text=${send}` : undefined} target="_blank" rel="noreferrer" onClick={() => setSent('WhatsApp')}
-            className={`rounded-lg bg-pen px-4 py-2.5 font-semibold text-white ${done ? '' : 'pointer-events-none opacity-50'}`}>WhatsApp</a>
-          <a aria-disabled={!done} href={done ? `mailto:?subject=${encodeURIComponent(`Answers: ${data.p} project`)}&body=${send}` : undefined}
+          <a aria-disabled={!can} href={can ? `https://wa.me/?text=${send}` : undefined} target="_blank" rel="noreferrer" onClick={() => setSent('WhatsApp')}
+            className={`rounded-lg bg-pen px-4 py-2.5 font-semibold text-white ${can ? '' : 'pointer-events-none opacity-50'}`}>WhatsApp</a>
+          <a aria-disabled={!can} href={can ? `mailto:?subject=${encodeURIComponent(`Answers: ${data.p} project`)}&body=${send}` : undefined}
             onClick={() => setSent('email')}
-            className={`rounded-lg bg-bone px-4 py-2.5 font-semibold text-green ${done ? '' : 'pointer-events-none opacity-50'}`}>Email</a>
-          <button disabled={!done} onClick={async () => { const ok = await copyText(message); setCopied(ok); if (ok) setSent('copy'); setTimeout(() => setCopied(false), 2000) }}
+            className={`rounded-lg bg-bone px-4 py-2.5 font-semibold text-green ${can ? '' : 'pointer-events-none opacity-50'}`}>Email</a>
+          <button disabled={!can} onClick={async () => { const ok = await copyText(message); setCopied(ok); if (ok) setSent('copy'); setTimeout(() => setCopied(false), 2000) }}
             className="rounded-lg border border-bone/40 px-4 py-2.5 font-semibold disabled:opacity-50">{copied ? 'Copied' : 'Copy'}</button>
         </div>
         {sent && (
@@ -112,7 +122,7 @@ export default function Client({ code }) {
       </section>
 
       {/* On a phone the send box is far below the questions: a bar keeps the progress and the way to send in reach. */}
-      {done > 0 && !sent && !atSend && (
+      {can && !sent && !atSend && (
         <a href="#send-back" onClick={(e) => { e.preventDefault(); document.getElementById('send-back').scrollIntoView({ behavior: 'smooth' }) }}
           className="toast-in fixed inset-x-4 bottom-4 z-40 flex items-center justify-between gap-3 rounded-xl bg-green px-4 py-3 text-sm font-semibold text-bone shadow-2xl sm:hidden">
           <span className="tabular">{done} of {data.q.length} answered</span>
