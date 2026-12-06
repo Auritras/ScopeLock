@@ -9,9 +9,24 @@ import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 
 const TBC = 'To be confirmed'
+// The message to the client in three voices: [first message, after a reply], each [opening, sign-off].
+const TONES = {
+  friendly: [
+    ['Hi! Before I start, a few quick questions so I build exactly what you need:', 'Thanks!'],
+    ['Thanks for the answers! Just a few more so nothing is left to guess:', 'Thanks!'],
+  ],
+  formal: [
+    ['Hello,\n\nThank you for getting in touch. Before I prepare a quote, could you please confirm the following:', 'Kind regards'],
+    ['Hello,\n\nThank you for your answers. A few points still need confirming before I can quote:', 'Kind regards'],
+  ],
+  short: [
+    ['Quick questions before I start:', ''],
+    ['Thanks. A few more:', ''],
+  ],
+}
 const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply']]
 
-export default function Review({ text, data, onNew }) {
+export default function Review({ text, data, onNew, onEdit }) {
   // Edits and replies are kept in this tab's session storage with the review, so a refresh loses nothing.
   const [saved] = useState(() => JSON.parse(sessionStorage.getItem('sl_state') || 'null'))
   const [tab, setTab] = useState(saved?.tab ?? 'points')
@@ -24,9 +39,10 @@ export default function Review({ text, data, onNew }) {
   const [questions, setQuestions] = useState(saved?.questions ?? data.questions)
   const [asked, setAsked] = useState(() => new Set(saved?.asked ?? data.questions.map((_, i) => i)))
   const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
+  const [tone, setTone] = useState(saved?.tone ?? 'friendly')
   useEffect(() => {
-    sessionStorage.setItem('sl_state', JSON.stringify({ tab, fields, checklist, questions, asked: [...asked], rounds }))
-  }, [tab, fields, checklist, questions, asked, rounds])
+    sessionStorage.setItem('sl_state', JSON.stringify({ tab, fields, checklist, questions, asked: [...asked], rounds, tone }))
+  }, [tab, fields, checklist, questions, asked, rounds, tone])
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
   const open = needed.filter((f) => !f.value.trim())
@@ -72,11 +88,10 @@ export default function Review({ text, data, onNew }) {
 
   const message = useMemo(() => {
     const qs = questions.filter((_, i) => asked.has(i))
-    const intro = rounds.length ? 'Thanks for the answers! Just a few more so nothing is left to guess:' : 'Hi! Before I start, a few quick questions so I build exactly what you need:'
-    return qs.length
-      ? `${intro}\n\n${qs.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}\n\nThanks!`
-      : ''
-  }, [questions, asked, rounds.length])
+    if (!qs.length) return ''
+    const [intro, outro] = TONES[tone][rounds.length ? 1 : 0]
+    return `${intro}\n\n${qs.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}${outro ? `\n\n${outro}` : ''}`
+  }, [questions, asked, rounds.length, tone])
 
   const markdown = () => [
     `# Project brief: ${data.project_label}`,
@@ -96,7 +111,7 @@ export default function Review({ text, data, onNew }) {
         </button>
       </Header>
 
-      <main className="mx-auto grid max-w-6xl gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <main id="main" tabIndex={-1} className="mx-auto grid max-w-6xl focus:outline-none gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <ScopeMap title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} fields={needed} decided={decided}
           questions={questions.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
@@ -106,6 +121,7 @@ export default function Review({ text, data, onNew }) {
           <p className="mt-1 text-sm text-muted">{data.project_label} · the client’s own words, marked up</p>
           <RequestSheet text={text} points={data.points} lit={lit} setLit={setLit} />
           <Legend />
+          <button onClick={onEdit} className="mt-3 text-sm font-semibold text-green underline underline-offset-2 hover:text-pen-deep">Edit the request and review it again</button>
           <HowRead ai={data.ai} />
         </section>
 
@@ -120,7 +136,7 @@ export default function Review({ text, data, onNew }) {
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
             {tab === 'questions' && (
-              <Questions questions={questions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
+              <Questions tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
                 onLink={async (preview) => {
                   const url = await clientLink({
                     project: data.project_label,
@@ -305,24 +321,50 @@ function HowRead({ ai }) {
 }
 
 function Points({ points, lit, setLit }) {
+  // On a phone the request is far above the list: scroll to the words, light them up, and offer the way back.
+  const [from, setFrom] = useState(null)
+  const show = (id) => {
+    const el = document.querySelector(`[data-point="${id}"]`)
+    if (!el) return
+    setFrom(id)
+    setLit(id)
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+  const back = () => {
+    const el = document.getElementById(`pt-${from}`)
+    el?.scrollIntoView({ block: 'center' })
+    el?.focus({ preventScroll: true })
+    setFrom(null)
+  }
   const groups = ['missing', 'unclear', 'confirmed'].map((s) => [s, points.filter((p) => p.status === s)])
   return (
     <div className="grid gap-8">
       <p className="text-muted">
         {groups.map(([s, ps]) => `${ps.length} ${STATUS[s].label.toLowerCase()}`).join(', ')}. Point at or tap an item to light up the words it comes from.
       </p>
+      {from && (
+        <button onClick={back} className="toast-in fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-green px-5 py-2.5 text-sm font-semibold text-bone shadow-lg lg:hidden">
+          ↓ Back to the points
+        </button>
+      )}
       {groups.map(([s, ps]) => ps.length > 0 && (
         <section key={s} aria-label={STATUS[s].label}>
           <h3 className={`font-display text-xl ${STATUS[s].text}`}>{STATUS[s].label}</h3>
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {ps.map((p) => (
-              <li key={p.id} onMouseEnter={() => setLit(p.id)} onMouseLeave={() => setLit(null)} onClick={() => setLit(lit === p.id ? null : p.id)}
-                className={`py-4 transition-colors ${lit === p.id ? 'bg-paper' : ''}`}>
+              <li key={p.id} id={`pt-${p.id}`} tabIndex={0} onMouseEnter={() => setLit(p.id)} onMouseLeave={() => setLit(null)} onClick={() => setLit(lit === p.id ? null : p.id)}
+                onFocus={() => setLit(p.id)} onBlur={() => setLit(null)}
+                className={`py-4 transition-colors focus-visible:bg-paper ${lit === p.id ? 'bg-paper' : ''}`}>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <Chip status={p.status} />
                   <span className="font-semibold">{p.title}</span>
                 </div>
                 {p.quote && <p className="mt-1.5 font-mono text-sm text-ink">“{p.quote}”</p>}
+                {p.start >= 0 && p.status !== 'missing' && (
+                  <button onClick={(e) => { e.stopPropagation(); show(p.id) }} className="mt-1 text-sm font-semibold text-green underline underline-offset-2 lg:hidden">
+                    Show it in the request ↑
+                  </button>
+                )}
                 {p.why && <p className="mt-1.5 text-sm text-muted">{p.why}</p>}
                 {p.question && p.status !== 'confirmed' && <p className="mt-1.5 text-sm"><span className="font-semibold text-green">Ask: </span>{p.question}</p>}
               </li>
@@ -403,7 +445,7 @@ function Checklist({ items, setItems, say }) {
   )
 }
 
-function Questions({ questions, asked, setAsked, message, onCopy, onReply, onLink }) {
+function Questions({ tone, setTone, subject, questions, asked, setAsked, message, onCopy, onReply, onLink }) {
   const toggle = (i) => setAsked((s) => {
     const n = new Set(s)
     if (n.has(i)) n.delete(i)
@@ -432,8 +474,22 @@ function Questions({ questions, asked, setAsked, message, onCopy, onReply, onLin
       </ol>
       {message && (
         <section className="mt-8" aria-labelledby="msg">
-          <h4 id="msg" className="font-semibold">The message you will send</h4>
-          <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-line bg-paper p-4 font-sans leading-relaxed">{message}</pre>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h4 id="msg" className="font-semibold">The message you will send</h4>
+            <div role="radiogroup" aria-label="Tone of the message" className="flex rounded-lg border border-line bg-paper p-0.5 text-sm">
+              {Object.keys(TONES).map((t) => (
+                <button key={t} role="radio" aria-checked={tone === t} onClick={() => setTone(t)}
+                  className={`rounded-md px-3 py-1 font-semibold capitalize transition-colors ${tone === t ? 'bg-green text-bone' : 'text-muted hover:text-green'}`}>{t}</button>
+              ))}
+            </div>
+          </div>
+          <pre key={tone} className="tone-in mt-2 whitespace-pre-wrap rounded-lg border border-line bg-paper p-4 font-sans leading-relaxed">{message}</pre>
+          <div className="mt-3 flex flex-wrap gap-2 text-sm">
+            <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"
+              className="rounded-lg border border-green/30 px-4 py-2 font-semibold text-green hover:bg-green-soft">Send on WhatsApp</a>
+            <a href={`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`}
+              className="rounded-lg border border-green/30 px-4 py-2 font-semibold text-green hover:bg-green-soft">Send by email</a>
+          </div>
         </section>
       )}
       {questions.length === 0 && <p className="mt-5 rounded-lg border border-green/30 bg-green-soft px-4 py-3 font-semibold text-green">Nothing left to ask.</p>}

@@ -25,13 +25,14 @@ The model reads; code decides.
 - **Every quote is checked:** an AI point whose quote is not in the request is dropped and counted.
 - **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
 - **A first look while typing:** the red pen underlines vague words in the box as they are typed, and ticks off a budget figure, a date and an example to follow. It runs in the browser from a copy of the server's word list, and a test keeps the two lists the same. A `.txt` file can be dropped on the box, and `?` lists the keyboard shortcuts.
-- **Comes back to you:** your last six reviews are kept in this browser (local storage, never the server) and listed on the first screen; "New request" can be undone for a few seconds, edits and replies included.
+- **Comes back to you:** your last six reviews are kept in this browser (local storage, never the server) and listed on the first screen; "New request" can be undone for a few seconds, edits and replies included, and "Edit the request" puts it back in the box to review again.
+- **Works without a mouse or a big screen:** a skip link, every point reachable by keyboard, and on a phone each point has "Show it in the request", which scrolls to the client's words and back.
 
 ### The loop: from the first message to a brief you can quote on
 
 1. **Paste the request.** Confirmed phrases are underlined, unclear ones circled in red pen, and every decision the
    project needs but the client never mentioned is listed as missing. A scope map shows every decision at a glance.
-2. **Send the questions,** as one message or as a **client link**: a page where the client sees what is agreed so far
+2. **Send the questions,** as one message (friendly, formal or short, opened straight in WhatsApp or email) or as a **client link**: a page where the client sees what is agreed so far
    and answers each question in its own box, then sends the answers back from their own WhatsApp or email. The link
    carries everything after the `#`, which browsers never send to a server, so nothing is stored.
 3. **Paste the reply.** `POST /api/reply` reads it against the decisions still open, with the same rule: the model

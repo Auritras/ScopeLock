@@ -17,7 +17,7 @@ export function RequestSheet({ text, points, lit, setLit, frame = 'mt-4 rounded-
     if (p.start > at) pieces.push(text.slice(at, p.start))
     const delay = { '--d': `${0.25 + order++ * 0.22}s` }
     const common = {
-      style: delay, onMouseEnter: () => setLit(p.id), onMouseLeave: () => setLit(null),
+      'data-point': p.id, style: delay, onMouseEnter: () => setLit(p.id), onMouseLeave: () => setLit(null),
       className: `${lit === p.id ? 'lit ' : ''}cursor-help`,
     }
     pieces.push(p.status === 'confirmed'

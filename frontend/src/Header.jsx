@@ -23,6 +23,7 @@ export function Header({ children }) {
 
   return (
     <header className="relative border-b border-green/15 bg-bone/90 backdrop-blur">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-green px-4 py-2 font-semibold text-bone focus:not-sr-only focus:absolute focus:left-4 focus:top-3">Skip to the content</a>
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-4">
         <a href="/" className="logo flex items-center gap-2.5" aria-label="ScopeLock home">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />

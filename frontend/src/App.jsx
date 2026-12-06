@@ -138,9 +138,16 @@ export default function App() {
   }
 
   // "New request" (or N) leaves the review, but it can be brought back for a few seconds, edits and replies included.
-  const leave = () => {
-    setUndo({ result, state: sessionStorage.getItem('sl_state') })
+  const leave = (msg = 'Started a new request.') => {
+    setUndo({ result, state: sessionStorage.getItem('sl_state'), msg })
     swap(() => setResult(null))
+  }
+  // "Edit the request" goes back to the box with the request in it; the review can still be brought back.
+  const edit = () => {
+    setText(result.text)
+    pending.current = null
+    leave('Editing the request. Review it again when it is ready.')
+    requestAnimationFrame(() => requestAnimationFrame(() => { window.scrollTo({ top: 0 }); box.current?.focus() }))
   }
   const back = () => {
     if (undo.state) sessionStorage.setItem('sl_state', undo.state)
@@ -154,12 +161,12 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
-  if (result) return <Review text={result.text} data={result.review} onNew={leave} />
+  if (result) return <Review text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} />
 
   return (
     <div className="min-h-screen overflow-x-clip">
       <Header />
-      <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:pt-14">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-5 pb-24 pt-10 focus:outline-none sm:pt-14">
        <div className="mat relative grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
        <div>
         <h1 className="font-display text-[2.6rem] leading-[1.02] text-green sm:text-6xl">
@@ -270,19 +277,19 @@ export default function App() {
         </p>
       </main>
       <Footer />
-      {undo && <UndoToast onUndo={back} onDone={setUndo} />}
+      {undo && <UndoToast msg={undo.msg} onUndo={back} onDone={setUndo} />}
     </div>
   )
 }
 
-function UndoToast({ onUndo, onDone }) {
+function UndoToast({ msg, onUndo, onDone }) {
   useEffect(() => {
     const t = setTimeout(() => onDone(null), 8000)
     return () => clearTimeout(t)
   }, [onDone])
   return (
     <div role="status" className="toast-in fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-4 overflow-hidden rounded-xl bg-green px-5 py-3 text-sm text-bone shadow-2xl">
-      Started a new request. The last review is in your recent reviews.
+      {msg} The last review is in your recent reviews.
       <button type="button" onClick={onUndo} className="font-semibold text-white underline underline-offset-2">Undo</button>
       <span aria-hidden="true" className="undo-bar absolute inset-x-0 bottom-0 h-0.5 bg-pen" />
     </div>
