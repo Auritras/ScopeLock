@@ -4,6 +4,7 @@ import { STATUS, copyText, download } from './lib.js'
 import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
 import { ReplyPanel } from './Reply.jsx'
 import { SAMPLES } from './samples.js'
+import { saveRecentState } from './recent.js'
 import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 
@@ -40,8 +41,10 @@ export default function Review({ text, data, onNew, onEdit }) {
   const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
   const [tone, setTone] = useState(saved?.tone ?? 'friendly')
   useEffect(() => {
-    sessionStorage.setItem('sl_state', JSON.stringify({ tab, fields, checklist, questions, asked: [...asked], rounds, tone }))
-  }, [tab, fields, checklist, questions, asked, rounds, tone])
+    const state = { tab, fields, checklist, questions, asked: [...asked], rounds, tone }
+    sessionStorage.setItem('sl_state', JSON.stringify(state))
+    saveRecentState(text, state)
+  }, [text, tab, fields, checklist, questions, asked, rounds, tone])
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
   const open = needed.filter((f) => !f.value.trim())

@@ -157,6 +157,7 @@ export default function App() {
   // "New request" (or N) leaves the review, but it can be brought back for a few seconds, edits and replies included.
   const leave = (msg = 'Started a new request.') => {
     setUndo({ result, state: sessionStorage.getItem('sl_state'), msg })
+    setRecent(loadRecent()) // the review's latest edits and replies are in the list now
     swap(() => setResult(null))
   }
   // "Edit the request" goes back to the box with the request in it; the review can still be brought back.
@@ -172,7 +173,8 @@ export default function App() {
     swap(() => setResult(undo.result))
   }
   const open = (r) => {
-    sessionStorage.removeItem('sl_state')
+    if (r.state) sessionStorage.setItem('sl_state', JSON.stringify(r.state))
+    else sessionStorage.removeItem('sl_state')
     setUndo(null)
     swap(() => setResult({ text: r.text, review: r.review }))
     window.scrollTo({ top: 0 })

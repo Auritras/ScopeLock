@@ -20,8 +20,10 @@ export function Recent({ list, onOpen, onRemove, onClear }) {
       <p className="mt-1 text-sm text-muted">Kept in this browser only. Nothing is stored on the server.</p>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {list.map((r) => {
-          const fields = r.review.brief.filter((f) => f.decision !== 'other')
-          const settled = fields.filter((f) => f.value && f.value !== 'To be confirmed').length
+          // With saved work, count what is settled now (edits and replies included); otherwise what the review found.
+          const fields = (r.state?.fields ?? r.review.brief).filter((f) => f.decision !== 'other')
+          const settled = fields.filter((f) => f.value?.trim() && f.value !== 'To be confirmed').length
+          const replies = r.state?.rounds?.length || 0
           return (
             <li key={r.id} className="recent-card group relative rounded-xl border border-line bg-paper p-4 pr-10">
               <button type="button" onClick={() => onOpen(r)} className="block w-full text-left after:absolute after:inset-0 after:rounded-xl">
@@ -31,7 +33,7 @@ export function Recent({ list, onOpen, onRemove, onClear }) {
                   <span className="flex gap-0.5" aria-hidden="true">
                     {fields.map((f, i) => <span key={f.decision} className={`h-1.5 w-3 rounded-sm ${i < settled ? 'bg-green' : 'bg-line'}`} />)}
                   </span>
-                  {settled} of {fields.length} settled
+                  {settled} of {fields.length} settled{replies ? ` · ${replies} ${replies === 1 ? 'reply' : 'replies'} read` : ''}
                 </span>
               </button>
               <button type="button" onClick={() => onRemove(r.id)} aria-label={`Remove “${r.text.slice(0, 30)}…” from recent reviews`}

@@ -26,5 +26,15 @@ export function addRecent(text, review) {
   return save([entry, ...loadRecent().filter((r) => r.text !== text)].slice(0, MAX))
 }
 
+// The work done on a review (edits, reworded questions, the client's replies), saved with it so reopening it later
+// picks up where it was left.
+export function saveRecentState(text, state) {
+  const list = loadRecent()
+  const i = list.findIndex((r) => r.text === text)
+  if (i === -1) return
+  list[i] = { ...list[i], state }
+  save(list)
+}
+
 export const removeRecent = (id) => save(loadRecent().filter((r) => r.id !== id))
 export const clearRecent = () => save([])
