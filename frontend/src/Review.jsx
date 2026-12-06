@@ -48,6 +48,21 @@ export default function Review({ text, data, onNew, onEdit }) {
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
   const open = needed.filter((f) => !f.value.trim())
+  // Sticky tabs: a line just above them says whether they are stuck. Switching section while stuck starts the new
+  // section at its top instead of somewhere in the middle.
+  const [sentinel, setSentinel] = useState(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    if (!sentinel) return
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0))
+    io.observe(sentinel)
+    return () => io.disconnect()
+  }, [sentinel])
+  const firstTab = useRef(true)
+  useEffect(() => {
+    if (firstTab.current) { firstTab.current = false; return }
+    if (sentinel && sentinel.getBoundingClientRect().top < 0) sentinel.scrollIntoView({ block: 'start' })
+  }, [tab, sentinel])
 
   // A reply settles open fields in the client's words; what is still vague or unanswered becomes the next questions.
   const applyReply = (reply, result) => {
@@ -131,8 +146,12 @@ export default function Review({ text, data, onNew, onEdit }) {
         </section>
 
         <section aria-label="Review">
-          <Tabs label="Review sections" value={tab} onChange={setTab}
-            tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: sending.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]])} />
+          {/* The tabs stay at the top while a long section scrolls; once they are stuck they get a backing. */}
+          <span ref={setSentinel} aria-hidden="true" className="block h-px" />
+          <div className={`sticky top-0 z-30 -mx-5 px-5 py-2 transition-[background-color,box-shadow] sm:mx-0 sm:px-0 ${stuck ? 'bg-bone shadow-[0_10px_18px_-14px_rgba(15,55,43,.45)]' : ''}`}>
+            <Tabs label="Review sections" value={tab} onChange={setTab}
+              tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: sending.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]])} />
+          </div>
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
