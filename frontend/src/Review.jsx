@@ -75,16 +75,19 @@ export default function Review({ text, data, onNew, onEdit }) {
     return ok
   }
 
+  // One keyboard listener for the life of the screen; it always calls the latest onNew.
+  const newRef = useRef(onNew)
+  useEffect(() => { newRef.current = onNew }, [onNew])
   useEffect(() => {
     const key = (e) => {
-      if (e.target.closest('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.target.closest?.('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return
       const i = ['1', '2', '3', '4'].indexOf(e.key)
       if (i !== -1) setTab(TABS[i][0])
-      if (e.key.toLowerCase() === 'n') onNew()
+      if (e.key.toLowerCase() === 'n') newRef.current()
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
-  }, [onNew])
+  }, [])
 
   const message = useMemo(() => {
     const qs = questions.filter((_, i) => asked.has(i))
@@ -190,7 +193,7 @@ function PrintBrief({ title, label, fields, checklist, questions, text, rounds }
     <article className="print-doc" aria-hidden="true">
       <header className="flex items-start justify-between gap-6 border-b-2 border-green pb-3">
         <div>
-          <p className="text-sm text-muted">Project brief · {label}</p>
+          <p className="flex items-center gap-2 text-sm text-muted"><img src="/favicon.svg" alt="" className="h-5 w-5" />Project brief · {label}</p>
           <h1 className="font-display text-3xl text-green">{title}</h1>
         </div>
         <div className="text-right text-sm">
@@ -232,6 +235,15 @@ function PrintBrief({ title, label, fields, checklist, questions, text, rounds }
         <p className="mt-1 whitespace-pre-wrap border-l-2 border-line pl-3 font-mono text-xs">{text}</p>
         {rounds.map((r, i) => (
           <p key={i} className="mt-2 whitespace-pre-wrap border-l-2 border-line pl-3 font-mono text-xs"><span className="font-sans font-semibold">Reply {i + 1}: </span>{r.reply}</p>
+        ))}
+      </section>
+      <section className="mt-8 grid grid-cols-2 gap-10 text-sm" aria-label="Sign-off">
+        {['Agreed by the client', 'Agreed by the freelancer'].map((who) => (
+          <div key={who}>
+            <p className="font-semibold">{who}</p>
+            <p className="mt-8 border-b border-ink" />
+            <p className="mt-1 flex justify-between text-xs text-muted"><span>Name and signature</span><span>Date</span></p>
+          </div>
         ))}
       </section>
       <p className="mt-6 text-xs text-muted">Drafted with ScopeLock. Nothing in this brief was assumed: every agreed line quotes the client.</p>
@@ -388,10 +400,14 @@ function Brief({ fields, setFields, checklist, setChecklist, open, onCopy, onDow
         {open > 0
           ? <span key={shake} className={`stamp ${shake ? 'shake' : ''} inline-block rotate-[-4deg] border-[3px] border-pen px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep`}>{open} to be confirmed</span>
           : <span key="ready" className="stamp inline-block rotate-[-4deg] border-[3px] border-green px-3 py-1 font-mono text-sm font-medium tracking-wide text-green">Ready to start</span>}
-        <div className="ml-auto flex gap-2">
-          <SwapButton onClick={onCopy} done="Copied" className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy brief</SwapButton>
-          <button onClick={() => window.print()} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Print or save as PDF</button>
-          <SwapButton onClick={onDownload} done="Saved" className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">Download .md</SwapButton>
+        <div className="grid w-full grid-cols-3 gap-2 whitespace-nowrap sm:ml-auto sm:flex sm:w-auto">
+          <SwapButton onClick={onCopy} done="Copied" className="rounded-lg bg-green px-3 py-2 text-sm font-semibold text-bone hover:bg-green/90 sm:px-4">Copy brief</SwapButton>
+          <button onClick={() => window.print()} aria-label="Print or save as PDF" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
+            <span className="sm:hidden">Save PDF</span><span className="hidden sm:inline">Print or save as PDF</span>
+          </button>
+          <SwapButton onClick={onDownload} done="Saved" aria-label="Download as Markdown (.md)" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
+            <span className="sm:hidden">.md file</span><span className="hidden sm:inline">Download .md</span>
+          </SwapButton>
         </div>
       </div>
       <p className="mt-2 text-sm text-muted">Built only from what the client confirmed. Fill in an open field once the client answers, and it counts as decided.</p>

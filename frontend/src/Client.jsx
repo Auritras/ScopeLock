@@ -9,16 +9,31 @@ export default function Client({ code }) {
   const [bad, setBad] = useState(false)
   const [answers, setAnswers] = useState(() => JSON.parse(sessionStorage.getItem(`sl_ans_${code.slice(0, 40)}`) || '{}'))
   const [copied, setCopied] = useState(false)
+  const [sent, setSent] = useState('') // how the answers went: shown so the client knows it worked
+  const [sendBox, setSendBox] = useState(null)
+  const [atSend, setAtSend] = useState(false) // the send box is on screen, so the bar is not needed
+  useEffect(() => {
+    if (!sendBox) return
+    const io = new IntersectionObserver(([e]) => setAtSend(e.isIntersecting))
+    io.observe(sendBox)
+    return () => io.disconnect()
+  }, [sendBox])
 
   useEffect(() => { decodeShare(code).then(setData, () => setBad(true)) }, [code])
   useEffect(() => { sessionStorage.setItem(`sl_ans_${code.slice(0, 40)}`, JSON.stringify(answers)) }, [answers, code])
 
-  if (bad) return <Shell><p className="text-lg">This link is incomplete. Ask for it to be sent again, copied in full.</p></Shell>
+  if (bad) return (
+    <Shell>
+      <h1 className="font-display text-3xl text-green">This link is incomplete</h1>
+      <p className="mt-3 text-lg text-muted">Part of it was probably cut off when it was copied. Ask for it to be sent again, and open the whole link.</p>
+    </Shell>
+  )
   if (!data) return <Shell><p className="text-muted">Opening…</p></Shell>
 
   const done = data.q.filter((_, i) => (answers[i] || '').trim()).length
   const message = answersMessage(data.p, data.q, answers)
   const send = encodeURIComponent(message)
+  const set = (i, v) => { setSent(''); setAnswers((a) => ({ ...a, [i]: v })) }
 
   return (
     <Shell>
@@ -55,29 +70,55 @@ export default function Client({ code }) {
           {data.q.map(([label, text], i) => (
             <li key={i}>
               <label htmlFor={`a-${i}`} className="block">
-                <span className="font-mono text-xs uppercase tracking-wider text-muted">{i + 1} · {label}</span>
+                <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
+                  {(answers[i] || '').trim()
+                    ? <svg viewBox="0 0 20 20" className="tick is-on h-4 w-4" aria-label="Answered"><circle cx="10" cy="10" r="8.5" /><path pathLength="1" d="M5.5 10.5l3 3 6-7" /></svg>
+                    : <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-dashed border-line" />}
+                  {i + 1} · {label}
+                </span>
                 <span className="mt-1 block text-lg font-semibold">{text}</span>
               </label>
-              <textarea id={`a-${i}`} rows={2} value={answers[i] || ''} onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+              <textarea id={`a-${i}`} rows={2} value={answers[i] || ''} onChange={(e) => set(i, e.target.value)}
                 placeholder="Your answer"
                 className="field-sizing-content mt-2 block min-h-16 w-full resize-none rounded-lg border border-line bg-paper px-3 py-2.5 leading-6 focus:border-green focus:outline-none" />
+              {!(answers[i] || '').trim() && (
+                <button type="button" onClick={() => set(i, 'Not sure yet')} className="mt-1.5 rounded-full border border-line px-3 py-1 text-sm text-muted hover:border-green hover:text-green">
+                  Not sure yet
+                </button>
+              )}
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="mt-10 rounded-xl bg-green p-5 text-bone sm:p-6" aria-labelledby="send">
+      <section ref={setSendBox} id="send-back" className="mt-10 scroll-mt-6 rounded-xl bg-green p-5 text-bone sm:p-6" aria-labelledby="send">
         <h2 id="send" className="font-display text-xl">Send your answers back</h2>
         <p className="mt-1 text-sm opacity-80">{done ? 'They go as one message, from your own WhatsApp or email.' : 'Answer at least one question first.'}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <a aria-disabled={!done} href={done ? `https://wa.me/?text=${send}` : undefined} target="_blank" rel="noreferrer"
+          <a aria-disabled={!done} href={done ? `https://wa.me/?text=${send}` : undefined} target="_blank" rel="noreferrer" onClick={() => setSent('WhatsApp')}
             className={`rounded-lg bg-pen px-4 py-2.5 font-semibold text-white ${done ? '' : 'pointer-events-none opacity-50'}`}>WhatsApp</a>
           <a aria-disabled={!done} href={done ? `mailto:?subject=${encodeURIComponent(`Answers: ${data.p} project`)}&body=${send}` : undefined}
+            onClick={() => setSent('email')}
             className={`rounded-lg bg-bone px-4 py-2.5 font-semibold text-green ${done ? '' : 'pointer-events-none opacity-50'}`}>Email</a>
-          <button disabled={!done} onClick={async () => { setCopied(await copyText(message)); setTimeout(() => setCopied(false), 2000) }}
+          <button disabled={!done} onClick={async () => { const ok = await copyText(message); setCopied(ok); if (ok) setSent('copy'); setTimeout(() => setCopied(false), 2000) }}
             className="rounded-lg border border-bone/40 px-4 py-2.5 font-semibold disabled:opacity-50">{copied ? 'Copied' : 'Copy'}</button>
         </div>
+        {sent && (
+          <p role="status" className="toast-in mt-4 rounded-lg bg-bone/10 px-3 py-2 text-sm">
+            {sent === 'copy' ? 'Copied. Paste it into your reply, and that’s it.' : `Opened in ${sent}. Press send there, and that’s it.`}{' '}
+            If you change an answer, send it again.
+          </p>
+        )}
       </section>
+
+      {/* On a phone the send box is far below the questions: a bar keeps the progress and the way to send in reach. */}
+      {done > 0 && !sent && !atSend && (
+        <a href="#send-back" onClick={(e) => { e.preventDefault(); document.getElementById('send-back').scrollIntoView({ behavior: 'smooth' }) }}
+          className="toast-in fixed inset-x-4 bottom-4 z-40 flex items-center justify-between gap-3 rounded-xl bg-green px-4 py-3 text-sm font-semibold text-bone shadow-2xl sm:hidden">
+          <span className="tabular">{done} of {data.q.length} answered</span>
+          <span>Send them back ↓</span>
+        </a>
+      )}
 
       <p className="mt-10 text-sm text-muted">
         Made with ScopeLock. This page is built from the link itself: nothing you type here is stored or sent anywhere until you send it.
