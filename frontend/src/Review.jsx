@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Footer } from './Footer.jsx'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
 import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
@@ -159,7 +158,6 @@ export default function Review({ text, data, onNew, onEdit }) {
           </p>
         </section>
       </main>
-      <Footer />
       <PrintBrief title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} label={data.project_label}
         fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} />
       {toast && (

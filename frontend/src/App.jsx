@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { PenButton, PenChip } from './Buttons.jsx'
 import { DraftMarks, DraftNotes } from './Draft.jsx'
-import { Footer } from './Footer.jsx'
 import { Header } from './Header.jsx'
 import { CountUp } from './CountUp.jsx'
 import { still, useInView } from './motion.js'
@@ -289,7 +288,6 @@ export default function App() {
           ScopeLock shows is checked against the client’s exact words.
         </p>
       </main>
-      <Footer />
       {undo && <UndoToast msg={undo.msg} onUndo={back} onDone={setUndo} />}
     </div>
   )
