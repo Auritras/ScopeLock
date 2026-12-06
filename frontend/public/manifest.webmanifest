@@ -1,0 +1,15 @@
+{
+  "name": "ScopeLock: ask before you build",
+  "short_name": "ScopeLock",
+  "description": "Paste a client's message. See what is confirmed, unclear and missing, and the questions to ask before you quote.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EFE7DA",
+  "theme_color": "#0F372B",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

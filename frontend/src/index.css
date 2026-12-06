@@ -115,7 +115,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* ---------- Surfaces ---------- */
 /* Paper grain over the whole page, so the bone colour reads as stock, not a flat fill. */
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  background-image: url('/grain.png'); background-size: 160px; }
 
 /* The first screen sits on a cutting mat: a fine green grid with a heavier line every five squares, fading out. */
 .mat::before { content: ''; position: absolute; inset: -56px -40px -40px; z-index: -1; pointer-events: none;
@@ -210,7 +210,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   html { background: #fff; }
   body::before { display: none; }
   body > #root > div > *:not(.print-doc) { display: none !important; }
-  .print-doc { display: block; color: var(--color-ink); }
+  .print-doc { display: block; color: var(--color-ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-doc section[aria-label="Sign-off"] { break-inside: avoid; }
   .print-doc tr, .print-doc li { break-inside: avoid; }
 }
 
