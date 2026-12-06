@@ -69,8 +69,14 @@ export default function App() {
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${el.scrollHeight}px`
+    const fit = () => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` }
+    fit()
+    // A new width (a phone turned sideways, a resized window) rewraps the text, so fit again. Only the width is
+    // watched: the height is ours to set.
+    let width = el.clientWidth
+    const ro = new ResizeObserver(() => { if (el.clientWidth !== width) { width = el.clientWidth; fit() } })
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [text, result])
 
   // A text file dropped on the box is read into it (in the browser; nothing is uploaded).

@@ -113,9 +113,12 @@ h1, h2, h3 { text-wrap: balance; }
 .pen-chip[aria-pressed="true"] { background: var(--color-pen-soft); }
 
 /* ---------- Surfaces ---------- */
-/* Paper grain over the whole page, so the bone colour reads as stock, not a flat fill. */
-body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
-  background-image: url('/grain.webp'); background-size: 160px; }
+/* Soft light on a desk: a warm pool of light from the top left and a faint green shade in the far corner, so the
+   bone colour has depth without any texture to look at. */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1100px 680px at 18% -12%, rgba(255, 251, 244, .9), transparent 70%),
+    radial-gradient(900px 620px at 105% 108%, rgba(15, 55, 43, .07), transparent 70%); }
 
 /* The first screen sits on a cutting mat: a fine green grid with a heavier line every five squares, fading out. */
 .mat::before { content: ''; position: absolute; inset: -56px -40px -40px; z-index: -1; pointer-events: none;
