@@ -1,11 +1,14 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { PenButton, PenChip } from './Buttons.jsx'
 import { DraftMarks, DraftNotes } from './Draft.jsx'
+import { Footer } from './Footer.jsx'
 import { Header } from './Header.jsx'
 import { CountUp } from './CountUp.jsx'
 import { still, useInView } from './motion.js'
 import Review from './Review.jsx'
 import { reviewRequest, toJs, wakeServer } from './lib.js'
+import { Recent } from './Recent.jsx'
+import { addRecent, clearRecent, loadRecent, removeRecent } from './recent.js'
 import { SAMPLES } from './samples.js'
 import { Specimen } from './Specimen.jsx'
 import { vagueMarks } from './vague.js'
@@ -41,11 +44,14 @@ export default function App() {
   const [waiting, setWaiting] = useState(0) // seconds spent waiting for a sleeping server
   const running = useRef(null)
   const typing = useRef(0)
+  const pending = useRef(null) // the sample being written in, until it is all there
   const box = useRef(null)
   const [picked, setPicked] = useState(null)
   const [flash, setFlash] = useState(0)
   const [dragging, setDragging] = useState(false)
   const marks = useMemo(() => vagueMarks(text), [text])
+  const [recent, setRecent] = useState(loadRecent)
+  const [undo, setUndo] = useState(null) // the review just left with "New request", for a few seconds
   const [loopRef, loopIn] = useInView()
   const [scoreRef, scoreIn] = useInView(0.3)
 
@@ -70,6 +76,7 @@ export default function App() {
       return setError('Drop a text file (.txt, .md or .eml), or paste the message.')
     }
     cancelAnimationFrame(typing.current)
+    pending.current = null
     setText((await file.text()).slice(0, MAX))
     setPicked(null)
     setError('')
@@ -84,6 +91,7 @@ export default function App() {
     setFlash((n) => n + 1)
     box.current.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' })
     if (matchMedia('(pointer: fine)').matches) box.current.focus({ preventScroll: true })
+    pending.current = s.text
     if (still()) return setText(s.text)
     const t0 = performance.now()
     const dur = Math.min(1100, 300 + s.text.length * 3)
@@ -91,7 +99,7 @@ export default function App() {
       const k = Math.min(1, (now - t0) / dur)
       setText(s.text.slice(0, Math.ceil(s.text.length * k)))
       if (k < 1) typing.current = requestAnimationFrame(step)
-      else box.current?.setSelectionRange(s.text.length, s.text.length)
+      else { box.current?.setSelectionRange(s.text.length, s.text.length); pending.current = null }
     }
     typing.current = requestAnimationFrame(step)
   }
@@ -100,6 +108,13 @@ export default function App() {
   useEffect(() => { sessionStorage.setItem('sl_draft', text) }, [text])
 
   const run = async (value = text) => {
+    // Review pressed while a sample is still being written in: review the whole sample, not the part shown so far.
+    if (pending.current) {
+      cancelAnimationFrame(typing.current)
+      value = pending.current
+      pending.current = null
+      setText(value)
+    }
     const t = value.trim()
     if (busy) return // one review at a time: a double click never runs it twice
     if (t.length < 8) return setError('Paste the client’s full message: there is not enough here to review.')
@@ -111,6 +126,8 @@ export default function App() {
     try {
       const review = await reviewRequest(t, running.current.signal, setWaiting)
       review.points = toJs(t, review.points)
+      setRecent(addRecent(t, review))
+      setUndo(null)
       swap(() => setResult({ text: t, review }))
       window.scrollTo({ top: 0 })
     } catch (e) {
@@ -120,7 +137,24 @@ export default function App() {
     }
   }
 
-  if (result) return <Review text={result.text} data={result.review} onNew={() => swap(() => setResult(null))} />
+  // "New request" (or N) leaves the review, but it can be brought back for a few seconds, edits and replies included.
+  const leave = () => {
+    setUndo({ result, state: sessionStorage.getItem('sl_state') })
+    swap(() => setResult(null))
+  }
+  const back = () => {
+    if (undo.state) sessionStorage.setItem('sl_state', undo.state)
+    setUndo(null)
+    swap(() => setResult(undo.result))
+  }
+  const open = (r) => {
+    sessionStorage.removeItem('sl_state')
+    setUndo(null)
+    swap(() => setResult({ text: r.text, review: r.review }))
+    window.scrollTo({ top: 0 })
+  }
+
+  if (result) return <Review text={result.text} data={result.review} onNew={leave} />
 
   return (
     <div className="min-h-screen overflow-x-clip">
@@ -157,14 +191,15 @@ export default function App() {
             className={`sheet relative rounded-xl border shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)] transition-colors ${dragging ? 'border-pen border-dashed' : 'border-line'}`}>
             <DraftMarks text={text} marks={marks} />
             <textarea ref={box} id="request" value={text} maxLength={MAX} disabled={busy}
-              onChange={(e) => { cancelAnimationFrame(typing.current); setText(e.target.value); setError(''); setPicked(null) }}
+              onChange={(e) => { cancelAnimationFrame(typing.current); pending.current = null; setText(e.target.value); setError(''); setPicked(null) }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
               className="relative block min-h-64 w-full resize-none overflow-hidden bg-transparent py-[7px] pl-14 pr-5 font-mono text-[17px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
             {dragging && <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-xl bg-paper/85 font-hand text-3xl text-pen-deep">Drop the text file here</span>}
             {flash > 0 && <span key={flash} aria-hidden="true" className="sheet-fill pointer-events-none absolute inset-0 rounded-xl" />}
+            {busy && <span aria-hidden="true" className="scan pointer-events-none absolute inset-0 overflow-hidden rounded-xl"><i /></span>}
           </div>
-          {busy ? <Reading waiting={waiting} /> : (
+          {busy ? <Reading key="reading" waiting={waiting} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
               <PenButton type="submit" className="text-base">Review request</PenButton>
               <span className="text-sm text-muted"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden sm:inline"> · or drop a .txt file on the box</span></span>
@@ -186,6 +221,7 @@ export default function App() {
             </div>
           </section>
         )}
+        {!busy && <Recent list={recent} onOpen={open} onRemove={(id) => setRecent(removeRecent(id))} onClear={() => setRecent(clearRecent())} />}
        </div>
        <Specimen />
        </div>
@@ -229,25 +265,62 @@ export default function App() {
         </section>
 
         <p className="mt-16 max-w-[62ch] text-sm leading-relaxed text-muted">
-          Nothing you paste is stored. Emails and phone numbers are hidden before any AI reads the text, and every point
+          Nothing you paste is stored on the server; your recent reviews stay in this browser. Emails and phone numbers are hidden before any AI reads the text, and every point
           ScopeLock shows is checked against the client’s exact words.
         </p>
       </main>
+      <Footer />
+      {undo && <UndoToast onUndo={back} onDone={setUndo} />}
     </div>
   )
 }
 
+function UndoToast({ onUndo, onDone }) {
+  useEffect(() => {
+    const t = setTimeout(() => onDone(null), 8000)
+    return () => clearTimeout(t)
+  }, [onDone])
+  return (
+    <div role="status" className="toast-in fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-4 overflow-hidden rounded-xl bg-green px-5 py-3 text-sm text-bone shadow-2xl">
+      Started a new request. The last review is in your recent reviews.
+      <button type="button" onClick={onUndo} className="font-semibold text-white underline underline-offset-2">Undo</button>
+      <span aria-hidden="true" className="undo-bar absolute inset-x-0 bottom-0 h-0.5 bg-pen" />
+    </div>
+  )
+}
+
+// What the server does, in order. Shown while it works, one step after another; the last waits for the answer.
+const STEPS = [
+  'Hiding emails and phone numbers',
+  'Code checks: project type, vague words, the decisions it needs',
+  'The AI reads it; every quote it gives is checked against the text',
+  'Writing the questions, most important first',
+]
+
 function Reading({ waiting }) {
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    if (waiting) return
+    const t = setInterval(() => setStep((n) => Math.min(n + 1, STEPS.length - 1)), 1300)
+    return () => clearInterval(t)
+  }, [waiting])
   return (
     <div className="mt-5" role="status" aria-live="polite">
-      <p className="font-medium text-green">
-        {waiting
-          ? `Waking the server (free hosting sleeps when idle): ${waiting}s. This happens once, then it is quick.`
-          : 'Reading the request: checking every phrase against the client’s words…'}
-      </p>
-      <div className="mt-3 grid gap-2" aria-hidden="true">
-        {[92, 76, 84].map((w) => <div key={w} className="skeleton h-3 rounded" style={{ width: `${w}%` }} />)}
-      </div>
+      {waiting > 0 && (
+        <p className="mb-3 font-medium text-green">
+          Waking the server (free hosting sleeps when idle): {waiting}s. This happens once, then it is quick.
+        </p>
+      )}
+      <ol className="grid gap-2 text-sm">
+        {STEPS.map((s, i) => (
+          <li key={s} className={`flex items-center gap-2.5 transition-colors ${i <= step && !waiting ? 'text-green' : 'text-muted/70'}`}>
+            {i < step && !waiting
+              ? <svg viewBox="0 0 20 20" className="tick is-on h-5 w-5 shrink-0" aria-hidden="true"><circle cx="10" cy="10" r="8.5" /><path pathLength="1" d="M5.5 10.5l3 3 6-7" /></svg>
+              : <span aria-hidden="true" className={`h-5 w-5 shrink-0 rounded-full border-2 ${i === step && !waiting ? 'spin border-green/20 border-t-green' : 'border-dashed border-line'}`} />}
+            <span className={i === step && !waiting ? 'font-semibold' : ''}>{s}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

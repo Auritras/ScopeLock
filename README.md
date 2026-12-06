@@ -25,6 +25,7 @@ The model reads; code decides.
 - **Every quote is checked:** an AI point whose quote is not in the request is dropped and counted.
 - **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
 - **A first look while typing:** the red pen underlines vague words in the box as they are typed, and ticks off a budget figure, a date and an example to follow. It runs in the browser from a copy of the server's word list, and a test keeps the two lists the same. A `.txt` file can be dropped on the box, and `?` lists the keyboard shortcuts.
+- **Comes back to you:** your last six reviews are kept in this browser (local storage, never the server) and listed on the first screen; "New request" can be undone for a few seconds, edits and replies included.
 
 ### The loop: from the first message to a brief you can quote on
 
@@ -98,7 +99,7 @@ paces requests for the free plan and reports how many reviews actually used the 
 
 ## Privacy
 
-Nothing pasted is stored. Emails and phone numbers are masked before the AI reads the text (the request and every
+Nothing pasted is stored on the server. The last few reviews are kept in the browser's local storage so they can be reopened, and the first screen has a Clear all button. Emails and phone numbers are masked before the AI reads the text (the request and every
 reply), and the AI provider receives only that text. A client link holds the agreed points and the questions inside
 the link itself, never the request, and the client's answers leave their browser only when they send them.
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Footer } from './Footer.jsx'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download } from './lib.js'
 import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
@@ -139,6 +140,7 @@ export default function Review({ text, data, onNew }) {
           </p>
         </section>
       </main>
+      <Footer />
       <PrintBrief title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} label={data.project_label}
         fields={fields} checklist={checklist} questions={questions.filter((_, i) => asked.has(i))} text={text} rounds={rounds} />
       {toast && (
@@ -259,11 +261,11 @@ function ScopeMap({ title, fields, decided, questions, rounds, onPick, onAsk }) 
           </PenButton>
         )}
       </div>
-      <ol className="mt-6 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-5 lg:grid-cols-10" aria-label="Scope map: each decision and where it stands">
-        {fields.map((f) => {
+      <ol className={`mt-6 grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-5 lg:grid-cols-10 ${left === 0 ? 'ready-wave' : ''}`} aria-label="Scope map: each decision and where it stands">
+        {fields.map((f, i) => {
           const s = state(f)
           return (
-            <li key={f.decision}>
+            <li key={f.decision} style={{ '--i': i }}>
               <button onClick={() => onPick(f.decision)} className="group block w-full text-left" aria-label={`${f.label}: ${STATUS[s].label}`}>
                 <span className={`block h-3 rounded-sm transition-colors duration-500 ${look[s]}`} />
                 <span className="mt-1.5 block text-xs leading-snug text-muted group-hover:text-ink">{f.label}</span>
@@ -296,7 +298,7 @@ function HowRead({ ai }) {
           ? <li>{ai.provider} ({ai.model}) proposed {ai.proposed} points; {ai.dropped} {ai.dropped === 1 ? 'was' : 'were'} dropped because the quote was not in the request.</li>
           : <li>{ai.note}</li>}
         <li>{ai.masked ? `${ai.masked} contact ${ai.masked === 1 ? 'detail was' : 'details were'} hidden before the AI read the text.` : 'No emails or phone numbers were found to hide.'}</li>
-        <li>The brief is built from confirmed points only. Nothing was stored.</li>
+        <li>The brief is built from confirmed points only. Nothing was stored on the server.</li>
       </ul>
     </details>
   )

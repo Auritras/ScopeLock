@@ -154,6 +154,23 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .keys[open] { animation: keys .3s cubic-bezier(.2, .9, .3, 1.2); }
 @keyframes keys { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 
+/* ---------- Reading and leaving ---------- */
+/* While the server reads: a highlighter band sweeps down the request, line by line. */
+.scan i { position: absolute; left: 0; right: 0; height: 32px; top: 7px;
+  background: linear-gradient(90deg, transparent, rgba(247, 220, 78, .45) 15%, rgba(247, 220, 78, .45) 85%, transparent);
+  mix-blend-mode: multiply; animation: scan 2.4s cubic-bezier(.6, 0, .4, 1) infinite; }
+@keyframes scan { 0% { top: 7px; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: calc(100% - 40px); opacity: 0; } }
+.spin { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.undo-bar { transform-origin: left; animation: undo 8s linear forwards; }
+@keyframes undo { to { transform: scaleX(0); } }
+.recent-card { transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s, border-color .3s; }
+.recent-card:hover { transform: translateY(-3px) rotate(-.4deg); border-color: rgba(15, 55, 43, .35); box-shadow: 0 14px 30px -18px rgba(15, 55, 43, .45); }
+
+/* Every decision settled: the scope map fills with a wave, left to right. */
+.ready-wave li > button > span:first-child { animation: wave .6s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i, 0) * 70ms + .2s); transform-origin: bottom; }
+@keyframes wave { 0% { transform: scaleY(1); } 40% { transform: scaleY(2.2); background-color: var(--color-pen); } 100% { transform: scaleY(1); } }
+
 /* ---------- Landing ---------- */
 /* A dashed red line runs through the four steps, drawn left to right. */
 .connector { height: 0; border-top: 2px dashed rgba(229, 57, 43, .55); clip-path: inset(0 100% 0 0); transition: clip-path .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--d, 0s) + .45s); }
@@ -205,5 +222,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .draft-mark { background-size: 100% 70%; }
   .tilt { transform: rotate(1.2deg); }
   .halftone { animation: none; }
+  .scan i { display: none; }
+  .spin { animation: none; border-style: dotted; }
   .conf-mark { background-size: 100% 2px; }
 }
