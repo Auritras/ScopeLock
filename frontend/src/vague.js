@@ -6,10 +6,10 @@ const WORDS = {
   'professional': 'style', 'attractive': 'style', 'catchy': 'style', 'unique': 'style', 'nice': 'style',
   'beautiful': 'style', 'user-friendly': 'features', 'user friendly': 'features', 'responsive': 'features',
   'quickly': 'deadline', 'quick': 'deadline', 'asap': 'deadline', 'urgent': 'deadline', 'soon': 'deadline',
-  'fast': 'deadline', 'jaldi': 'deadline', 'cheap': 'budget', 'affordable': 'budget', 'low budget': 'budget',
-  'sasta': 'budget', 'reasonable': 'budget', 'some pages': 'pages', 'a few pages': 'pages', 'few pages': 'pages',
+  'fast': 'deadline', 'jaldi': 'deadline', 'जल्दी': 'deadline', 'cheap': 'budget', 'affordable': 'budget', 'low budget': 'budget',
+  'sasta': 'budget', 'सस्ता': 'budget', 'reasonable': 'budget', 'some pages': 'pages', 'a few pages': 'pages', 'few pages': 'pages',
   'basic': 'features', 'etc': 'features', 'and so on': 'features', 'something like': 'style', 'best': 'done',
-  'perfect': 'done', 'high quality': 'done', 'badhiya': 'style', 'accha': 'style',
+  'perfect': 'done', 'high quality': 'done', 'badhiya': 'style', 'accha': 'style', 'अच्छा': 'style', 'बढ़िया': 'style',
 }
 
 // The margin note the red pen writes for each kind of vague word.

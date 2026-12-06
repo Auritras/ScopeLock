@@ -138,6 +138,11 @@ export default function App() {
     try {
       const review = await reviewRequest(t, running.current.signal, setWaiting)
       review.points = toJs(t, review.points)
+      // Nothing confirmed and nothing unclear: the text never says what to make (a greeting, a joke, a test). A
+      // review of ten "Missing" would only confuse, so say so instead.
+      if (review.points.every((p) => p.status === 'missing')) {
+        return setError('This does not read like a project request yet: nothing in it says what to make. Paste the client’s message about the work, or try one of the samples below.')
+      }
       setRecent(addRecent(t, review))
       setUndo(null)
       swap(() => setResult({ text: t, review }))

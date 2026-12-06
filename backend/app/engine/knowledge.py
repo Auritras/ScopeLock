@@ -82,16 +82,16 @@ DECISIONS = {
 COMMON = ["deadline", "budget", "content", "done", "revisions"]
 PROJECT_TYPES = {
     "website": ("Website", ["website", "web site", "site", "landing page", "webpage", "web page", "portfolio site", "online store",
-                            "e-commerce", "ecommerce", "wordpress", "shopify"],
+                            "e-commerce", "ecommerce", "wordpress", "shopify", "वेबसाइट", "साइट"],
                 ["pages", "features", "style", "hosting"] + COMMON),
-    "app": ("App", ["app", "application", "android", "ios", "iphone", "mobile"],
+    "app": ("App", ["app", "application", "android", "ios", "iphone", "mobile", "ऐप", "एप"],
             ["platforms", "features", "accounts", "style"] + COMMON),
-    "logo": ("Logo or branding", ["logo", "branding", "brand identity", "visiting card", "business card", "brand kit"],
+    "logo": ("Logo or branding", ["logo", "branding", "brand identity", "visiting card", "business card", "brand kit", "लोगो"],
              ["brand", "style", "concepts", "formats"] + ["deadline", "budget", "done", "revisions"]),
-    "video": ("Video", ["video", "reel", "reels", "edit", "editing", "youtube", "shorts", "vlog", "animation", "motion graphics"],
+    "video": ("Video", ["video", "reel", "reels", "edit", "editing", "youtube", "shorts", "vlog", "animation", "motion graphics", "वीडियो", "रील"],
               ["length", "footage", "platform", "style"] + ["deadline", "budget", "done", "revisions"]),
     "content": ("Writing or social media", ["content", "blog", "article", "posts", "copywriting", "caption", "captions",
-                                            "social media", "newsletter", "write"],
+                                            "social media", "newsletter", "write", "पोस्ट", "ब्लॉग"],
                 ["volume", "topics", "tone", "platform"] + ["deadline", "budget", "done", "revisions"]),
 }
 GENERIC = ("Project", ["deliverable", "features", "style"] + COMMON)
@@ -120,10 +120,12 @@ VAGUE = {
     "soon": ("deadline", "By what date do you need it?"),
     "fast": ("deadline", "By what date do you need it?"),
     "jaldi": ("deadline", "By what date do you need it?"),
+    "जल्दी": ("deadline", "By what date do you need it?"),
     "cheap": ("budget", "What budget do you have in mind?"),
     "affordable": ("budget", "What budget do you have in mind?"),
     "low budget": ("budget", "What budget do you have in mind?"),
     "sasta": ("budget", "What budget do you have in mind?"),
+    "सस्ता": ("budget", "What budget do you have in mind?"),
     "reasonable": ("budget", "What budget do you have in mind?"),
     "some pages": ("pages", "Which pages do you need, exactly?"),
     "a few pages": ("pages", "Which pages do you need, exactly?"),
@@ -137,4 +139,6 @@ VAGUE = {
     "high quality": ("done", "How will you judge the quality when you accept it?"),
     "badhiya": ("style", "Could you share an example of what you'd like it to look like?"),
     "accha": ("style", "Could you share an example of what you'd like it to look like?"),
+    "अच्छा": ("style", "Could you share an example of what you'd like it to look like?"),
+    "बढ़िया": ("style", "Could you share an example of what you'd like it to look like?"),
 }
