@@ -68,6 +68,9 @@ def _chat(system: str, user: str, key_name: str, *, post=None) -> list[dict]:
             data = post(payload)
         else:
             r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=25)
+            if r.status_code == 429 and "per day" in r.text:
+                raise AIError("The AI's free allowance for today is used up, so only the code checks ran. "
+                              "It refills through the day: try again later.")
             if r.status_code == 429:
                 # The free plan limits tokens per minute. Wait as long as asked (up to 8 s) and try once more.
                 try:
@@ -99,7 +102,7 @@ def read_request(masked_text: str, decisions: list[str], *, post=None) -> list[d
 REPLY_SYSTEM = """A freelancer asked a client some questions about a project. You read the client's reply and say which
 open decisions it answers.
 
-Return JSON: {"answers": [{"decision": "<key>", "status": "answered" | "unclear", "value": "<short statement>", "quote": "<exact words>"}]}
+Return JSON: {"answers": [{"decision": "<key>", "status": "answered" | "unclear" | "changed", "value": "<short statement>", "quote": "<exact words>"}]}
 
 Rules:
 - Only use the decision keys listed. At most one answer per decision. Leave out decisions the reply does not address.
@@ -111,13 +114,19 @@ Rules:
   Saying who will provide something ("we will send the photos") is a clear answer for content, even without a date.
 - "value" states the answer with its value, in a few English words, ready for a brief: "Deadline: 15 January",
   "Budget: ₹25,000", "Pages: home, menu, contact", "Two rounds of changes". Never a bare label.
+- "changed": only for a settled decision key, when the reply clearly replaces what was agreed with something
+  different ("actually both Android and iPhone", "budget is now up to 70k"). "value" is the new answer. Repeating or
+  confirming what was agreed is not a change: leave it out.
 - Never guess. Never add details the client did not write.
 - The reply may mix Hindi and English; quote it exactly as written. Some characters are masked as #### for privacy: never quote those.
 """
 
 
-def read_reply(masked_reply: str, decisions: list[str], *, post=None) -> list[dict]:
-    """The model's proposed answers in a client's reply, for the given open decisions."""
+def read_reply(masked_reply: str, decisions: list[str], *, post=None, settled: dict | None = None) -> list[dict]:
+    """The model's proposed answers in a client's reply, for the given open decisions (and changes to settled ones)."""
     keys = "\n".join(f"- {k}: {DECISIONS[k][0]}. We asked: {DECISIONS[k][2]}" for k in decisions)
-    user = f"Open decision keys:\n{keys}\n\nThe client's reply:\n<<<\n{masked_reply}\n>>>"
+    done = "\n".join(f"- {k}: {DECISIONS[k][0]}. Agreed: {v}" for k, v in (settled or {}).items())
+    user = (f"Open decision keys:\n{keys or '(none)'}\n\n"
+            + (f"Settled decision keys (only for \"changed\"):\n{done}\n\n" if done else "")
+            + f"The client's reply:\n<<<\n{masked_reply}\n>>>")
     return _chat(REPLY_SYSTEM, user, "answers", post=post)

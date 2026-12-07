@@ -30,7 +30,7 @@ DECISIONS = {
                 ["content", "text", "copy", "photos", "photo", "images", "pictures", "logo", "i will send", "we will send",
                  "will provide", "will share", "material"], 2),
     "pages": ("Pages", "The number of pages drives most of the time and cost.",
-              "Which pages do you need (for example home, about, menu, contact)?",
+              "Which pages do you need (for example home, about, services, contact)?",
               ["page", "pages", "home", "about", "contact", "landing", "menu", "gallery", "services", "single page", "one page"], 3),
     "features": ("What it must do", "Forms, payments or logins each add real work.",
                  "What should people be able to do on it (contact form, booking, payments, login)?",

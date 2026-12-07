@@ -25,9 +25,14 @@ const NOTE = {
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const RE = new RegExp(`(?<![\\w-])(${Object.keys(WORDS).sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\w-])`, 'gi')
 
-// [{ word, start, end, note }], in order, never overlapping (the longest phrase wins).
+// A site or brand to follow, as the review counts one: "like Theobroma", "smilebright.com", a link.
+const EXAMPLE = /https?:\/\/|www\.|\b[\w-]+\.(?:com|in|co\.uk|co\.in|org|net|io|co|app|store|shop)\b|\b(?:like|similar to|jaise)\s+(?:the\s+|a\s+)?[A-Z][\w.'-]+/
+
+// [{ word, start, end, note }], in order, never overlapping (the longest phrase wins). With an example to follow,
+// the look is answered, so its words ("clean", "something like") are not flagged.
 export function vagueMarks(text) {
-  return [...text.matchAll(RE)].map((m) => ({
+  const shown = EXAMPLE.test(text)
+  return [...text.matchAll(RE)].filter((m) => !(shown && WORDS[m[0].toLowerCase()] === 'style')).map((m) => ({
     word: m[0], start: m.index, end: m.index + m[0].length, note: NOTE[WORDS[m[0].toLowerCase()]],
   }))
 }
@@ -37,5 +42,5 @@ const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*'
 export const PREFLIGHT = [
   ['A budget figure', /(?:₹|rs\.?|inr|\$|€|£)\s?\d|\d+(?:[.,]\d+)?\s?(?:k|lakh|lakhs|thousand|rupees|dollars|usd)\b|budget\D{0,15}\d/i],
   ['A date', new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH}\\b|\\b${MONTH}\\s+\\d{1,2}\\b|\\b\\d{1,2}[/.-]\\d{1,2}(?:[/.-]\\d{2,4})?\\b|\\bin\\s+\\d+\\s+(?:days?|weeks?|months?)\\b|\\b(?:by|before|till|until)\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\\s+\\w+|end of|diwali|holi|eid|christmas|new year)`, 'i')],
-  ['An example to follow', /https?:\/\/|www\.|\b(?:like|similar to|jaise)\s+(?:the\s+)?[A-Z][\w.'-]+/],
+  ['An example to follow', EXAMPLE],
 ]

@@ -10,7 +10,7 @@
    "vague": []},
   {"id": "W04", "type": "website", "text": "Looking for someone to make a simple, clean landing page for our new app launch. Something like stripe.com. Should be responsive. Urgent!!",
    "present": ["deliverable", "style"], "missing": ["budget", "content", "done", "revisions", "hosting"],
-   "vague": ["simple", "clean", "responsive", "urgent", "something like"]},
+   "vague": ["simple", "responsive", "urgent"], "note": "the look is answered by the example site, so clean and something like are not asked about"},
   {"id": "W05", "type": "website", "text": "I already have a domain on GoDaddy. Please make a portfolio site for my photography with a gallery and a contact form. 2 rounds of changes are fine. Pay is 15k.",
    "present": ["deliverable", "hosting", "features", "revisions", "budget"], "missing": ["deadline", "done"],
    "vague": []},

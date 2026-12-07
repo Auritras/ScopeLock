@@ -192,4 +192,33 @@ def test_a_hedged_budget_in_the_request_is_unclear():
         {"status": "confirmed", "decision": "budget", "title": "Budget: ₹5,000", "quote": "budget around 5k"},
     ]))
     p = next(p for p in r.points if p.decision == "budget")
-    assert p.status == "unclear" and p.title == "budget around 5k" and "in which currency" in p.question
+    assert p.status == "unclear" and p.title == "budget around 5k" and p.question == "Is 5k your upper limit?"
+
+
+def test_a_feature_ruled_out_is_not_asked_about():
+    from app.engine import features
+    assert features.named("no payments") == "" and features.named("payment nahi chahiye") == ""
+    assert features.named("without login") == "" and features.named("online payments") == "payments"
+    r = review("Website for my salon with online booking, no payments.", post=fake_ai([
+        {"status": "confirmed", "decision": "features", "title": "No online payments", "quote": "no payments"},
+    ]))
+    assert next(p for p in r.points if p.quote == "no payments").status == "confirmed"
+
+
+def test_example_sites_settle_the_look(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review("Website for my dental clinic, clean look like smilebright.com and dentalcare.co.uk. Mail me at a@b.com")
+    style = next(b for b in r.brief if b["decision"] == "style")
+    assert style["status"] == "confirmed" and style["value"] == "Like smilebright.com, dentalcare.co.uk"
+    assert not any(q["decision"] == "style" for q in r.questions)
+    r = review("Website for my dental clinic, clean look please.")
+    assert any(q["decision"] == "style" for q in r.questions)
+
+
+def test_a_landing_page_settles_the_pages(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review("Need a landing page for my yoga studio.")
+    pages = next(b for b in r.brief if b["decision"] == "pages")
+    assert pages["status"] == "confirmed" and pages["value"] == "One page (landing page)"
+    r = review("Need a website for my yoga studio.")
+    assert "menu" not in next(q for q in r.questions if q["decision"] == "pages")["text"]

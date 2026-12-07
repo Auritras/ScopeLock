@@ -78,7 +78,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 47 tests, including the reliability gate
+.venv/bin/python -m pytest          # 53 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 

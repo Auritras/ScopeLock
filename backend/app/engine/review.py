@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from . import ai, features
 from .checks import run_checks
 from .knowledge import DECISIONS, PROJECT_TYPES
-from .reply import _CURRENCY as CURRENCY, _HEDGE as HEDGE, _sharper as sharper
+from .reply import EXAMPLE, _CURRENCY as CURRENCY, _HEDGE as HEDGE, _sharper as sharper
 from .text import find_quote, mask_contacts, sentence_around
 
 TBC = "To be confirmed"
@@ -50,6 +50,23 @@ class Review:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+ONE_PAGE = re.compile(r"(?i)\b(?:landing page|single[- ]page|one[- ]page(?:r)?)\b")
+SITE = re.compile(r"(?i)\b[\w-]+\.(?:com|in|co\.uk|co\.in|org|net|io|co|app|store|shop)\b")
+NAMED = re.compile(r"(?i:\blike|\bjaise|\bsimilar to)\s+(?:the\s+|a\s+)?([A-Z][\w'-]+)")
+
+
+def _examples(text: str) -> list[str]:
+    """The sites or brands the client points to as examples ("like smilebright.com", "similar to Apple")."""
+    out = []
+    for m in [*SITE.finditer(text), *NAMED.finditer(text)]:
+        name = m.group(m.lastindex or 0)
+        if m.re is NAMED and re.match(r"\.\w", text[m.end():m.end() + 2]):
+            continue   # "like Smilebright.com" is counted once, as the site
+        if name.lower() not in (o.lower() for o in out) and "@" not in text[max(0, m.start() - 1):m.start()]:
+            out.append(name)
+    return out[:4]
 
 
 def _label(decision: str) -> str:
@@ -104,7 +121,10 @@ def review(text: str, *, post=None) -> Review:
         ai_info["note"] = str(e)
 
     # --- 2: vague words are always Unclear, with a measurable question (code's own finding)
+    examples = _examples(text)
     for hit, decision, question in code.vague:
+        if decision == "style" and examples:
+            continue   # "clean, like smilebright.com": the client already gave the example we would ask for
         # A vague word inside a point about the same decision makes that point unclear. Inside a point about
         # another decision (e.g. "professional" inside the deliverable), it still gets its own Unclear point.
         covered = next((p for p in points if p.start <= hit.start and hit.end <= p.end and p.decision == decision), None)
@@ -139,6 +159,18 @@ def review(text: str, *, post=None) -> Review:
         if gaps:
             p.status, p.question = "unclear", features.question(p.quote.strip(), gaps)
 
+    # --- example sites settle the look; "a landing page" settles the pages
+    def settle(d, title, m):
+        if d in needed and not any(q.decision == d and q.status == "confirmed" for q in points):
+            for q in [q for q in points if q.decision == d]:
+                points.remove(q)
+            add(status="confirmed", decision=d, title=title, quote=m.group(0), start=m.start(), end=m.end())
+    if examples:
+        settle("style", "Like " + ", ".join(examples), EXAMPLE.search(text))
+    one = ONE_PAGE.search(text)
+    if one:
+        settle("pages", f"One page ({one.group(0).lower()})", one)
+
     # --- the deliverable, if the AI did not name it
     if not any(p.decision == "deliverable" and p.status == "confirmed" for p in points) and code.type_hit:
         h = code.type_hit
@@ -153,7 +185,7 @@ def review(text: str, *, post=None) -> Review:
         mentions = code.mentions.get(d, [])
         if mentions:
             h = mentions[0]
-            add(status="unclear", decision=d, title=f"{_label(d)} is mentioned, not settled",
+            add(status="unclear", decision=d, title=f"{_label(d)}: mentioned, not settled",
                 quote=h.word, start=h.start, end=h.end, question=DECISIONS[d][2])
         else:
             add(status="missing", decision=d, title=_label(d), question=DECISIONS[d][2], why=DECISIONS[d][1])

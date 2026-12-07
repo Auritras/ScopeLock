@@ -18,13 +18,20 @@ def says(words: list[str], text: str, skip: list[tuple[int, int]] = ()) -> bool:
     return False
 
 
+# "no payments", "without login", "payment nahi chahiye": a feature named only to rule it out
+_NOT_BEFORE = re.compile(r"(?i)\b(no|not|without|don'?t need|do not need|bina)\b[\w\s,-]{0,15}$")
+_NOT_AFTER = re.compile(r"(?i)^[\w\s-]{0,12}\b(nahi|not needed|isn'?t needed)\b")
+
+
 def named(text: str, skip_logins: bool = False) -> str:
-    """The feature a phrase names, or ""."""
+    """The feature a phrase names (and does not rule out), or ""."""
     for name, (names, _) in FEATURE_DETAILS.items():
         if name == "logins" and skip_logins:
             continue
-        if says(names, text):
-            return name
+        for w in names:
+            for m in re.finditer(r"\b" + re.escape(w), text, re.I):
+                if not _NOT_BEFORE.search(text[max(0, m.start() - 25):m.start()]) and not _NOT_AFTER.search(text[m.end():m.end() + 25]):
+                    return name
     return ""
 
 

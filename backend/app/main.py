@@ -4,6 +4,7 @@ Nothing is stored: the request is reviewed in memory and the result is returned 
 the website's own four sample requests (fixed public text, see samples.py), whose results are kept ready.
 """
 import os
+import sys
 import time
 from contextlib import asynccontextmanager
 from collections import defaultdict, deque
@@ -38,8 +39,10 @@ MAX_CHARS = 8000
 
 @asynccontextmanager
 async def lifespan(_app):
-    if ai.api_key():
-        samples.warm_in_background()   # the samples and the tour answer at once, even for the first visitor
+    # The samples and the tour answer at once, even for the first visitor. Not while developing with --reload: every
+    # saved file would restart the server and spend the AI's free daily allowance on the same answers again.
+    if ai.api_key() and "--reload" not in sys.argv:
+        samples.warm_in_background()
     yield
 
 
@@ -99,6 +102,7 @@ class ReplyIn(BaseModel):
     reply: str = Field(min_length=1, max_length=MAX_CHARS)
     open: list[str] = Field(min_length=1, max_length=40)   # the decisions still open in the brief
     about: dict[str, str] = Field(default_factory=dict, max_length=40)   # the question last asked for each
+    settled: dict[str, str] = Field(default_factory=dict, max_length=40)   # what is agreed so far, so a change is seen
 
 
 @app.post("/api/reply")
@@ -107,6 +111,7 @@ def post_reply(body: ReplyIn, request: Request):
     if len(text) < 2:
         raise HTTPException(422, "Paste the client's reply: there is nothing here to read.")
     about = {k: v[:600] for k, v in body.about.items()}
+    settled = {k: v[:200] for k, v in body.settled.items()}
     if not samples.ready(text, body.open, about):
         _limit(_visitor(request))
-    return samples.reply_dict(text, body.open, about)
+    return samples.reply_dict(text, body.open, about, settled)

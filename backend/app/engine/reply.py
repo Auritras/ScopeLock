@@ -21,13 +21,14 @@ from .text import find_quote, mask_contacts
 class Answer:
     decision: str
     label: str
-    status: str            # answered | unclear | open
+    status: str            # answered | changed | unclear | open
     value: str = ""        # the answer as a brief line ("Deadline: 15 January")
     quote: str = ""        # the client's exact words ("" when still open)
     start: int = -1
     end: int = -1
     question: str = ""     # what to ask next (unclear and open)
     source: str = "code"   # code | ai
+    was: str = ""          # what had been agreed, when the reply changes a settled decision
 
 
 @dataclass
@@ -42,12 +43,14 @@ class ReplyResult:
 
 
 # "like the Theobroma website", "jaise Bewakoof ki site": a named example to follow
-EXAMPLE = re.compile(r"(?i:\blike|\bjaise|\bsimilar to)\s+(?:the\s+|a\s+)?[A-Z][\w.'-]+")
+EXAMPLE = re.compile(r"(?i:\blike|\bjaise|\bsimilar to)\s+(?:the\s+|a\s+)?[A-Z][\w.'-]+"
+                     r"|\b[\w-]+\.(?:com|in|co\.uk|co\.in|org|net|io|co|app|store|shop)\b|https?://|\bwww\.")
 _END = re.compile(r"[.!?](?=\s|$)|\n")   # a full stop ends a sentence only before a space: "bakery.in" stays whole
 
 
 # A sharper follow-up for an unclear answer, built on what the client actually said, so the same question is never
-# simply asked again ("Budget around 20k, maybe flexible" -> "Is 20k your upper limit, and in which currency?").
+# simply asked again ("Budget around 20k, maybe flexible" -> "Is 20k your upper limit?"). The currency is never asked on its own
+# account: "Budget 50k" is settled as "50k", and no currency is added that the client did not write..
 _AMOUNT = re.compile(r"(?i)(?:₹|rs\.?\s?|inr\s?|\$|usd\s?)?\d[\d,.]*\s?(?:k|lakh|lakhs|l|thousand)?\b(?:\s?(?:rupees|rs|inr|usd|dollars))?")
 _CURRENCY = re.compile(r"(?i)₹|\brs\b|\binr\b|rupee|\$|\busd\b|dollar|€|£")
 _HEDGE = re.compile(r"(?i)\b(around|about|approx\w*|roughly|maybe|flexible|negotiable|or so|ish|lagbhag|kareeb|takriban)\b|~")
@@ -59,8 +62,7 @@ def _sharper(decision: str, quote: str) -> str:
         m = _AMOUNT.search(quote)
         if m and any(c.isdigit() for c in m.group()):
             amount = m.group().strip().rstrip(".,")
-            return (f"Is {amount} your upper limit?" if _CURRENCY.search(quote)
-                    else f"Is {amount} your upper limit, and in which currency?")
+            return f"Is {amount} your upper limit?"
     if decision == "deadline":
         m = _FESTIVAL.search(quote)
         if m:
@@ -116,9 +118,17 @@ def _feature_parts(reply: str, asked: list[str], found: dict, question: str) -> 
     f.status, f.question = ("unclear", features.question(features.subject(question), gaps)) if gaps else ("answered", "")
 
 
-def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict | None = None) -> ReplyResult:
+def _same(a: str, b: str) -> bool:
+    """Whether two brief lines say the same thing ("Budget: 50k" and "50k")."""
+    norm = lambda s: re.sub(r"[^\w₹$€£]+", " ", re.sub(r"(?i)^[^:]{2,40}:", "", s)).strip().lower()
+    return norm(a) == norm(b)
+
+
+def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict | None = None,
+               settled: dict | None = None) -> ReplyResult:
     reply = reply.replace("\r\n", "\n")
     asked = [d for d in dict.fromkeys(open_decisions) if d in DECISIONS]
+    agreed = {d: str(v)[:200] for d, v in (settled or {}).items() if d in DECISIONS and d not in asked and str(v).strip()}
     masked = mask_contacts(reply)
     found: dict[str, Answer] = {}
     info = {"used": False, "model": ai.MODEL, "provider": ai.PROVIDER, "proposed": 0, "dropped": 0,
@@ -126,7 +136,7 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
 
     # --- 2 + 3: the AI's answers, kept only if the quote is really in the reply
     try:
-        proposed = ai.read_reply(masked.text, asked, post=post) if asked else []
+        proposed = ai.read_reply(masked.text, asked, post=post, settled=agreed) if asked or agreed else []
         info.update(used=True, proposed=len(proposed))
         for a in proposed:
             decision = str(a.get("decision", "")).lower()
@@ -134,13 +144,16 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
             value = str(a.get("value", "")).strip()[:160]
             quote = str(a.get("quote", ""))
             span = find_quote(masked.text, quote) if quote else None
-            if (decision not in asked or decision in found or status not in ("answered", "unclear") or not value
-                    or span is None or "#" in masked.text[span[0]:span[1]]):
+            # a change is kept only for a settled decision, in the client's own words, and only if it differs
+            change = status == "changed" and decision in agreed and not _same(value, agreed[decision])
+            if (decision in found or not value or span is None or "#" in masked.text[span[0]:span[1]]
+                    or not (change or (decision in asked and status in ("answered", "unclear")))):
                 info["dropped"] += 1
                 continue
             found[decision] = Answer(decision=decision, label=DECISIONS[decision][0], status=status, value=value,
                                      quote=reply[span[0]:span[1]], start=span[0], end=span[1],
-                                     question=DECISIONS[decision][2] if status == "unclear" else "", source="ai")
+                                     question=DECISIONS[decision][2] if status == "unclear" else "", source="ai",
+                                     was=agreed[decision] if change else "")
     except ai.AIError as e:
         info["note"] = str(e)
 
@@ -180,7 +193,7 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
             ans.status, ans.question = "answered", ""   # a named example to follow is a clear answer for the look
             continue
         hit = next((q for h, q in vague if ans.start <= h.start and h.end <= ans.end), None)
-        if hit and ans.status == "answered":
+        if hit and ans.status in ("answered", "changed"):
             ans.status, ans.question = "unclear", hit
     # a vague word about a decision the reply otherwise leaves open ("make it look nice") still counts as an answer, an unclear one
     for word in VAGUE:
@@ -196,14 +209,14 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
                                   value=reply[a:b], quote=reply[a:b], start=a, end=b, question="" if named else q)
     # half a domain-and-hosting answer is unclear, whatever the AI said, so the other half is asked
     h = found.get("hosting")
-    if h and h.status == "answered" and _hosting_half(h.quote):
+    if h and h.status in ("answered", "changed") and _hosting_half(h.quote):
         h.status = "unclear"
     # a budget is settled only when it is firm, and only in the currency the client wrote: "around 20k, maybe
     # flexible" is a range to ask about, and "20k" stays "20k", never "₹20,000"
     b = found.get("budget")
     if b:
         sa, sb = _sentence_span(reply, b.start, b.end)
-        if b.status == "answered" and _HEDGE.search(reply[min(sa, b.start):max(sb, b.end)]):
+        if b.status in ("answered", "changed") and _HEDGE.search(reply[min(sa, b.start):max(sb, b.end)]):
             b.status = "unclear"
         if _CURRENCY.search(b.value) and not _CURRENCY.search(reply):
             b.value = b.quote
@@ -220,12 +233,13 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
             ans.question = f"You wrote “{q}”{' ' if q[-1] in '.!?…' else '. '}{ans.question}"
 
     # --- 5: every open decision comes back, in the order of how much it matters
+    # A change that turns out vague ("maybe 70k now") reopens the decision: it is asked about, as an unclear answer.
     answers = [found.get(d) or Answer(decision=d, label=DECISIONS[d][0], status="open", question=DECISIONS[d][2])
-               for d in asked]
-    answers.sort(key=lambda x: ({"answered": 0, "unclear": 1, "open": 2}[x.status], -DECISIONS[x.decision][4]))
+               for d in asked] + [found[d] for d in agreed if d in found]
+    answers.sort(key=lambda x: ({"changed": 0, "answered": 0, "unclear": 1, "open": 2}[x.status], -DECISIONS[x.decision][4]))
     followups = [{"text": x.question, "decision": x.decision, "about": x.quote if x.quote and len(x.quote) < 40 else x.label,
                   "priority": "high" if DECISIONS[x.decision][4] >= 3 else "normal"}
-                 for x in sorted([x for x in answers if x.status != "answered"],
+                 for x in sorted([x for x in answers if x.status not in ("answered", "changed")],
                                  key=lambda x: (-DECISIONS[x.decision][4], x.status == "unclear"))]
     return ReplyResult(answers=answers, followups=followups[:10],
                        settled=sum(1 for x in answers if x.status == "answered"), ai=info)

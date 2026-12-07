@@ -129,7 +129,7 @@ def test_follow_ups_build_on_the_clients_words_without_a_double_full_stop():
         {"decision": "deadline", "status": "unclear", "value": "Before Diwali", "quote": "Launch before Diwali."},
     ]))
     a = by(r)
-    assert a["budget"].question == "You wrote “Budget around 20k, maybe flexible”. Is 20k your upper limit, and in which currency?"
+    assert a["budget"].question == "You wrote “Budget around 20k, maybe flexible”. Is 20k your upper limit?"
     assert a["deadline"].question.startswith("You wrote “Launch before Diwali.” Which exact date before Diwali")
     assert all(".”." not in f["text"] for f in r.followups)
 
@@ -153,7 +153,7 @@ def test_a_hedged_budget_stays_unclear_and_no_currency_is_added():
     ]))
     a = by(r)["budget"]
     assert a.status == "unclear" and r.settled == 0
-    assert "Is 20k your upper limit, and in which currency?" in a.question
+    assert "Is 20k your upper limit?" in a.question
     r = read_reply("Budget is 20000 max.", ["budget"], post=fake_ai([
         {"decision": "budget", "status": "answered", "value": "₹20,000", "quote": "Budget is 20000 max"},
     ]))
@@ -181,3 +181,37 @@ def test_words_in_another_answer_do_not_answer_a_feature():
         {"decision": "budget", "status": "answered", "value": "20k", "quote": "I can pay 20k for it"},
     ]))
     assert by(r)["features"].status == "open"
+
+
+def test_a_reply_can_change_what_was_settled():
+    agreed = {"platforms": "iPhone only", "budget": "50k"}
+    seen = {}
+
+    def post(payload):
+        seen["prompt"] = payload["messages"][-1]["content"]
+        return fake_ai([
+            {"decision": "platforms", "status": "changed", "value": "Android and iPhone", "quote": "both Android and iPhone"},
+            {"decision": "budget", "status": "changed", "value": "50k", "quote": "50k is fine"},   # the same: no change
+            {"decision": "deadline", "status": "changed", "value": "1 March", "quote": "by 1 March"},  # was open: dropped
+        ])(payload)
+    r = read_reply("Actually we want both Android and iPhone. 50k is fine. Need it by 1 March.", ["deadline"],
+                   post=post, settled=agreed)
+    assert "Agreed: iPhone only" in seen["prompt"]
+    a = by(r)
+    assert a["platforms"].status == "changed" and a["platforms"].was == "iPhone only" and a["platforms"].value == "Android and iPhone"
+    assert "budget" not in a and a["deadline"].status == "open"
+    assert all(f["decision"] != "platforms" for f in r.followups)
+
+
+def test_a_vague_change_reopens_the_decision():
+    r = read_reply("Budget might go up to 70k, maybe.", ["deadline"], settled={"budget": "50k"}, post=fake_ai([
+        {"decision": "budget", "status": "changed", "value": "Budget: 70k", "quote": "Budget might go up to 70k"},
+    ]))
+    b = by(r)["budget"]
+    assert b.status == "unclear" and b.was == "50k" and any(f["decision"] == "budget" for f in r.followups)
+
+
+def test_the_api_takes_what_is_settled():
+    c = TestClient(app)
+    r = c.post("/api/reply", json={"reply": "Fine.", "open": ["deadline"], "settled": {"budget": "50k"}})
+    assert r.status_code == 200
