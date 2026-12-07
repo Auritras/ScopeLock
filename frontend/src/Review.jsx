@@ -103,30 +103,31 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
     }
     const behavior = still() ? 'auto' : 'smooth'
     const top = () => window.scrollTo({ top: 0, behavior })
-    // Side by side (wide screens) everything is near the top. Stacked (phones), the request and the tabs are far
-    // below the summary, so each step scrolls to what its caption is about.
-    const wide = () => matchMedia('(min-width: 1024px)').matches
-    const look = (id) => setTimeout(() => {
-      if (wide()) return top()
+    // Each step scrolls to what its caption is about, on every screen size, unless it already sits within the top
+    // `near` part of the screen, so the page does not jump for nothing. A tab's list is brought right to the top,
+    // so it is not hidden behind the caption bar.
+    const look = (id, gap = 8, near = 0.4) => setTimeout(() => {
       const el = document.getElementById(id)
-      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 8, behavior })
+      if (!el) return
+      const y = el.getBoundingClientRect().top
+      if (y < 0 || y > innerHeight * near) window.scrollTo({ top: y + scrollY - gap, behavior })
     }, 80)
     const show = (step, say) => setTour({ step, of: 5, say })
     const go = (k) => { tourTab.current = k; setTab(k) }
     const fail = () => { tourTab.current = null; setTour((t) => ({ ...t, done: true, say: 'The tour stopped: the server did not answer in time. Everything shown so far is real; try the Reply tab yourself.' })) }
     ;(async () => {
       show(1, 'The request, marked up: green is what the client said, red pen is what two people could read two ways, and every decision nobody mentioned is listed as missing.')
-      go('points'); look('req-title'); await wait(6500); if (stop) return
+      go('points'); look('req-title'); await wait(4500); if (stop) return
       show(2, 'One question per open decision, most important first, ready to send on WhatsApp, by email, or as a page the client fills in.')
-      go('questions'); look('review-tabs'); await wait(6500); if (stop) return
+      go('questions'); look('review-tabs', 8, 0.1); await wait(4500); if (stop) return
       show(3, 'The client replies. ScopeLock reads the reply against the open decisions and keeps the client’s exact words.')
-      go('reply'); look('review-tabs'); setAutoReply(replies[0])
+      go('reply'); look('reply', 120); setAutoReply(replies[0])
       if (!(await until(1))) return stop || fail()
-      top(); await wait(4000); if (stop) return
+      top(); await wait(3000); if (stop) return   // the summary at the top counts up as decisions settle
       show(4, 'Each answer lands in the brief, quoting the reply. What is still vague is asked back, quoting it too.')
-      go('brief'); look('review-tabs'); await wait(6000); if (stop) return
+      go('brief'); look('review-tabs', 8, 0.1); await wait(4500); if (stop) return
       show(5, 'The second reply settles what was left vague.')
-      go('reply'); look('review-tabs'); setAutoReply(replies[1])
+      go('reply'); look('reply', 120); setAutoReply(replies[1])
       if (!(await until(2))) return stop || fail()
       top(); await wait(1200); if (stop) return
       tourTab.current = null
