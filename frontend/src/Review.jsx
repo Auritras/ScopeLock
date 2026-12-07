@@ -170,7 +170,14 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
   }, [])
 
   // The questions that go to the client: ticked, and not emptied while being reworded.
-  const sending = questions.filter((q, i) => asked.has(i) && q.text.trim())
+  // A question about a decision already filled in the brief (typed in by you, or settled by a reply) is not asked.
+  const filled = new Set(needed.filter((f) => f.value.trim()).map((f) => f.decision))
+  const sending = questions.filter((q, i) => asked.has(i) && q.text.trim() && !filled.has(q.decision))
+  // The summary's button opens a tab; on a phone the tabs are far below it, so bring them into view.
+  const showTabs = () => setTimeout(() => {
+    const top = document.getElementById('review-tabs')?.getBoundingClientRect().top
+    if (top !== undefined && (top < 0 || top > innerHeight / 2)) window.scrollTo({ top: top + scrollY - 8, behavior: still() ? 'auto' : 'smooth' })
+  }, 60)
   const [intro, outro] = TONES[tone][rounds.length ? 1 : 0]
   const message = sending.length
     ? `${intro}\n\n${sending.map((q, i) => `${i + 1}. ${q.text.trim()}`).join('\n')}${outro ? `\n\n${outro}` : ''}`
@@ -198,7 +205,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
         <ScopeMap title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} fields={needed} decided={decided} fresh={fresh}
           questions={sending.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
-          onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />
+          onAsk={() => { setTab(rounds.length ? 'reply' : 'questions'); showTabs() }} />
         <section aria-labelledby="req-title" className="lg:sticky lg:top-6 lg:self-start">
           <h2 id="req-title" className="font-display text-2xl text-green">The request</h2>
           <p className="mt-1 text-sm text-muted">{data.project_label} · the client’s own words, marked up</p>
@@ -223,7 +230,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
             {tab === 'questions' && (
-              <Questions tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} message={message} onReply={() => setTab('reply')}
+              <Questions tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} filled={filled} message={message} onReply={() => setTab('reply')}
                 onLink={async (preview) => {
                   const url = await clientLink({
                     project: data.project_label,
@@ -577,7 +584,7 @@ function Checklist({ items, setItems, say }) {
   )
 }
 
-function Questions({ tone, setTone, subject, questions, setQuestions, asked, setAsked, message, onCopy, onReply, onLink }) {
+function Questions({ tone, setTone, subject, questions, setQuestions, asked, setAsked, filled, message, onCopy, onReply, onLink }) {
   const toggle = (i) => setAsked((s) => {
     const n = new Set(s)
     if (n.has(i)) n.delete(i)
@@ -611,14 +618,14 @@ function Questions({ tone, setTone, subject, questions, setQuestions, asked, set
       </div>
       <p className="mt-2 text-sm text-muted">Most important first, one per open decision. Untick any you already know the answer to; click a question to reword it.</p>
       <ol className="mt-5 grid gap-2">
-        {questions.map((q, i) => (
+        {questions.map((q, i) => { const done = filled.has(q.decision); const on = asked.has(i) && !done; return (
           <li key={q.id ?? i} className="q-row flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 focus-within:border-green/50 hover:border-green/40">
-            <input type="checkbox" checked={asked.has(i)} onChange={() => toggle(i)} aria-label={`Ask: ${q.text}`} className="mt-1.5 h-4 w-4 shrink-0 accent-[#0F372B]" />
+            <input type="checkbox" checked={on} disabled={done} onChange={() => toggle(i)} aria-label={`Ask: ${q.text}`} className="mt-1.5 h-4 w-4 shrink-0 accent-[#0F372B]" />
             <span className="min-w-0 flex-1">
               <textarea rows={1} value={q.text} onChange={(e) => edit(i, e.target.value)} aria-label={`Question ${i + 1}`}
-                className={`field-sizing-content block w-full resize-none rounded bg-transparent px-1 py-0.5 font-medium leading-6 hover:bg-bone/60 focus:bg-white focus:outline-none ${asked.has(i) ? '' : 'text-muted line-through decoration-1'}`} />
+                className={`field-sizing-content block w-full resize-none rounded bg-transparent px-1 py-0.5 font-medium leading-6 hover:bg-bone/60 focus:bg-white focus:outline-none ${on ? '' : 'text-muted line-through decoration-1'}`} />
               <span className="mt-0.5 block px-1 text-sm text-muted">
-                {q.own ? 'Your own question' : <>About {q.about.length < 40 ? `“${q.about}”` : 'the request'}{q.priority === 'high' ? ' · ask first' : ''}</>}
+                {done ? 'Settled in the brief, so it is not asked' : q.own ? 'Your own question' : <>About {q.about.length < 40 ? `“${q.about}”` : 'the request'}{q.priority === 'high' ? ' · ask first' : ''}</>}
               </span>
             </span>
             <span className="flex shrink-0 flex-col items-center gap-0.5">
@@ -632,7 +639,7 @@ function Questions({ tone, setTone, subject, questions, setQuestions, asked, set
                 className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted hover:bg-pen-soft hover:text-pen-deep">×</button>
             )}
           </li>
-        ))}
+        ) })}
       </ol>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); add() }}>
         <label htmlFor="q-add" className="sr-only">Add your own question</label>
