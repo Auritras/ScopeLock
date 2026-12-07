@@ -51,13 +51,17 @@ export function Specimen() {
           <span>From a bakery owner, on WhatsApp</span>
           <span className="font-mono">9:41</span>
         </div>
-        {done
-          ? <RequestSheet text={TEXT} points={MARKS} lit={lit} setLit={setLit} frame="" />
-          : (
-            <div className="sheet py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap" aria-hidden="true">
-              {TEXT.slice(0, typed)}<span className="caret" /><span className="text-transparent">{TEXT.slice(typed)}</span>
-            </div>
-          )}
+        {/* Screen readers get the whole message and its marks at once, not the letters as they are written. */}
+        <p className="sr-only">“{TEXT}” Confirmed: site for my bakery, online orders, my nephew will send photos. Unclear: modern look, ASAP.</p>
+        <div aria-hidden="true">
+          {done
+            ? <RequestSheet text={TEXT} points={MARKS} lit={lit} setLit={setLit} frame="" />
+            : (
+              <div className="sheet py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap">
+                {TEXT.slice(0, typed)}<span className="caret" /><span className="text-transparent">{TEXT.slice(typed)}</span>
+              </div>
+            )}
+        </div>
         <ul className="min-h-[7.5rem] px-5 pb-5 pt-3 font-hand text-[22px] leading-7">
           {done && NOTES.map(([n, c], i) => (
             <li key={n} className={`note-in ${c}`} style={{ '--d': `${1.6 + i * 0.45}s` }}>{n}</li>

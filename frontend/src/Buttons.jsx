@@ -36,7 +36,8 @@ export function SwapButton({ children, done = 'Done', onClick, className = '', .
         timer.current = setTimeout(() => setOk(false), 1800)
       }}>
       <span className="swap-a">{children}</span>
-      <span className="swap-b" aria-hidden={!ok}>✓ {done}</span>
+      {/* Drawn by CSS, so "✓ Copied" is not in the page's text before anything was copied; the status line reads it. */}
+      <span className="swap-b drawn" aria-hidden="true" data-n={`✓ ${done}`} />
       <span className="sr-only" role="status">{ok ? done : ''}</span>
     </button>
   )

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { still } from './motion.js'
 
-// A number that counts up from 0 the first time it is shown. Screen readers get the final number only.
+// A number that counts up from 0 the first time it is shown. Screen readers (and copied text) get the final number
+// only: the counting digits are drawn by CSS from data-n, so they are not in the page's text.
 export function CountUp({ to, run }) {
   const [n, setN] = useState(still() ? to : 0)
   useEffect(() => {
@@ -16,5 +17,5 @@ export function CountUp({ to, run }) {
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
   }, [run, to])
-  return <><span aria-hidden="true" className="tabular">{n}</span><span className="sr-only">{to}</span></>
+  return <><span aria-hidden="true" className="tabular drawn" data-n={n} /><span className="sr-only">{to}</span></>
 }
