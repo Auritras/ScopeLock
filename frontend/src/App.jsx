@@ -384,10 +384,17 @@ const STEPS = [
 
 function Reading({ waiting }) {
   const [step, setStep] = useState(0)
+  const [slow, setSlow] = useState(false)
   useEffect(() => {
     if (waiting) return
     const t = setInterval(() => setStep((n) => Math.min(n + 1, STEPS.length - 1)), 1300)
     return () => clearInterval(t)
+  }, [waiting])
+  // The last step can sit for a while when the AI service is busy: say so, instead of leaving it to look stuck.
+  useEffect(() => {
+    if (waiting) return
+    const t = setTimeout(() => setSlow(true), 9000)
+    return () => clearTimeout(t)
   }, [waiting])
   return (
     <div className="mt-5" role="status" aria-live="polite">
@@ -406,6 +413,7 @@ function Reading({ waiting }) {
           </li>
         ))}
       </ol>
+      {slow && !waiting && <p className="mt-3 text-sm text-muted">Still working: the AI service is slower than usual right now. It usually answers within a few seconds more.</p>}
     </div>
   )
 }
