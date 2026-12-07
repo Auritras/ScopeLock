@@ -11,8 +11,11 @@ const KIND = {
 
 // The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
 // with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
-export function ReplyPanel({ open, rounds, onResult, samples = [], auto = null }) {
-  const sample = samples[rounds.length]
+export function ReplyPanel({ open, about = {}, rounds, onResult, samples = [], auto = null }) {
+  // The sample client's next reply is offered only while every reply so far was the sample's own: after a reply
+  // you wrote yourself, "the sample client's second reply" would make no sense.
+  const onSample = rounds.every((r, i) => r.reply === samples[i]?.trim())
+  const sample = onSample ? samples[rounds.length] : undefined
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(0)
@@ -30,7 +33,7 @@ export function ReplyPanel({ open, rounds, onResult, samples = [], auto = null }
     running.current?.abort()
     running.current = new AbortController()
     try {
-      const result = await readReply(t, open.map((f) => f.decision), running.current.signal, setWaiting)
+      const result = await readReply(t, open.map((f) => f.decision), about, running.current.signal, setWaiting)
       result.answers = toJs(t, result.answers)
       onResult(t, result)
       setDraft('')
@@ -69,9 +72,11 @@ export function ReplyPanel({ open, rounds, onResult, samples = [], auto = null }
 
       {open.length > 0 ? (
         <form className="mt-5" onSubmit={(e) => { e.preventDefault(); run() }}>
-          {sample && !draft && (
-            <button type="button" onClick={() => setDraft(sample)}
-              className="mb-3 flex w-full items-center gap-3 rounded-lg border border-dashed border-pen/50 bg-pen-soft/40 px-4 py-3 text-left text-sm hover:border-pen">
+          {/* Hidden, not removed, once there is text in the box: its space stays, so nothing below jumps under the
+              pointer on the way to "Read the reply". */}
+          {sample && (
+            <button type="button" onClick={() => setDraft(sample)} tabIndex={draft ? -1 : 0}
+              className={`mb-3 flex w-full items-center gap-3 rounded-lg border border-dashed border-pen/50 bg-pen-soft/40 px-4 py-3 text-left text-sm transition-opacity hover:border-pen ${draft ? 'invisible opacity-0' : ''}`}>
               <span className="font-semibold text-pen-deep">Trying a sample?</span>
               <span className="text-ink">Fill in the sample client’s {rounds.length ? 'second ' : ''}reply</span>
             </button>

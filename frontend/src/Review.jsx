@@ -262,7 +262,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
                 }}
                 onCopy={() => copied(copyText(message))} />
             )}
-            {tab === 'reply' && <ReplyPanel open={open} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
+            {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
           </div>
           <p className="mt-10 text-sm text-muted">
             Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">4</kbd> switch sections ·{' '}
