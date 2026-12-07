@@ -1,9 +1,11 @@
 """ScopeLock API: one endpoint that reviews a pasted request, plus a health check.
 
-Nothing is stored: the request is reviewed in memory and the result is returned to the browser.
+Nothing is stored: the request is reviewed in memory and the result is returned to the browser. The one exception is
+the website's own four sample requests (fixed public text, see samples.py), whose results are kept ready.
 """
 import os
 import time
+from contextlib import asynccontextmanager
 from collections import defaultdict, deque
 from pathlib import Path
 
@@ -27,13 +29,22 @@ from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
+from . import samples  # noqa: E402
 from .engine import ai  # noqa: E402
-from .engine.reply import read_reply  # noqa: E402
-from .engine.review import review  # noqa: E402
 
 MAX_CHARS = 8000
 
-app = FastAPI(title="ScopeLock API", version="0.1.0")
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    if ai.api_key():
+        samples.warm_in_background()   # the samples and the tour answer at once, even for the first visitor
+    yield
+
+
+app = FastAPI(title="ScopeLock API", version="0.1.0", lifespan=lifespan)
+
 origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 # The website on Vercel (its production address and its preview links), plus anything listed in CORS_ORIGINS.
 origin_regex = os.getenv("CORS_ORIGIN_REGEX", r"https://scope-lock(-[a-z0-9-]+)?\.vercel\.app")
@@ -79,8 +90,9 @@ def post_review(body: ReviewIn, request: Request):
     text = body.text.strip()
     if len(text) < 8:
         raise HTTPException(422, "Paste the client's full message: there is not enough here to review.")
-    _limit(_visitor(request))
-    return review(text).to_dict()
+    if not samples.ready(text):
+        _limit(_visitor(request))
+    return samples.review_dict(text)
 
 
 class ReplyIn(BaseModel):
@@ -93,5 +105,6 @@ def post_reply(body: ReplyIn, request: Request):
     text = body.reply.strip()
     if len(text) < 2:
         raise HTTPException(422, "Paste the client's reply: there is nothing here to read.")
-    _limit(_visitor(request))
-    return read_reply(text, body.open).to_dict()
+    if not samples.ready(text, body.open):
+        _limit(_visitor(request))
+    return samples.reply_dict(text, body.open)

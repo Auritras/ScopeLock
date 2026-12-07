@@ -7,7 +7,7 @@ export const SAMPLES = [
     text: 'Need a site for my bakery, modern look, with online orders, ASAP. My nephew will send photos.',
     replies: [
       'Hi! Home, menu, about and contact pages. Budget around 20k. Launch before Diwali please. Domain we already have (bakery.in). Two rounds of changes is fine.',
-      'Budget is ₹22,000 max. Need it live by 25 October. For the look, something like the Theobroma website. It is done when I approve the final pages on my phone.',
+      'Budget is ₹22,000 max. Need it live by 25 October. For the look, something like the Theobroma website. It is done when I approve the final pages on my phone. Orders are pickup only, paid by UPI. Please set up the hosting for bakery.in too.',
     ],
   },
   {
@@ -31,7 +31,7 @@ export const SAMPLES = [
     text: 'Bhai ek website chahiye apne kapdon ki dukaan ke liye, online store jaisa, jaldi chahiye aur sasta hona chahiye.',
     replies: [
       'Budget 15 hazaar tak. Diwali se pehle chahiye. Pages: home, products, contact. Photos main bhej dunga.',
-      'Final budget ₹15,000. Deadline 20 October. Design simple rakhna, jaise Bewakoof ki site. Do baar changes chalega. Domain abhi nahi hai, aap hi le lena. Kaam done tab jab site live ho aur main ek order test kar lun.',
+      'Final budget ₹15,000. Deadline 20 October. Design simple rakhna, jaise Bewakoof ki site. Do baar changes chalega. Domain aur hosting abhi nahi hai, aap hi le lena. Online order pe payment UPI se, delivery hum khud karenge. Kaam done tab jab site live ho aur main ek order test kar lun.',
     ],
   },
 ]
