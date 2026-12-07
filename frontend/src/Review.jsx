@@ -69,8 +69,14 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
   }, [tab, sentinel])
 
   // A reply settles open fields in the client's words; what is still vague or unanswered becomes the next questions.
-  const applyReply = (reply, result) => {
-    const by = Object.fromEntries(result.answers.map((a) => [a.decision, a]))
+  const applyReply = (reply, raw) => {
+    // A question the reply did not touch is asked again as it was put before ("For 'online orders': …", or as you
+    // reworded it), not in the generic wording the server falls back to.
+    const before = Object.fromEntries(questions.map((q) => [q.decision, q.text]))
+    const again = (x) => (x.status === 'open' && before[x.decision] ? { ...x, question: before[x.decision] } : x)
+    const answers = raw.answers.map(again)
+    const by = Object.fromEntries(answers.map((a) => [a.decision, a]))
+    const result = { ...raw, answers, followups: raw.followups.map((q) => (by[q.decision]?.status === 'open' && before[q.decision] ? { ...q, text: before[q.decision] } : q)) }
     // What this reply moved: settled, or answered but still vague. Highlighted once, in the map and the brief.
     setFresh(new Set(fields.filter((f) => by[f.decision] && !f.value.trim() && by[f.decision].status !== 'open').map((f) => f.decision)))
     setFields((fs) => fs.map((f) => {
