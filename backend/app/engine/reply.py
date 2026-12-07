@@ -50,6 +50,7 @@ _END = re.compile(r"[.!?](?=\s|$)|\n")   # a full stop ends a sentence only befo
 # simply asked again ("Budget around 20k, maybe flexible" -> "Is 20k your upper limit, and in which currency?").
 _AMOUNT = re.compile(r"(?i)(?:₹|rs\.?\s?|inr\s?|\$|usd\s?)?\d[\d,.]*\s?(?:k|lakh|lakhs|l|thousand)?\b(?:\s?(?:rupees|rs|inr|usd|dollars))?")
 _CURRENCY = re.compile(r"(?i)₹|\brs\b|\binr\b|rupee|\$|\busd\b|dollar|€|£")
+_HEDGE = re.compile(r"(?i)\b(around|about|approx\w*|roughly|maybe|flexible|negotiable|or so|ish|lagbhag|kareeb|takriban)\b|~")
 _FESTIVAL = re.compile(r"(?i)\b(diwali|deepavali|holi|eid|christmas|new year|navratri|durga puja|pongal|onam|rakhi|raksha bandhan)\b")
 
 
@@ -178,6 +179,15 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
     h = found.get("hosting")
     if h and h.status == "answered" and _hosting_half(h.quote):
         h.status = "unclear"
+    # a budget is settled only when it is firm, and only in the currency the client wrote: "around 20k, maybe
+    # flexible" is a range to ask about, and "20k" stays "20k", never "₹20,000"
+    b = found.get("budget")
+    if b:
+        sa, sb = _sentence_span(reply, b.start, b.end)
+        if b.status == "answered" and _HEDGE.search(reply[min(sa, b.start):max(sb, b.end)]):
+            b.status = "unclear"
+        if _CURRENCY.search(b.value) and not _CURRENCY.search(reply):
+            b.value = b.quote
     # an unclear answer is asked back with the client's own words, so they see what was not enough
     for ans in found.values():
         if ans.status == "unclear" and ans.quote and not ans.question.startswith("You wrote"):

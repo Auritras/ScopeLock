@@ -145,3 +145,17 @@ def test_half_a_domain_and_hosting_answer_asks_only_for_the_other_half():
         {"decision": "hosting", "status": "answered", "value": "GoDaddy", "quote": "Domain and hosting are on GoDaddy already"},
     ]))
     assert by(r)["hosting"].status == "answered"
+
+
+def test_a_hedged_budget_stays_unclear_and_no_currency_is_added():
+    r = read_reply("Budget around 20k, maybe flexible. Launch in March.", ["budget"], post=fake_ai([
+        {"decision": "budget", "status": "answered", "value": "≈ ₹20,000", "quote": "Budget around 20k"},
+    ]))
+    a = by(r)["budget"]
+    assert a.status == "unclear" and r.settled == 0
+    assert "Is 20k your upper limit, and in which currency?" in a.question
+    r = read_reply("Budget is 20000 max.", ["budget"], post=fake_ai([
+        {"decision": "budget", "status": "answered", "value": "₹20,000", "quote": "Budget is 20000 max"},
+    ]))
+    a = by(r)["budget"]
+    assert a.status == "answered" and "₹" not in a.value and "20000" in a.value

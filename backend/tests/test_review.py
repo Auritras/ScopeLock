@@ -181,3 +181,11 @@ def test_a_named_feature_is_unclear_until_the_request_says_how_it_works():
     described = BAKERY.replace("online orders", "online orders for pickup, paid by UPI")
     r = review(described, post=fake_ai([{**pt, "quote": "online orders for pickup, paid by UPI"}]))
     assert next(b for b in r.brief if b["decision"] == "features")["status"] == "confirmed"
+
+
+def test_a_hedged_budget_in_the_request_is_unclear():
+    r = review("Need a logo for my cafe, budget around 5k.", post=fake_ai([
+        {"status": "confirmed", "decision": "budget", "title": "Budget: ₹5,000", "quote": "budget around 5k"},
+    ]))
+    p = next(p for p in r.points if p.decision == "budget")
+    assert p.status == "unclear" and p.title == "budget around 5k" and "in which currency" in p.question

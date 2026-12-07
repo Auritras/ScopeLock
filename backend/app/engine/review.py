@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from . import ai
 from .checks import run_checks
 from .knowledge import DECISIONS, FEATURE_DETAILS, PROJECT_TYPES
+from .reply import _CURRENCY as CURRENCY, _HEDGE as HEDGE, _sharper as sharper
 from .text import find_quote, mask_contacts, sentence_around
 
 TBC = "To be confirmed"
@@ -111,8 +112,22 @@ def review(text: str, *, post=None) -> Review:
             covered.status = "unclear"     # a vague word inside a "confirmed" phrase makes it unclear
             covered.question = question
             continue
+        # ...but not when that decision is settled elsewhere and the word belongs to another point: "simple" in
+        # "something simple and clean" is about the look, and does not reopen features the client listed.
+        inside = any(p.start <= hit.start and hit.end <= p.end for p in points)
+        if inside and any(p.decision == decision and p.status == "confirmed" for p in points):
+            continue
         add(status="unclear", decision=decision, title=f"“{hit.word}” is open to interpretation",
             quote=hit.word, start=hit.start, end=hit.end, question=question)
+
+    # --- a budget is confirmed only when it is firm, and only in the currency the client wrote (as in a reply)
+    for p in points:
+        if p.decision == "budget" and p.status == "confirmed":
+            if HEDGE.search(sentence_around(text, p.start, p.end)):
+                p.status = "unclear"
+                p.question = sharper("budget", p.quote) or DECISIONS["budget"][2]
+            if CURRENCY.search(p.title) and not CURRENCY.search(text):
+                p.title = p.quote
 
     # --- a feature named but not described ("with online orders") is unclear, as a vague word is: the client said
     # there are orders, not how they work. Unless the request says something about that somewhere.
@@ -127,7 +142,6 @@ def review(text: str, *, post=None) -> Review:
                 continue   # the accounts decision already asks who logs in
             if says(names, p.quote) and not says(described, text):
                 p.status, p.question = "unclear", question.format(q=p.quote.strip())
-                p.title = f"“{p.quote.strip()}” is named, not described"
                 break
 
     # --- the deliverable, if the AI did not name it
@@ -172,7 +186,8 @@ def review(text: str, *, post=None) -> Review:
 
     # --- questions: one per open decision, most important first
     questions, asked = [], set()
-    open_points = [p for p in points if p.status in ("unclear", "missing") and p.question]
+    settled = {b["decision"] for b in brief if b["status"] == "confirmed" and b["decision"] != "other"}
+    open_points = [p for p in points if p.status in ("unclear", "missing") and p.question and p.decision not in settled]
     open_points.sort(key=lambda p: (-(DECISIONS[p.decision][4] if p.decision in DECISIONS else 1),
                                     0 if p.status == "missing" else 1, order.get(p.decision, 99)))
     for p in open_points:
