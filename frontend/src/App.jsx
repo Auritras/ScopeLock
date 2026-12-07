@@ -107,7 +107,7 @@ export default function App() {
     }
     cancelAnimationFrame(typing.current)
     pending.current = null
-    setText((await file.text()).slice(0, MAX))
+    setText(await file.text())   // all of it: a file over the limit is said so under the box, never cut silently
     setPicked(null)
     setError('')
     setFlash((n) => n + 1)
@@ -145,6 +145,8 @@ export default function App() {
   // A request being typed survives a refresh (this browser tab only; nothing is sent until "Review").
   useEffect(() => { sessionStorage.setItem('sl_draft', text) }, [text])
 
+  const reviewing = useRef(false)
+  const over = [...text.trim()].length - MAX   // counted as it is sent: without spaces at the ends
   const run = async (value = text) => {
     // Review pressed while a sample is still being written in: review the whole sample, not the part shown so far.
     if (pending.current) {
@@ -154,10 +156,14 @@ export default function App() {
       setText(value)
     }
     const t = value.trim()
-    if (busy) return // one review at a time: a double click never runs it twice
+    // One review at a time: a double click never runs it twice. A ref, not the `busy` state, which only updates
+    // after a render, so three quick clicks would all have seen it false.
+    if (busy || reviewing.current) return
     if (t.length < 8) return setError('Paste the client’s full message: there is not enough here to review.')
+    if ([...t].length > MAX) return setError(`This is ${([...t].length - MAX).toLocaleString()} characters over the ${MAX.toLocaleString()} limit. Remove what is not about the work (signatures, older quoted messages), then review it.`)
     setError('')
     setWaiting(0)
+    reviewing.current = true
     setBusy(true)
     running.current?.abort()
     running.current = new AbortController()
@@ -178,6 +184,7 @@ export default function App() {
       if (e.name !== 'AbortError') setError(e.message)
       setDemo(false)
     } finally {
+      reviewing.current = false
       setBusy(false)
     }
   }
@@ -207,11 +214,13 @@ export default function App() {
   useEffect(() => {
     const onReview = history.state?.sl === 'review'
     const here = location.hash.startsWith('#/review/')
-    // The review has its own address, so a reload or a bookmark comes back to it.
+    // The review has its own address, so a reload or a bookmark comes back to it. `own`: this tab pushed the entry,
+    // so the one before it is the request box. A review link opened from elsewhere (Devpost, a chat) was not pushed:
+    // going back from it would leave the site, so leaving it replaces the address with the home page instead.
     const url = result?.id ? `#/review/${result.id}` : location.pathname
-    if (result && !onReview) history[here ? 'replaceState' : 'pushState']({ sl: 'review' }, '', url)
-    else if (!result && onReview) history.back()
-    else if (!result && here) history.replaceState(null, '', location.pathname) // an address whose review is gone
+    if (result && !onReview) history[here ? 'replaceState' : 'pushState']({ sl: 'review', own: !here }, '', url)
+    else if (!result && onReview && history.state?.own) history.back()
+    else if (!result && (onReview || here)) history.replaceState(null, '', location.pathname)
   }, [result])
   useEffect(() => {
     const pop = () => {
@@ -240,7 +249,7 @@ export default function App() {
   }
 
   useEffect(() => { openRef.current = open })
-  if (result) return <Review key={result.id ?? result.text} text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} demo={demo} onDemoEnd={() => setDemo(false)} />
+  if (result) return <Review key={result.id ?? result.text} text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} onRetry={() => run(result.text)} demo={demo} onDemoEnd={() => setDemo(false)} />
 
   return (
     <div className="min-h-screen overflow-x-clip">
@@ -274,7 +283,7 @@ export default function App() {
           <div onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={drop}
             className={`sheet relative rounded-xl border shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)] transition-colors ${dragging ? 'border-pen border-dashed' : 'border-line'}`}>
             <DraftMarks text={text} marks={marks} />
-            <textarea ref={box} id="request" value={text} maxLength={MAX} disabled={busy}
+            <textarea ref={box} id="request" value={text} disabled={busy} aria-describedby="request-count"
               onChange={(e) => { cancelAnimationFrame(typing.current); pending.current = null; setText(e.target.value); setError(''); setPicked(null) }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
@@ -287,8 +296,16 @@ export default function App() {
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
               <PenButton type="submit" className="text-base">Review request</PenButton>
               <span className="text-sm text-muted"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden sm:inline"> · or drop a .txt file on the box</span></span>
-              <span className="tabular ml-auto text-sm text-muted">{text.length.toLocaleString()} / {MAX.toLocaleString()}</span>
+              <span id="request-count" className={`tabular ml-auto text-sm ${over > 0 ? 'font-semibold text-pen-deep' : 'text-muted'}`}>{(over + MAX).toLocaleString()} / {MAX.toLocaleString()}</span>
             </div>
+          )}
+          {/* A long paste (an email thread) is kept whole and never cut silently: its end is often the budget or the
+              deadline. Say how much is over, so the reader trims what is not about the work. */}
+          {over > 0 && !error && (
+            <p role="status" className="mt-3 font-medium text-pen-deep">
+              {over.toLocaleString()} characters over the {MAX.toLocaleString()} limit. Remove what is not about the work
+              (signatures, older quoted messages) before reviewing, so nothing at the end is lost.
+            </p>
           )}
           {error && <p role="alert" className="mt-3 font-medium text-pen-deep">{error}</p>}
           {!busy && <DraftNotes text={text} marks={marks} />}

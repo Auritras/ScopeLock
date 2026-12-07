@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
 import { STATUS, copyText, download, radioKeys } from './lib.js'
 import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
-import { ReplyPanel } from './Reply.jsx'
+import { ReplyPanel, Was } from './Reply.jsx'
 import { still } from './motion.js'
 import { SAMPLES } from './samples.js'
 import { saveRecentState } from './recent.js'
@@ -27,7 +27,8 @@ const TONES = {
 }
 const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply']]
 
-export default function Review({ text, data, onNew, onEdit, demo = false, onDemoEnd }) {
+export default function Review({ text, data, onNew, onEdit, onRetry, demo = false, onDemoEnd }) {
+  const [retrying, setRetrying] = useState(false)
   // Edits and replies are kept in this tab's session storage with the review, so a refresh loses nothing.
   const [saved] = useState(() => JSON.parse(sessionStorage.getItem('sl_state') || 'null'))
   const [tab, setTab] = useState(saved?.tab ?? 'points')
@@ -78,12 +79,16 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
     const by = Object.fromEntries(answers.map((a) => [a.decision, a]))
     const result = { ...raw, answers, followups: raw.followups.map((q) => (by[q.decision]?.status === 'open' && before[q.decision] ? { ...q, text: before[q.decision] } : q)) }
     // What this reply moved: settled, or answered but still vague. Highlighted once, in the map and the brief.
-    setFresh(new Set(fields.filter((f) => by[f.decision] && !f.value.trim() && by[f.decision].status !== 'open').map((f) => f.decision)))
+    // A change to something agreed replaces it (or, said vaguely, reopens it), and the old answer stays, struck through.
+    const moves = (f) => by[f.decision] && by[f.decision].status !== 'open' && (!f.value.trim() || by[f.decision].was)
+    setFresh(new Set(fields.filter(moves).map((f) => f.decision)))
     setFields((fs) => fs.map((f) => {
       const a = by[f.decision]
-      if (!a || f.value.trim() || a.status === 'open') return f
+      if (!moves(f)) return f
       const replies = [...f.replies, a.quote]
-      return a.status === 'answered' ? { ...f, value: a.value, status: 'confirmed', replies } : { ...f, status: 'unclear', replies }
+      const was = a.was ? f.value.trim() || a.was : f.was
+      if (a.status === 'answered' || a.status === 'changed') return { ...f, value: a.value, status: 'confirmed', replies, was }
+      return { ...f, value: '', status: 'unclear', replies, was }
     }))
     setQuestions(result.followups)
     setAsked(new Set(result.followups.map((_, i) => i)))
@@ -222,6 +227,18 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
       </Header>
 
       <main id="main" tabIndex={-1} className="mx-auto grid max-w-6xl focus:outline-none gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* Without the AI only the code checks ran: say so where it is seen, not only in "How this was read". */}
+        {!data.ai?.used && onRetry && (
+          <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border-2 border-dashed border-ochre/60 bg-ochre-soft/60 px-4 py-3 text-sm lg:col-span-2">
+            <p className="min-w-0 flex-1"><span className="font-semibold">Only the code checks ran.</span>{' '}
+              {/daily|allowance|today/i.test(data.ai?.note || '') ? 'The AI’s free allowance for today is used up' : 'The AI service did not answer'}, so
+              this review finds vague words and missing decisions but does not read what the client confirmed.</p>
+            <button disabled={retrying} onClick={async () => { setRetrying(true); await onRetry(); setRetrying(false) }}
+              className="shrink-0 rounded-lg bg-green px-3.5 py-2 font-semibold text-bone hover:bg-green/90 disabled:opacity-60">
+              {retrying ? 'Running again…' : 'Run again with the AI'}
+            </button>
+          </div>
+        )}
         <ScopeMap title={title} fields={needed} decided={decided} fresh={fresh}
           questions={sending.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
@@ -262,7 +279,8 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
                 }}
                 onCopy={() => copied(copyText(message))} />
             )}
-            {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
+            {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))}
+              settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
           </div>
           <p className="mt-10 text-sm text-muted">
             Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">4</kbd> switch sections ·{' '}
@@ -339,6 +357,7 @@ function PrintBrief({ title, label, fields, checklist, questions, text, rounds }
               <th className="w-44 py-2 pr-4 text-left font-semibold">{f.label}</th>
               <td className="py-2">
                 {f.value.trim() ? <span className="font-medium">{f.value.trim()}</span> : <span className="font-mono text-pen-deep">To be confirmed</span>}
+                {f.was && f.was !== f.value.trim() && <span className="block text-xs text-muted">Changed by the client. Before: <s>{f.was}</s></span>}
                 {[...f.sources.map((s) => ['request', s]), ...f.replies.map((s) => ['reply', s])].map(([from, s], i) => (
                   <span key={i} className="block font-mono text-xs text-muted">Client’s {from}: “{s}”{f.value.trim() ? '' : ', not settled yet'}</span>
                 ))}
@@ -580,6 +599,7 @@ function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, op
               <textarea id={`f-${f.decision}`} rows={1} value={f.value} placeholder={TBC} onChange={(e) => set(i, e.target.value)}
                 className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${fresh.has(f.decision) ? 'just-settled' : ''} ${
                   f.value.trim() ? 'border-line bg-paper' : 'border-dashed border-pen/50 bg-transparent placeholder:font-mono placeholder:text-pen-deep'}`} />
+              {f.was && f.was !== f.value.trim() && <p className="mt-1 text-xs text-muted">Changed by the client. Before: <Was>{f.was}</Was></p>}
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
               {f.replies.length > 0 && (f.value.trim()
                 ? <p className="mt-1 font-mono text-xs text-green">From the client’s reply: {f.replies.map((s) => `“${s}”`).join(', ')}</p>

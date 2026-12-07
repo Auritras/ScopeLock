@@ -16,7 +16,7 @@ export const reviewRequest = (text, signal, onWaiting) => post('/api/review', { 
 // The client's reply, read against the decisions still open in the brief.
 // `about`: the question last asked for each open decision, so a reply that answers only part of one ("Pickup only")
 // is asked for just the rest.
-export const readReply = (reply, open, about, signal, onWaiting) => post('/api/reply', { reply, open, about }, signal, onWaiting)
+export const readReply = (reply, open, about, settled, signal, onWaiting) => post('/api/reply', { reply, open, about, settled }, signal, onWaiting)
 
 async function post(path, payload, signal, onWaiting = () => {}) {
   const started = Date.now()

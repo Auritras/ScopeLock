@@ -5,13 +5,14 @@ import { Chip, RequestSheet } from './Sheet.jsx'
 
 const KIND = {
   answered: { status: 'confirmed', label: 'Settled' },
+  changed: { status: 'confirmed', label: 'Changed' },
   unclear: { status: 'unclear', label: 'Still unclear' },
   open: { status: 'missing', label: 'Not answered' },
 }
 
 // The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
 // with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
-export function ReplyPanel({ open, about = {}, rounds, onResult, samples = [], auto = null }) {
+export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, samples = [], auto = null }) {
   // The sample client's next reply is offered only while every reply so far was the sample's own: after a reply
   // you wrote yourself, "the sample client's second reply" would make no sense.
   const onSample = rounds.every((r, i) => r.reply === samples[i]?.trim())
@@ -21,25 +22,29 @@ export function ReplyPanel({ open, about = {}, rounds, onResult, samples = [], a
   const [waiting, setWaiting] = useState(0)
   const [error, setError] = useState('')
   const running = useRef(null)
+  const reading = useRef(false)
 
   const run = async (value = draft) => {
     const t = value.trim()
-    if (busy) return
+    if (busy || reading.current) return   // a ref as well as the state: quick double clicks read it once
     if (t.length < 2) return setError('Paste the client’s reply first.')
     if (!open.length) return setError('Every decision in the brief is already settled.')
+    if ([...t].length > 8000) return setError(`This reply is ${([...t].length - 8000).toLocaleString()} characters over the 8,000 limit. Remove older quoted messages and signatures, then read it.`)
     setError('')
     setWaiting(0)
+    reading.current = true
     setBusy(true)
     running.current?.abort()
     running.current = new AbortController()
     try {
-      const result = await readReply(t, open.map((f) => f.decision), about, running.current.signal, setWaiting)
+      const result = await readReply(t, open.map((f) => f.decision), about, settled, running.current.signal, setWaiting)
       result.answers = toJs(t, result.answers)
       onResult(t, result)
       setDraft('')
     } catch (e) {
       if (e.name !== 'AbortError') setError(e.message)
     } finally {
+      reading.current = false
       setBusy(false)
     }
   }
@@ -83,7 +88,7 @@ export function ReplyPanel({ open, about = {}, rounds, onResult, samples = [], a
           )}
           <label htmlFor="reply" className="sr-only">The client’s reply</label>
           <div className="sheet rounded-xl border border-line">
-            <textarea id="reply" value={draft} disabled={busy} maxLength={8000}
+            <textarea id="reply" value={draft} disabled={busy}
               onChange={(e) => { setDraft(e.target.value); setError('') }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Hi! Home, menu and contact pages. Budget around 20k. Need it before Diwali…"
@@ -91,7 +96,7 @@ export function ReplyPanel({ open, about = {}, rounds, onResult, samples = [], a
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <PenButton disabled={busy} className="px-5 py-2.5 text-sm">{busy ? 'Reading the reply…' : 'Read the reply'}</PenButton>
-            <span className="text-sm text-muted">Checks it against the {open.length} open {open.length === 1 ? 'decision' : 'decisions'}</span>
+            <span className="text-sm text-muted">Checks it against the {open.length} open {open.length === 1 ? 'decision' : 'decisions'}, and notices a changed answer</span>
           </div>
           {busy && waiting > 0 && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…</p>}
           {error && <p role="alert" className="mt-2 font-medium text-pen-deep">{error}</p>}
@@ -115,18 +120,24 @@ export function ReplyPanel({ open, about = {}, rounds, onResult, samples = [], a
   )
 }
 
+// An answer the client has since changed, struck through in red pen.
+export function Was({ children }) {
+  return <s className="decoration-pen decoration-2 text-muted"><span className="sr-only">was </span>{children}</s>
+}
+
 function Round({ n, round }) {
   const [lit, setLit] = useState(null)
   const marks = round.result.answers.filter((a) => a.start >= 0)
     .map((a) => ({ id: a.decision, status: KIND[a.status].status, start: a.start, end: a.end }))
-  const groups = ['answered', 'unclear', 'open'].map((k) => [k, round.result.answers.filter((a) => a.status === k)])
+  const groups = ['changed', 'answered', 'unclear', 'open'].map((k) => [k, round.result.answers.filter((a) => a.status === k)])
   const ai = round.result.ai
   return (
     <section className="mt-10 border-t-2 border-green pt-5" aria-label={`Reply ${n}`}>
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h4 className="font-display text-xl text-green">Reply {n}</h4>
         <span className="text-sm text-muted">
-          {round.result.settled} settled · {groups[1][1].length} still unclear · {groups[2][1].length} not answered
+          {groups[0][1].length > 0 && `${groups[0][1].length} changed · `}
+          {round.result.settled} settled · {groups[2][1].length} still unclear · {groups[3][1].length} not answered
           {!ai.used && ' · code checks only'}
         </span>
       </div>
@@ -137,8 +148,9 @@ function Round({ n, round }) {
             className={`grid gap-1 py-3 transition-colors ${lit === a.decision ? 'bg-paper' : ''}`}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <Chip status={KIND[k].status} label={KIND[k].label} />
-              <span className="font-semibold">{k === 'answered' ? a.value : a.label}</span>
+              <span className="font-semibold">{k === 'answered' || k === 'changed' ? a.value : a.label}</span>
             </div>
+            {a.was && <p className="text-sm">{k === 'changed' ? 'Replaces' : 'Reopens'} what was agreed: <Was>{a.was}</Was></p>}
             {a.quote && <p className="font-mono text-sm">“{a.quote}”</p>}
             {k !== 'answered' && a.question && <p className="text-sm"><span className="font-semibold text-green">Ask next: </span>{a.question}</p>}
           </li>
