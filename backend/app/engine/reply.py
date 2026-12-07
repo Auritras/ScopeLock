@@ -46,6 +46,29 @@ EXAMPLE = re.compile(r"(?i:\blike|\bjaise|\bsimilar to)\s+(?:the\s+|a\s+)?[A-Z][
 _END = re.compile(r"[.!?](?=\s|$)|\n")   # a full stop ends a sentence only before a space: "bakery.in" stays whole
 
 
+# A sharper follow-up for an unclear answer, built on what the client actually said, so the same question is never
+# simply asked again ("Budget around 20k, maybe flexible" -> "Is 20k your upper limit, and in which currency?").
+_AMOUNT = re.compile(r"(?i)(?:₹|rs\.?\s?|inr\s?|\$|usd\s?)?\d[\d,.]*\s?(?:k|lakh|lakhs|l|thousand)?\b(?:\s?(?:rupees|rs|inr|usd|dollars))?")
+_CURRENCY = re.compile(r"(?i)₹|\brs\b|\binr\b|rupee|\$|\busd\b|dollar|€|£")
+_FESTIVAL = re.compile(r"(?i)\b(diwali|deepavali|holi|eid|christmas|new year|navratri|durga puja|pongal|onam|rakhi|raksha bandhan)\b")
+
+
+def _sharper(decision: str, quote: str) -> str:
+    if decision == "budget":
+        m = _AMOUNT.search(quote)
+        if m and any(c.isdigit() for c in m.group()):
+            amount = m.group().strip().rstrip(".,")
+            return (f"Is {amount} your upper limit?" if _CURRENCY.search(quote)
+                    else f"Is {amount} your upper limit, and in which currency?")
+    if decision == "deadline":
+        m = _FESTIVAL.search(quote)
+        if m:
+            name = m.group(1)
+            name = name if name.lower() in ("eid",) else name.title()
+            return f"Which exact date before {name} do you need it by, and is that the launch or the handover?"
+    return ""
+
+
 def _sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
     left = max([m.end() for m in _END.finditer(text, 0, start)], default=0)
     m = _END.search(text, end)
@@ -138,8 +161,10 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
     # an unclear answer is asked back with the client's own words, so they see what was not enough
     for ans in found.values():
         if ans.status == "unclear" and ans.quote and not ans.question.startswith("You wrote"):
+            ans.question = _sharper(ans.decision, ans.quote) or ans.question
             q = ans.quote if len(ans.quote) <= 60 else ans.quote[:57].rstrip() + "…"
-            ans.question = f"You wrote “{q}”. {ans.question}"
+            # no second full stop after a quote that already ends a sentence ("before Diwali." -> no ".”.")
+            ans.question = f"You wrote “{q}”{' ' if q[-1] in '.!?…' else '. '}{ans.question}"
 
     # --- 5: every open decision comes back, in the order of how much it matters
     answers = [found.get(d) or Answer(decision=d, label=DECISIONS[d][0], status="open", question=DECISIONS[d][2])

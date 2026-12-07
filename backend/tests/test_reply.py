@@ -120,3 +120,15 @@ def test_reply_api(monkeypatch):
     assert client.post("/api/reply", json={"reply": "", "open": OPEN}).status_code == 422
     assert client.post("/api/reply", json={"reply": "x", "open": []}).status_code == 422
     assert client.post("/api/reply", json={"reply": "fine", "open": ["nonsense"]}).json()["answers"] == []
+
+
+def test_follow_ups_build_on_the_clients_words_without_a_double_full_stop():
+    reply = "Budget around 20k, maybe flexible. Launch before Diwali."
+    r = read_reply(reply, ["budget", "deadline"], post=fake_ai([
+        {"decision": "budget", "status": "unclear", "value": "About 20k", "quote": "Budget around 20k, maybe flexible"},
+        {"decision": "deadline", "status": "unclear", "value": "Before Diwali", "quote": "Launch before Diwali."},
+    ]))
+    a = by(r)
+    assert a["budget"].question == "You wrote “Budget around 20k, maybe flexible”. Is 20k your upper limit, and in which currency?"
+    assert a["deadline"].question.startswith("You wrote “Launch before Diwali.” Which exact date before Diwali")
+    assert all(".”." not in f["text"] for f in r.followups)
