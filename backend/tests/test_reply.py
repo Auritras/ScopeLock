@@ -132,3 +132,16 @@ def test_follow_ups_build_on_the_clients_words_without_a_double_full_stop():
     assert a["budget"].question == "You wrote “Budget around 20k, maybe flexible”. Is 20k your upper limit, and in which currency?"
     assert a["deadline"].question.startswith("You wrote “Launch before Diwali.” Which exact date before Diwali")
     assert all(".”." not in f["text"] for f in r.followups)
+
+
+def test_half_a_domain_and_hosting_answer_asks_only_for_the_other_half():
+    r = read_reply("My cousin handles the domain.", ["hosting"], post=fake_ai([
+        {"decision": "hosting", "status": "answered", "value": "Cousin handles the domain", "quote": "My cousin handles the domain"},
+    ]))
+    a = by(r)["hosting"]
+    assert a.status == "unclear" and r.settled == 0
+    assert a.question == "You wrote “My cousin handles the domain”. And the hosting: do you have it already, or should I set it up?"
+    r = read_reply("Domain and hosting are on GoDaddy already.", ["hosting"], post=fake_ai([
+        {"decision": "hosting", "status": "answered", "value": "GoDaddy", "quote": "Domain and hosting are on GoDaddy already"},
+    ]))
+    assert by(r)["hosting"].status == "answered"

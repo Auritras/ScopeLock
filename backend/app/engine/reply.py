@@ -66,7 +66,23 @@ def _sharper(decision: str, quote: str) -> str:
             name = m.group(1)
             name = name if name.lower() in ("eid",) else name.title()
             return f"Which exact date before {name} do you need it by, and is that the launch or the handover?"
+    if decision == "hosting":
+        return _HALF_HOSTING.get(_hosting_half(quote), "")
     return ""
+
+
+# "My cousin handles the domain" settles the domain, not the hosting: half an answer, asked back for the other half.
+_DOMAIN = re.compile(r"(?i)\bdomain|\.com\b|\.in\b|\bgodaddy|\bhostinger")
+_HOST = re.compile(r"(?i)\bhost|\bserver|\bwordpress|\bshopify|\bwix|\bvercel|\bnetlify|\bgodaddy|\bhostinger")
+_HALF_HOSTING = {
+    "domain": "And the hosting: do you have it already, or should I set it up?",
+    "host": "And the domain name: do you have one already, or should I buy it?",
+}
+
+
+def _hosting_half(quote: str) -> str:
+    d, h = bool(_DOMAIN.search(quote)), bool(_HOST.search(quote))
+    return "domain" if d and not h else "host" if h and not d else ""
 
 
 def _sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
@@ -158,6 +174,10 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
                 named = d == "style" and EXAMPLE.search(reply[a:b])
                 found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered" if named else "unclear",
                                   value=reply[a:b], quote=reply[a:b], start=a, end=b, question="" if named else q)
+    # half a domain-and-hosting answer is unclear, whatever the AI said, so the other half is asked
+    h = found.get("hosting")
+    if h and h.status == "answered" and _hosting_half(h.quote):
+        h.status = "unclear"
     # an unclear answer is asked back with the client's own words, so they see what was not enough
     for ans in found.values():
         if ans.status == "unclear" and ans.quote and not ans.question.startswith("You wrote"):
