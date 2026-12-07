@@ -431,6 +431,17 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
           )
         })}
       </ol>
+      {/* What the three looks mean, with how many of each: hatched (unclear) and dashed (missing) are close at a glance. */}
+      {left > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Key to the scope map">
+          {['confirmed', 'unclear', 'missing'].map((s) => (
+            <li key={s} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className={`inline-block h-2.5 w-5 rounded-sm ${look[s]}`} />
+              {STATUS[s].label} <span className="tabular font-semibold text-ink">{fields.filter((f) => state(f) === s).length}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
