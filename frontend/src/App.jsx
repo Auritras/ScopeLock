@@ -28,7 +28,9 @@ const LOOP = [
 ]
 
 // Moving between the paste screen and the review is one movement, where the browser supports view transitions.
-const swap = (fn) => (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(fn) : fn())
+// Not in a tab that is not on screen: there the transition waits for the tab to be shown, and so would the change.
+const swap = (fn) => (document.startViewTransition && document.visibilityState === 'visible' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? document.startViewTransition(fn) : fn())
 
 const reviewId = () => location.hash.match(/^#\/review\/([\w-]+)$/)?.[1]
 
