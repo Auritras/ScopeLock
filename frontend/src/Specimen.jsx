@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { still } from './motion.js'
 import { RequestSheet } from './Sheet.jsx'
 
-// The first screen's proof sheet: a real kind of client message is written out, then marked up the way ScopeLock
-// marks every request. It plays once and rests on the finished page. With reduced motion it starts finished.
+// The first screen's proof sheet: a real kind of client message is written out, then marked up exactly as ScopeLock
+// reviews this text (keep the marks, notes and stamp in step with a real review of it). It plays once and rests on the finished page. With reduced motion it starts finished.
 const TEXT = 'Hi! Need a site for my bakery, modern look, with online orders. ASAP pls. My nephew will send photos.'
 const MARKS = [
-  ['site for my bakery', 'confirmed'], ['modern look', 'unclear'], ['online orders', 'confirmed'],
+  ['site for my bakery', 'confirmed'], ['modern look', 'unclear'], ['online orders', 'unclear'],
   ['ASAP', 'unclear'], ['My nephew will send photos', 'confirmed'],
 ].map(([q, status], i) => ({ id: `s${i}`, status, start: TEXT.indexOf(q), end: TEXT.indexOf(q) + q.length }))
 // [the client's vague word, struck through in red pen, then what to ask instead]
 const NOTES = [
   ['“modern”', 'like which 2 sites?'],
   ['ASAP', 'by which date?'],
+  ['online orders', 'pickup or delivery? paid how?'],
   [null, 'no budget, no pages, no hosting'],
 ]
 
@@ -53,7 +54,7 @@ export function Specimen() {
           <span className="font-mono">9:41</span>
         </div>
         {/* Screen readers get the whole message and its marks at once, not the letters as they are written. */}
-        <p className="sr-only">“{TEXT}” Confirmed: site for my bakery, online orders, my nephew will send photos. Unclear: modern look, ASAP.</p>
+        <p className="sr-only">“{TEXT}” Confirmed: site for my bakery, my nephew will send photos. Unclear: modern look, online orders, ASAP.</p>
         <div aria-hidden="true">
           {done
             ? <RequestSheet text={TEXT} points={MARKS} lit={lit} setLit={setLit} frame="" />
@@ -77,8 +78,8 @@ export function Specimen() {
       </div>
       {done && (
         <span className="stamp absolute -bottom-5 right-4 inline-block rotate-[-6deg] border-[3px] border-pen bg-bone/90 px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep"
-          style={{ '--d': '3.4s' }}>
-          7 to be confirmed
+          style={{ '--d': '4s' }}>
+          8 to be confirmed
         </span>
       )}
       </div>

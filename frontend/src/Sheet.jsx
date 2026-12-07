@@ -23,7 +23,9 @@ export function RequestSheet({ text, points, lit, setLit, frame = 'mt-4 rounded-
     pieces.push(p.status === 'confirmed'
       ? <mark key={p.id} {...common} className={`${common.className} conf-mark bg-transparent text-inherit`}>{text.slice(p.start, p.end)}</mark>
       : (
-        <span key={p.id} {...common} className={`${common.className} pen-circle`}>{text.slice(p.start, p.end)}</span>
+        // A short phrase stays on one line, so it gets one circle and reads as one item on a narrow screen ("online
+        // orders" split over two lines looked like two). A long one may wrap, with one loop per line.
+        <span key={p.id} {...common} className={`${common.className} pen-circle ${p.end - p.start <= 24 ? 'whitespace-nowrap' : ''}`}>{text.slice(p.start, p.end)}</span>
       ))
     at = p.end
   }
