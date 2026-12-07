@@ -11,9 +11,9 @@ The model reads; code decides.
 import re
 from dataclasses import asdict, dataclass, field
 
-from . import ai
+from . import ai, features
 from .checks import run_checks
-from .knowledge import DECISIONS, FEATURE_DETAILS, PROJECT_TYPES
+from .knowledge import DECISIONS, PROJECT_TYPES
 from .reply import _CURRENCY as CURRENCY, _HEDGE as HEDGE, _sharper as sharper
 from .text import find_quote, mask_contacts, sentence_around
 
@@ -130,19 +130,14 @@ def review(text: str, *, post=None) -> Review:
                 p.title = p.quote
 
     # --- a feature named but not described ("with online orders") is unclear, as a vague word is: the client said
-    # there are orders, not how they work. Unless the request says something about that somewhere.
-    def says(words, where):   # from a word start: "orders" in "online orders", never "order" in "in order to"
-        return any(re.search(r"\b" + re.escape(w), where, re.I) for w in words)
-
+    # there are orders, not how they work. The question asks only the parts the request does not already say.
     for p in points:
         if p.status != "confirmed" or p.decision != "features":
             continue
-        for name, (names, described, question) in FEATURE_DETAILS.items():
-            if name == "logins" and "accounts" in needed:
-                continue   # the accounts decision already asks who logs in
-            if says(names, p.quote) and not says(described, text):
-                p.status, p.question = "unclear", question.format(q=p.quote.strip())
-                break
+        name = features.named(p.quote, skip_logins="accounts" in needed)   # accounts already asks who logs in
+        gaps = features.missing(name, text) if name else []
+        if gaps:
+            p.status, p.question = "unclear", features.question(p.quote.strip(), gaps)
 
     # --- the deliverable, if the AI did not name it
     if not any(p.decision == "deliverable" and p.status == "confirmed" for p in points) and code.type_hit:

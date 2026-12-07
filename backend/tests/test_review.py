@@ -48,7 +48,7 @@ def test_every_quote_is_really_in_the_request():
 
 
 def test_the_brief_only_uses_confirmed_points():
-    r = review(BAKERY.replace("online orders", "online orders for pickup"), post=fake_ai([
+    r = review(BAKERY.replace("online orders", "online orders for pickup, paid by UPI on our own site"), post=fake_ai([
         {"status": "confirmed", "decision": "features", "title": "Online ordering", "quote": "online orders"},
     ]))
     brief = {b["decision"]: b for b in r.brief}
@@ -178,8 +178,12 @@ def test_a_named_feature_is_unclear_until_the_request_says_how_it_works():
     assert features["status"] == "unclear" and features["value"] == TBC
     assert r.decided + len(r.questions) == r.needed   # the counts agree: every open decision has its question
     assert next(q for q in r.questions if q["decision"] == "features")["text"] == p.question
-    described = BAKERY.replace("online orders", "online orders for pickup, paid by UPI")
-    r = review(described, post=fake_ai([{**pt, "quote": "online orders for pickup, paid by UPI"}]))
+    partly = BAKERY.replace("online orders", "online orders for pickup, paid by UPI")
+    r = review(partly, post=fake_ai([pt]))
+    p = next(p for p in r.points if p.quote == "online orders")
+    assert p.status == "unclear" and p.question == "For “online orders”: do you already sell on a platform?"
+    described = BAKERY.replace("online orders", "online orders for pickup, paid by UPI on our own site")
+    r = review(described, post=fake_ai([pt]))
     assert next(b for b in r.brief if b["decision"] == "features")["status"] == "confirmed"
 
 

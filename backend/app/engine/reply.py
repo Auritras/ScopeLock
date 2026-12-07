@@ -11,9 +11,9 @@ Same rule as the review: the model reads, code decides.
 import re
 from dataclasses import asdict, dataclass, field
 
-from . import ai
+from . import ai, features
 from .checks import _words, find_mentions
-from .knowledge import DECISIONS, VAGUE
+from .knowledge import DECISIONS, FEATURE_DETAILS, VAGUE
 from .text import find_quote, mask_contacts
 
 
@@ -97,7 +97,26 @@ def _sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
     return left, right
 
 
-def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResult:
+def _feature_parts(reply: str, asked: list[str], found: dict, question: str) -> None:
+    name = features.about(question)
+    if "features" not in asked or not name:
+        return
+    parts = [ask for _, ask in FEATURE_DETAILS[name][1] if ask in question]   # what that question still asked
+    skip = [(x.start, x.end) for d, x in found.items() if d != "features" and x.start >= 0]
+    got = [a for a in features.answered(name, reply, skip) if a in parts]
+    if not got:
+        return   # the reply says nothing about how it works: as the AI read it
+    at = features.first(name, reply, skip)
+    a, b = _sentence_span(reply, at, at + 1)
+    f = found.get("features")
+    if f is None or not (f.start <= at < f.end):
+        f = found["features"] = Answer(decision="features", label=DECISIONS["features"][0], status="answered",
+                                       value=reply[a:b], quote=reply[a:b], start=a, end=b)
+    gaps = [p for p in parts if p not in got]
+    f.status, f.question = ("unclear", features.question(features.subject(question), gaps)) if gaps else ("answered", "")
+
+
+def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict | None = None) -> ReplyResult:
     reply = reply.replace("\r\n", "\n")
     asked = [d for d in dict.fromkeys(open_decisions) if d in DECISIONS]
     masked = mask_contacts(reply)
@@ -188,6 +207,10 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
             b.status = "unclear"
         if _CURRENCY.search(b.value) and not _CURRENCY.search(reply):
             b.value = b.quote
+    # a named feature asked about in parts ("For “online orders”: pay online or on delivery, delivery or pickup, and
+    # which platform?"): the parts the reply answers are settled, and only the rest is asked again. Words inside
+    # answers to other questions do not count ("I can pay 20k" is about the budget).
+    _feature_parts(reply, asked, found, (about or {}).get("features", ""))
     # an unclear answer is asked back with the client's own words, so they see what was not enough
     for ans in found.values():
         if ans.status == "unclear" and ans.quote and not ans.question.startswith("You wrote"):

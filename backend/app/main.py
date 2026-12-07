@@ -98,6 +98,7 @@ def post_review(body: ReviewIn, request: Request):
 class ReplyIn(BaseModel):
     reply: str = Field(min_length=1, max_length=MAX_CHARS)
     open: list[str] = Field(min_length=1, max_length=40)   # the decisions still open in the brief
+    about: dict[str, str] = Field(default_factory=dict, max_length=40)   # the question last asked for each
 
 
 @app.post("/api/reply")
@@ -105,6 +106,7 @@ def post_reply(body: ReplyIn, request: Request):
     text = body.reply.strip()
     if len(text) < 2:
         raise HTTPException(422, "Paste the client's reply: there is nothing here to read.")
-    if not samples.ready(text, body.open):
+    about = {k: v[:600] for k, v in body.about.items()}
+    if not samples.ready(text, body.open, about):
         _limit(_visitor(request))
-    return samples.reply_dict(text, body.open)
+    return samples.reply_dict(text, body.open, about)

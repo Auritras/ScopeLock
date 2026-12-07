@@ -26,9 +26,14 @@ def _keep(key: tuple, result: dict) -> dict:
     return result
 
 
-def ready(text: str, open_decisions: list[str] | None = None) -> bool:
+def _reply_key(reply: str, open_decisions: list[str], about: dict) -> tuple:
+    # only the features question changes how a reply is read (see read_reply), so only it is part of the key
+    return ("reply", reply, tuple(open_decisions), about.get("features", ""))
+
+
+def ready(text: str, open_decisions: list[str] | None = None, about: dict | None = None) -> bool:
     """Whether this answer is already kept (it then costs no AI call, so it does not count against the rate limit)."""
-    key = ("review", text) if open_decisions is None else ("reply", text, tuple(open_decisions))
+    key = ("review", text) if open_decisions is None else _reply_key(text, open_decisions, about or {})
     return key in _kept
 
 
@@ -38,26 +43,33 @@ def review_dict(text: str) -> dict:
     return _kept.get(("review", text)) or _keep(("review", text), review(text).to_dict())
 
 
-def reply_dict(reply: str, open_decisions: list[str]) -> dict:
+def reply_dict(reply: str, open_decisions: list[str], about: dict | None = None) -> dict:
+    about = about or {}
     if reply not in _REPLIES:
-        return read_reply(reply, open_decisions).to_dict()
-    key = ("reply", reply, tuple(open_decisions))
-    return _kept.get(key) or _keep(key, read_reply(reply, open_decisions).to_dict())
+        return read_reply(reply, open_decisions, about=about).to_dict()
+    key = _reply_key(reply, open_decisions, about)
+    return _kept.get(key) or _keep(key, read_reply(reply, open_decisions, about=about).to_dict())
 
 
 def warm() -> None:
     """Make every sample's review, then both replies, as the website will ask for them: the open decisions are the
-    brief's unsettled fields, in brief order, and a reply's settled answers drop out before the next reply."""
+    brief's unsettled fields, in brief order, a reply's settled answers drop out before the next reply, and each
+    reply goes with the questions last asked."""
     for s in SAMPLES:
         try:
             r = review_dict(s["text"])
             open_ = [b["decision"] for b in r["brief"] if b["decision"] != "other" and b["status"] != "confirmed"]
+            about = {q["decision"]: q["text"] for q in r["questions"]}
             for text in s["replies"]:
                 if not open_:
                     break
-                res = reply_dict(text, open_)
+                res = reply_dict(text, open_, about)
                 settled = {a["decision"] for a in res["answers"] if a["status"] == "answered"}
                 open_ = [d for d in open_ if d not in settled]
+                # the next questions, as the website words them: one the reply did not touch keeps its wording
+                status = {a["decision"]: a["status"] for a in res["answers"]}
+                about = {f["decision"]: (about.get(f["decision"]) if status.get(f["decision"]) == "open"
+                                         and about.get(f["decision"]) else f["text"]) for f in res["followups"]}
         except Exception:   # warming is a nicety: a failure here only means the first visitor waits
             continue
 

@@ -159,3 +159,25 @@ def test_a_hedged_budget_stays_unclear_and_no_currency_is_added():
     ]))
     a = by(r)["budget"]
     assert a.status == "answered" and "₹" not in a.value and "20000" in a.value
+
+
+ORDERS = ("For “with online orders”: should customers pay online or on delivery, is it delivery, pickup or both, "
+          "and do you already sell on a platform?")
+
+
+def test_a_reply_that_answers_part_of_a_feature_question_is_asked_only_the_rest():
+    r = read_reply("Pickup only, pay at counter.", ["features", "budget"], about={"features": ORDERS},
+                   post=fake_ai([]))   # the AI saw nothing for features
+    a = by(r)["features"]
+    assert a.status == "unclear" and a.quote == "Pickup only, pay at counter"
+    assert a.question == "You wrote “Pickup only, pay at counter”. For “with online orders”: do you already sell on a platform?"
+    r = read_reply("Pickup only, pay at counter. Only on our own site.", ["features"], about={"features": ORDERS},
+                   post=fake_ai([]))
+    assert by(r)["features"].status == "answered"
+
+
+def test_words_in_another_answer_do_not_answer_a_feature():
+    r = read_reply("I can pay 20k for it.", ["features", "budget"], about={"features": ORDERS}, post=fake_ai([
+        {"decision": "budget", "status": "answered", "value": "20k", "quote": "I can pay 20k for it"},
+    ]))
+    assert by(r)["features"].status == "open"

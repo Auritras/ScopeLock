@@ -145,20 +145,30 @@ VAGUE = {
 
 # ---------- features named but not described ----------
 # "with online orders" settles that there are orders, not how they work. Each named feature hides real work, so a
-# named one is Unclear, with a question on how it works, unless the request already says something about that.
-# name: (words that name it, from a word start, words that show it is described, the question; {q}: the client's words)
+# named one is Unclear until every part of how it works is said, in the request or in a reply; the question asks
+# only the parts still missing ("Pickup only, pay at counter" leaves just the platform to ask about).
+# name: (words that name it, from a word start; [(words that answer a part, the part to ask)])
 FEATURE_DETAILS = {
-    "orders": (["orders", "ordering", "online order", "shop", "store", "cart", "e-commerce", "ecommerce", "sell online"],
-               ["pickup", "pick up", "pick-up", "delivery", "deliver", "cod", "cash on", "upi", "razorpay", "swiggy",
-                "zomato", "shopify", "payment", "pay online"],
-               "For “{q}”: should customers pay online or on delivery, is it delivery, pickup or both, and do you already sell on a platform?"),
-    "payments": (["payment", "pay online", "checkout"],
-                 ["upi", "card", "razorpay", "paytm", "stripe", "paypal", "gpay", "phonepe"],
-                 "For “{q}”: which ways to pay (UPI, cards), and do you already have a payment account such as Razorpay?"),
-    "booking": (["booking", "book a", "appointment", "reservation"],
-                ["slot", "calendar", "confirmation", "advance", "deposit", "cancel"],
-                "For “{q}”: what can be booked, in what time slots, and should a booking be paid for in advance?"),
-    "logins": (["login", "log in", "sign up", "signup", "accounts", "user account", "members"],
-               ["admin", "role", "otp", "google login", "password", "profile"],
-               "For “{q}”: who logs in, and what can they do once they have?"),
+    "orders": (["orders", "ordering", "online order", "shop", "store", "cart", "e-commerce", "ecommerce", "sell online"], [
+        (["pay", "paid", "upi", "cash", "card", "razorpay", "gpay", "paytm", "phonepe"],
+         "should customers pay online or on delivery"),
+        (["pickup", "pick up", "pick-up", "takeaway", "take away", "delivery", "deliver"],
+         "is it delivery, pickup or both"),
+        (["swiggy", "zomato", "shopify", "dunzo", "platform", "own site", "own website", "our site", "our website",
+          "apni site", "site pe hi", "only on the site", "no app"],
+         "do you already sell on a platform"),
+    ]),
+    "payments": (["payment", "pay online", "checkout"], [
+        (["upi", "card", "net banking", "netbanking", "wallet"], "which ways to pay (UPI, cards)"),
+        (["razorpay", "paytm", "stripe", "paypal", "phonepe", "cashfree", "gateway", "payment account"],
+         "do you already have a payment account such as Razorpay"),
+    ]),
+    "booking": (["booking", "book a", "appointment", "reservation"], [
+        (["slot", "calendar", "timing", "time slot", "schedule"], "what can be booked, in what time slots"),
+        (["advance", "deposit", "prepaid", "pay"], "should a booking be paid for in advance"),
+    ]),
+    "logins": (["login", "log in", "sign up", "signup", "accounts", "user account", "members"], [
+        (["admin", "role", "otp", "google login", "password", "profile", "phone number"],
+         "who logs in, and what can they do once they have"),
+    ]),
 }
