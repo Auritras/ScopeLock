@@ -9,6 +9,16 @@ const MARKS = [
   ['site for my bakery', 'confirmed'], ['modern look', 'unclear'], ['online orders', 'unclear'],
   ['ASAP', 'unclear'], ['My nephew will send photos', 'confirmed'],
 ].map(([q, status], i) => ({ id: `s${i}`, status, start: TEXT.indexOf(q), end: TEXT.indexOf(q) + q.length }))
+// The text in pieces, as the marked-up sheet will break it: a short circled phrase never breaks across lines there
+// (see RequestSheet), so it does not while being written either, and no line jumps when the marks appear.
+const PIECES = (() => {
+  const keep = MARKS.filter((m) => m.status !== 'confirmed' && m.end - m.start <= 24).sort((x, y) => x.start - y.start)
+  const out = []
+  let at = 0
+  for (const m of keep) { if (m.start > at) out.push([at, m.start, false]); out.push([m.start, m.end, true]); at = m.end }
+  if (at < TEXT.length) out.push([at, TEXT.length, false])
+  return out
+})()
 // [the client's vague word, struck through in red pen, then what to ask instead]
 const NOTES = [
   ['“modern”', 'like which 2 sites?'],
@@ -59,9 +69,12 @@ export function Specimen() {
           {done
             ? <RequestSheet text={TEXT} points={MARKS} lit={lit} setLit={setLit} frame="" />
             : (
-              <div className="sheet py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap">
-                {TEXT.slice(0, typed)}<span className="caret" /><span className="text-transparent">{TEXT.slice(typed)}</span>
-              </div>
+              <div className="sheet py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 whitespace-pre-wrap break-words">
+                {PIECES.map(([a, b, keep]) => {
+                  const cut = Math.max(a, Math.min(b, typed))
+                  const inner = <>{TEXT.slice(a, cut)}{typed >= a && typed < b && <span className="caret" />}<span className="text-transparent">{TEXT.slice(cut, b)}</span></>
+                  return keep ? <span key={a} className="whitespace-nowrap">{inner}</span> : <span key={a}>{inner}</span>
+                })}              </div>
             )}
         </div>
         <ul className="min-h-[7.5rem] px-5 pb-5 pt-3 font-hand text-[22px] leading-7">
