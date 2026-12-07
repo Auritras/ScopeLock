@@ -142,3 +142,23 @@ VAGUE = {
     "अच्छा": ("style", "Could you share an example of what you'd like it to look like?"),
     "बढ़िया": ("style", "Could you share an example of what you'd like it to look like?"),
 }
+
+# ---------- features named but not described ----------
+# "with online orders" settles that there are orders, not how they work. Each named feature hides real work, so a
+# confirmed one still gets a question, unless the request already says something about how it works.
+# name: (words that name it, from a word start, words that show it is described, the question; {q}: the client's words)
+FEATURE_DETAILS = {
+    "orders": (["orders", "ordering", "online order", "shop", "store", "cart", "e-commerce", "ecommerce", "sell online"],
+               ["pickup", "pick up", "pick-up", "delivery", "deliver", "cod", "cash on", "upi", "razorpay", "swiggy",
+                "zomato", "shopify", "payment", "pay online"],
+               "For “{q}”: should customers pay online or on delivery, is it delivery, pickup or both, and do you already sell on a platform?"),
+    "payments": (["payment", "pay online", "checkout"],
+                 ["upi", "card", "razorpay", "paytm", "stripe", "paypal", "gpay", "phonepe"],
+                 "For “{q}”: which ways to pay (UPI, cards), and do you already have a payment account such as Razorpay?"),
+    "booking": (["booking", "book a", "appointment", "reservation"],
+                ["slot", "calendar", "confirmation", "advance", "deposit", "cancel"],
+                "For “{q}”: what can be booked, in what time slots, and should a booking be paid for in advance?"),
+    "logins": (["login", "log in", "sign up", "signup", "accounts", "user account", "members"],
+               ["admin", "role", "otp", "google login", "password", "profile"],
+               "For “{q}”: who logs in, and what can they do once they have?"),
+}

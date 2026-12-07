@@ -13,7 +13,7 @@ from dataclasses import asdict, dataclass, field
 
 from . import ai
 from .checks import run_checks
-from .knowledge import DECISIONS, PROJECT_TYPES
+from .knowledge import DECISIONS, FEATURE_DETAILS, PROJECT_TYPES
 from .text import find_quote, mask_contacts, sentence_around
 
 TBC = "To be confirmed"
@@ -165,7 +165,22 @@ def review(text: str, *, post=None) -> Review:
         asked.add(p.decision)
         questions.append({"text": p.question, "decision": p.decision, "about": p.quote or _label(p.decision),
                           "priority": "high" if (DECISIONS.get(p.decision, ("", "", "", [], 1))[4] >= 3) else "normal"})
-    questions = questions[:8]
+    # A feature the client named but did not describe ("with online orders") is settled as a feature, not as work:
+    # ask how it should work, right after the questions that matter most.
+    details, named, low = [], set(), text.lower()
+    for p in points:
+        if p.status != "confirmed" or p.decision not in ("features", "other", "deliverable"):
+            continue
+        for name, (names, described, question) in FEATURE_DETAILS.items():
+            if name == "logins" and "accounts" in asked:
+                continue   # the accounts question already asks who logs in
+            if (name not in named and any(re.search(rf"\b{re.escape(w)}", p.quote, re.I) for w in names)
+                    and not any(re.search(rf"\b{re.escape(w)}", low) for w in described)):
+                named.add(name)
+                details.append({"text": question.format(q=p.quote.strip()), "decision": "other", "about": p.quote,
+                                "priority": "high"})
+    high = [q for q in questions if q["priority"] == "high"]
+    questions = (high + details + [q for q in questions if q["priority"] != "high"])[:8]
 
     decided = sum(1 for b in brief if b["decision"] in needed and b["status"] == "confirmed")
     return Review(project_type=key, project_label=label, points=points, brief=brief, checklist=checklist,

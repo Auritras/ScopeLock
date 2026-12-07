@@ -167,3 +167,12 @@ def test_the_longest_allowed_request_works(monkeypatch):
     text = ("Need a website for my shop with a contact form and a gallery, modern and fast. " * 120)[:8000]
     r = review(text)
     assert r.points and len(r.questions) <= 8
+
+
+def test_a_named_feature_is_asked_how_it_works_unless_the_request_says():
+    pt = {"status": "confirmed", "decision": "features", "title": "Online orders", "quote": "online orders"}
+    asks = [q["text"] for q in review(BAKERY, post=fake_ai([pt])).questions]
+    assert any(t.startswith("For “online orders”: should customers pay online or on delivery") for t in asks)
+    described = BAKERY.replace("online orders", "online orders for pickup, paid by UPI")
+    asks = [q["text"] for q in review(described, post=fake_ai([pt])).questions]
+    assert not any(t.startswith("For “online orders”") for t in asks)
