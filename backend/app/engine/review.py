@@ -142,6 +142,7 @@ def review(text: str, *, post=None) -> Review:
         unclear = [p for p in points if p.decision == d and p.status == "unclear"]
         brief.append({
             "decision": d, "label": _label(d),
+            "question": DECISIONS[d][2],   # asked if the decision is reopened later (a field cleared in the brief)
             "value": "; ".join(p.title for p in conf) if conf else TBC,
             "status": "confirmed" if conf else ("unclear" if unclear else "missing"),
             "sources": [p.quote for p in conf],

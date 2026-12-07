@@ -173,6 +173,12 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
   // A question about a decision already filled in the brief (typed in by you, or settled by a reply) is not asked.
   const filled = new Set(needed.filter((f) => f.value.trim()).map((f) => f.decision))
   const sending = questions.filter((q, i) => asked.has(i) && q.text.trim() && !filled.has(q.decision))
+  // A decision reopened by clearing its field in the brief gets its question back, so it is asked like the others.
+  const reopen = (f) => {
+    if (f.decision === 'other' || questions.some((q) => q.decision === f.decision)) return
+    setQuestions((qs) => [...qs, { text: f.question || `What should we agree for “${f.label}”?`, decision: f.decision, about: f.label, priority: 'normal', id: `re-${f.decision}` }])
+    setAsked((s) => new Set([...s, questions.length]))
+  }
   // The summary's button opens a tab; on a phone the tabs are far below it, so bring them into view.
   const showTabs = () => setTimeout(() => {
     const top = document.getElementById('review-tabs')?.getBoundingClientRect().top
@@ -225,7 +231,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
-              <Brief fresh={fresh} fields={fields} setFields={setFields} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
+              <Brief fresh={fresh} fields={fields} setFields={setFields} onReopen={reopen} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
                 onCopy={() => copied(copyText(markdown()))}
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
@@ -508,11 +514,14 @@ function Points({ points, lit, setLit }) {
   )
 }
 
-function Brief({ fresh, fields, setFields, checklist, setChecklist, open, onCopy, onDownload, say }) {
+function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, open, onCopy, onDownload, say }) {
   const [shake, setShake] = useState(0)
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setShake((n) => n + 1) }, [open])
-  const set = (i, value) => setFields((fs) => fs.map((f, j) => (j === i ? { ...f, value } : f)))
+  const set = (i, value) => {
+    if (!value.trim() && fields[i].value.trim()) onReopen(fields[i])
+    setFields((fs) => fs.map((f, j) => (j === i ? { ...f, value } : f)))
+  }
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
