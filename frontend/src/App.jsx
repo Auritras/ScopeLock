@@ -178,6 +178,22 @@ export default function App() {
     leave('Editing the request. Review it again when it is ready.')
     requestAnimationFrame(() => requestAnimationFrame(() => { window.scrollTo({ top: 0 }); box.current?.focus() }))
   }
+  // The phone's Back button (or the browser's) on a review goes back to the request box, as "New request" does,
+  // instead of leaving the site. The review gets its own history entry; leaving it by a button removes that entry,
+  // so Back never needs pressing twice.
+  const leaveRef = useRef(leave)
+  useEffect(() => { leaveRef.current = leave })
+  useEffect(() => {
+    const onReview = history.state?.sl === 'review'
+    if (result && !onReview) history.pushState({ sl: 'review' }, '')
+    else if (!result && onReview) history.back()
+  }, [result])
+  useEffect(() => {
+    const pop = () => { if (history.state?.sl !== 'review' && sessionStorage.getItem('sl_result')) leaveRef.current('Back at the request box.') }
+    addEventListener('popstate', pop)
+    return () => removeEventListener('popstate', pop)
+  }, [])
+
   const back = () => {
     if (undo.state) sessionStorage.setItem('sl_state', undo.state)
     setUndo(null)
