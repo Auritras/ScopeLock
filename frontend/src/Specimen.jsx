@@ -9,10 +9,11 @@ const MARKS = [
   ['site for my bakery', 'confirmed'], ['modern look', 'unclear'], ['online orders', 'confirmed'],
   ['ASAP', 'unclear'], ['My nephew will send photos', 'confirmed'],
 ].map(([q, status], i) => ({ id: `s${i}`, status, start: TEXT.indexOf(q), end: TEXT.indexOf(q) + q.length }))
+// [the client's vague word, struck through in red pen, then what to ask instead]
 const NOTES = [
-  ['“modern” like what? ask for 2 examples', 'text-pen-deep'],
-  ['ASAP = which date?', 'text-pen-deep'],
-  ['no budget, no pages, no hosting', 'text-pen-deep'],
+  ['“modern”', 'like which 2 sites?'],
+  ['ASAP', 'by which date?'],
+  [null, 'no budget, no pages, no hosting'],
 ]
 
 export function Specimen() {
@@ -63,14 +64,20 @@ export function Specimen() {
             )}
         </div>
         <ul className="min-h-[7.5rem] px-5 pb-5 pt-3 font-hand text-[22px] leading-7">
-          {done && NOTES.map(([n, c], i) => (
-            <li key={n} className={`note-in ${c}`} style={{ '--d': `${1.6 + i * 0.45}s` }}>{n}</li>
-          ))}
+          {done && NOTES.map(([struck, ask], i) => {
+            const d = 1.6 + i * 0.6
+            return (
+              <li key={ask} className="note-in text-pen-deep" style={{ '--d': `${d}s` }}>
+                {struck && <><s className="strike" style={{ '--d': `${d + 0.15}s` }}>{struck}</s>{' '}</>}
+                <span className={struck ? 'replace' : ''} style={{ '--d': `${d + 0.45}s` }}>{ask}</span>
+              </li>
+            )
+          })}
         </ul>
       </div>
       {done && (
         <span className="stamp absolute -bottom-5 right-4 inline-block rotate-[-6deg] border-[3px] border-pen bg-bone/90 px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep"
-          style={{ '--d': '3.1s' }}>
+          style={{ '--d': '3.4s' }}>
           7 to be confirmed
         </span>
       )}

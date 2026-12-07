@@ -25,6 +25,13 @@
 /* The proof sheet on the first screen: notes appear in the editor's hand, one after another. */
 .note-in { opacity: 0; animation: note .4s ease-out forwards; animation-delay: var(--d, 0s); }
 @keyframes note { from { opacity: 0; transform: translateY(4px) rotate(-2deg); } to { opacity: 1; transform: rotate(-2deg); } }
+/* Strike and replace: the vague word is crossed out in one pen stroke, then what to ask is written beside it. */
+.strike { position: relative; text-decoration: none; }
+.strike::after { content: ''; position: absolute; left: -3px; right: -3px; top: 52%; height: 2px; border-radius: 2px;
+  background: currentColor; transform: scaleX(0) rotate(-3deg); transform-origin: left; animation: strike .3s ease-in forwards; animation-delay: var(--d, 0s); }
+@keyframes strike { to { transform: scaleX(1) rotate(-3deg); } }
+.replace { display: inline-block; opacity: 0; animation: write .35s ease-out forwards; animation-delay: var(--d, 0s); }
+@keyframes write { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
 .caret::after { content: ''; display: inline-block; width: .55em; height: 1.1em; margin-left: 1px; vertical-align: -.2em; background: var(--color-green); animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
