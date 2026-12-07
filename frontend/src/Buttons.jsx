@@ -57,12 +57,22 @@ export function Tabs({ tabs, value, onChange, label }) {
     box.current.querySelectorAll('[role="tab"]').forEach((el) => ro.observe(el)) // fonts loading change tab widths
     return () => ro.disconnect()
   }, [value])
+  // The usual keys for tabs: one Tab stop for the row, then the arrows (and Home, End) move between the tabs.
+  const keys = (e) => {
+    const i = tabs.findIndex(([k]) => k === value)
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    const n = (to + tabs.length) % tabs.length
+    onChange(tabs[n][0])
+    box.current.querySelectorAll('[role="tab"]')[n]?.focus()
+  }
   return (
-    <div ref={box} role="tablist" aria-label={label} className="relative flex gap-1 rounded-xl border border-green/15 bg-paper p-1">
+    <div ref={box} role="tablist" aria-label={label} onKeyDown={keys} className="relative flex gap-1 rounded-xl border border-green/15 bg-paper p-1">
       {mark && <span aria-hidden="true" className="tab-mark absolute rounded-lg bg-green"
         style={{ transform: `translate(${mark.x}px, ${mark.y}px)`, width: mark.w, height: mark.h, left: 0, top: 0 }} />}
       {tabs.map(([k, text, count], i) => (
-        <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
+        <button key={k} role="tab" aria-selected={value === k} tabIndex={value === k ? 0 : -1} onClick={() => onChange(k)}
           className={`relative z-10 flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-300 ${value === k ? 'text-bone' : 'text-green hover:bg-green-soft'}`}>
           {text} <span className="tabular font-normal opacity-75">{count}</span>
           <span className="sr-only"> (key {i + 1})</span>

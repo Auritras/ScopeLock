@@ -81,3 +81,14 @@ export const STATUS = {
   unclear: { label: 'Unclear', text: 'text-ochre', bg: 'bg-ochre-soft', dot: 'bg-ochre' },
   missing: { label: 'Missing', text: 'text-pen-deep', bg: 'bg-pen-soft', dot: 'bg-pen' },
 }
+
+// The usual keys for a row of radio buttons: one Tab stop (the chosen one), and the arrows choose the next or the
+// previous. `keys` lists only the choices that can be picked.
+export const radioKeys = (keys, value, set) => (e) => {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+  if (!step) return
+  e.preventDefault()
+  const n = (keys.indexOf(value) + step + keys.length) % keys.length
+  set(keys[n])
+  e.currentTarget.querySelectorAll('[role="radio"]:not(:disabled)')[n]?.focus()
+}

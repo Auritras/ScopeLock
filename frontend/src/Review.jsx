@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
-import { STATUS, copyText, download } from './lib.js'
+import { STATUS, copyText, download, radioKeys } from './lib.js'
 import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
 import { ReplyPanel } from './Reply.jsx'
 import { still } from './motion.js'
@@ -90,6 +90,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
   // The guided tour ("Watch the whole loop"): each step shows one part of the loop, then moves on by itself. The
   // replies are the sample's own, read by the real server, so everything shown is real.
   const live = useRef({ rounds: 0, left: 0 })
+  const tourTab = useRef(null) // the tab the tour itself last chose
   useEffect(() => { live.current = { rounds: rounds.length, left: needed.length - decided } })
   useEffect(() => {
     if (!demo) return
@@ -111,29 +112,36 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 8, behavior })
     }, 80)
     const show = (step, say) => setTour({ step, of: 5, say })
-    const fail = () => setTour((t) => ({ ...t, done: true, say: 'The tour stopped: the server did not answer in time. Everything shown so far is real; try the Reply tab yourself.' }))
+    const go = (k) => { tourTab.current = k; setTab(k) }
+    const fail = () => { tourTab.current = null; setTour((t) => ({ ...t, done: true, say: 'The tour stopped: the server did not answer in time. Everything shown so far is real; try the Reply tab yourself.' })) }
     ;(async () => {
       show(1, 'The request, marked up: green is what the client said, red pen is what two people could read two ways, and every decision nobody mentioned is listed as missing.')
-      setTab('points'); look('req-title'); await wait(6500); if (stop) return
+      go('points'); look('req-title'); await wait(6500); if (stop) return
       show(2, 'One question per open decision, most important first, ready to send on WhatsApp, by email, or as a page the client fills in.')
-      setTab('questions'); look('review-tabs'); await wait(6500); if (stop) return
+      go('questions'); look('review-tabs'); await wait(6500); if (stop) return
       show(3, 'The client replies. ScopeLock reads the reply against the open decisions and keeps the client’s exact words.')
-      setTab('reply'); look('review-tabs'); setAutoReply(replies[0])
+      go('reply'); look('review-tabs'); setAutoReply(replies[0])
       if (!(await until(1))) return stop || fail()
       top(); await wait(4000); if (stop) return
       show(4, 'Each answer lands in the brief, quoting the reply. What is still vague is asked back, quoting it too.')
-      setTab('brief'); look('review-tabs'); await wait(6000); if (stop) return
+      go('brief'); look('review-tabs'); await wait(6000); if (stop) return
       show(5, 'The second reply settles what was left vague.')
-      setTab('reply'); look('review-tabs'); setAutoReply(replies[1])
+      go('reply'); look('review-tabs'); setAutoReply(replies[1])
       if (!(await until(2))) return stop || fail()
       top(); await wait(1200); if (stop) return
+      tourTab.current = null
       const left = live.current.left
       setTour((t) => ({ ...t, step: 5, done: true, say: left
         ? `${left} ${left === 1 ? 'decision is' : 'decisions are'} still open: those go back to the client, and the loop repeats until the brief says Ready to quote.`
         : 'Every decision is settled: the brief says Ready to quote, and every line in it points to where the client said it.' }))
     })()
-    return () => { stop = true }
+    return () => { stop = true; tourTab.current = null }
   }, [demo, text])
+  // A tab picked by the visitor (a click, a number key, a button) while the tour runs: they have taken over, so the
+  // tour stops, as with "Stop the tour". (Left running, a reply being typed in would never be read.)
+  useEffect(() => {
+    if (tourTab.current && tab !== tourTab.current) { tourTab.current = null; setTour(null); setAutoReply(null); onDemoEnd?.() }
+  }, [tab, onDemoEnd])
 
   const say = (msg, undo) => {
     clearTimeout(timer.current)
@@ -448,9 +456,9 @@ function Points({ points, lit, setLit }) {
   return (
     <div className="grid gap-8">
       <div>
-        <div role="radiogroup" aria-label="Show points" className="flex flex-wrap gap-2 text-sm">
+        <div role="radiogroup" aria-label="Show points" onKeyDown={radioKeys(['all', ...groups.filter(([, ps]) => ps.length).map(([s]) => s)], only, setOnly)} className="flex flex-wrap gap-2 text-sm">
           {[['all', 'All', points.length], ...groups.map(([s, ps]) => [s, STATUS[s].label, ps.length])].map(([k, label, n]) => (
-            <button key={k} role="radio" aria-checked={only === k} onClick={() => setOnly(k)} disabled={!n}
+            <button key={k} role="radio" aria-checked={only === k} tabIndex={only === k ? 0 : -1} onClick={() => setOnly(k)} disabled={!n}
               className={`rounded-full border px-3.5 py-1.5 font-semibold transition-colors disabled:opacity-40 ${only === k
                 ? 'border-green bg-green text-bone' : `border-line bg-paper hover:border-green/40 ${k === 'all' ? 'text-green' : STATUS[k].text}`}`}>
               {label} <span className="tabular font-normal opacity-80">{n}</span>
@@ -636,9 +644,9 @@ function Questions({ tone, setTone, subject, questions, setQuestions, asked, set
         <section className="mt-8" aria-labelledby="msg">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h4 id="msg" className="font-semibold">The message you will send</h4>
-            <div role="radiogroup" aria-label="Tone of the message" className="flex rounded-lg border border-line bg-paper p-0.5 text-sm">
+            <div role="radiogroup" aria-label="Tone of the message" onKeyDown={radioKeys(Object.keys(TONES), tone, setTone)} className="flex rounded-lg border border-line bg-paper p-0.5 text-sm">
               {Object.keys(TONES).map((t) => (
-                <button key={t} role="radio" aria-checked={tone === t} onClick={() => setTone(t)}
+                <button key={t} role="radio" aria-checked={tone === t} tabIndex={tone === t ? 0 : -1} onClick={() => setTone(t)}
                   className={`rounded-md px-3 py-1 font-semibold capitalize transition-colors ${tone === t ? 'bg-green text-bone' : 'text-muted hover:text-green'}`}>{t}</button>
               ))}
             </div>
