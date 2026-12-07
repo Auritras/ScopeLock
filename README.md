@@ -6,8 +6,8 @@ confirmed points, and a short list of questions to send back. It never fills a g
 
 Built by **GodCoders** for the BriefReady brief.
 
-**Try it:** https://scope-lock-beta.vercel.app (the API runs on Render's free plan, so the first review after a quiet
-spell can take up to a minute while the server wakes; the page says so and keeps trying).
+**Try it:** https://scope-lock-beta.vercel.app (the API runs on Render's free plan; a scheduled health check keeps it
+awake, and if it ever is asleep the page says so and keeps trying while it wakes).
 
 ![The whole loop: the bakery request marked up, questions written, two client replies read, and the brief filled in](docs/tour.gif)
 
@@ -31,7 +31,8 @@ The model reads; code decides.
 - **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
 - **A first look while typing:** the red pen underlines vague words in the box as they are typed, and ticks off a budget figure, a date and an example to follow. It runs in the browser from a copy of the server's word list, and a test keeps the two lists the same. A `.txt` file can be dropped on the box, and `?` lists the keyboard shortcuts.
 - **Comes back to you:** your last six reviews are kept in this browser (local storage, never the server) and listed on the first screen; "New request" can be undone for a few seconds, edits and replies included, and "Edit the request" puts it back in the box to review again.
-- **Works without a mouse or a big screen:** a skip link, every point reachable by keyboard, and on a phone each point has "Show it in the request", which scrolls to the client's words and back.
+- **No cold start:** a GitHub Actions job calls the API's health check every 10 minutes, so the free server stays awake and the first review is quick.
+- **Works without a mouse or a big screen:** a skip link, every point reachable by keyboard, arrow keys between tabs, Back returning from a review to the request box, and on a phone each point has "Show it in the request", which scrolls to the client's words and back.
 
 ### The loop: from the first message to a brief you can quote on
 
@@ -77,7 +78,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 37 tests, including the reliability gate
+.venv/bin/python -m pytest          # 38 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 
@@ -127,7 +128,8 @@ frontend/  React + Vite + Tailwind CSS
 ## Disclosure
 
 - Built during the official build window. No code was copied from earlier projects.
-- External services: Groq (AI reading), Google Fonts (Archivo Black, Instrument Sans, IBM Plex Mono, Caveat).
+- External services: Groq (AI reading), open fonts (Archivo Black, Instrument Sans, IBM Plex Mono, Caveat) bundled
+  with the site from Fontsource, so no font request leaves it.
 - AI assistance: the team used Claude Code (Anthropic) as a coding assistant; every change is reviewed by the team.
 - Open-source libraries are listed in `backend/requirements.txt` and `frontend/package.json`.
 
