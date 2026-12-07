@@ -50,6 +50,13 @@ _hits: dict[str, deque] = defaultdict(deque)
 LIMIT, WINDOW = int(os.getenv("REVIEWS_PER_MINUTE", "12")), 60.0
 
 
+def _visitor(request: Request) -> str:
+    """The visitor's address. Behind Render's proxy every request comes from the proxy itself, so the visitor is the
+    first address in X-Forwarded-For (a visitor could fake it, but that only gets them their own limit)."""
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return forwarded or (request.client.host if request.client else "unknown")
+
+
 def _limit(ip: str) -> None:
     if os.getenv("RATE_LIMITS") == "off":
         return
@@ -72,7 +79,7 @@ def post_review(body: ReviewIn, request: Request):
     text = body.text.strip()
     if len(text) < 8:
         raise HTTPException(422, "Paste the client's full message: there is not enough here to review.")
-    _limit(request.client.host if request.client else "unknown")
+    _limit(_visitor(request))
     return review(text).to_dict()
 
 
@@ -86,5 +93,5 @@ def post_reply(body: ReplyIn, request: Request):
     text = body.reply.strip()
     if len(text) < 2:
         raise HTTPException(422, "Paste the client's reply: there is nothing here to read.")
-    _limit(request.client.host if request.client else "unknown")
+    _limit(_visitor(request))
     return read_reply(text, body.open).to_dict()

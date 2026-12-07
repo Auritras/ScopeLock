@@ -41,6 +41,19 @@ def test_rate_limit(monkeypatch):
     main._hits.clear()
 
 
+def test_rate_limit_is_per_visitor_behind_a_proxy(monkeypatch):
+    # On Render every request arrives from the proxy; the visitor's own address is in X-Forwarded-For.
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    monkeypatch.setenv("RATE_LIMITS", "on")
+    from app import main
+    main._hits.clear()
+    send = lambda ip: client.post("/api/review", json={"text": "Need a website for my shop"},  # noqa: E731
+                                  headers={"X-Forwarded-For": f"{ip}, 10.0.0.1"}).status_code
+    assert [send("1.1.1.1") for _ in range(main.LIMIT + 1)][-1] == 429
+    assert send("2.2.2.2") == 200
+    main._hits.clear()
+
+
 def test_only_scopelock_websites_may_call_the_api():
     def allowed(origin):
         r = client.options("/api/review", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
