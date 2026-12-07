@@ -114,6 +114,22 @@ def review(text: str, *, post=None) -> Review:
         add(status="unclear", decision=decision, title=f"“{hit.word}” is open to interpretation",
             quote=hit.word, start=hit.start, end=hit.end, question=question)
 
+    # --- a feature named but not described ("with online orders") is unclear, as a vague word is: the client said
+    # there are orders, not how they work. Unless the request says something about that somewhere.
+    def says(words, where):   # from a word start: "orders" in "online orders", never "order" in "in order to"
+        return any(re.search(r"\b" + re.escape(w), where, re.I) for w in words)
+
+    for p in points:
+        if p.status != "confirmed" or p.decision != "features":
+            continue
+        for name, (names, described, question) in FEATURE_DETAILS.items():
+            if name == "logins" and "accounts" in needed:
+                continue   # the accounts decision already asks who logs in
+            if says(names, p.quote) and not says(described, text):
+                p.status, p.question = "unclear", question.format(q=p.quote.strip())
+                p.title = f"“{p.quote.strip()}” is named, not described"
+                break
+
     # --- the deliverable, if the AI did not name it
     if not any(p.decision == "deliverable" and p.status == "confirmed" for p in points) and code.type_hit:
         h = code.type_hit
@@ -165,22 +181,7 @@ def review(text: str, *, post=None) -> Review:
         asked.add(p.decision)
         questions.append({"text": p.question, "decision": p.decision, "about": p.quote or _label(p.decision),
                           "priority": "high" if (DECISIONS.get(p.decision, ("", "", "", [], 1))[4] >= 3) else "normal"})
-    # A feature the client named but did not describe ("with online orders") is settled as a feature, not as work:
-    # ask how it should work, right after the questions that matter most.
-    details, named, low = [], set(), text.lower()
-    for p in points:
-        if p.status != "confirmed" or p.decision not in ("features", "other", "deliverable"):
-            continue
-        for name, (names, described, question) in FEATURE_DETAILS.items():
-            if name == "logins" and "accounts" in asked:
-                continue   # the accounts question already asks who logs in
-            if (name not in named and any(re.search(rf"\b{re.escape(w)}", p.quote, re.I) for w in names)
-                    and not any(re.search(rf"\b{re.escape(w)}", low) for w in described)):
-                named.add(name)
-                details.append({"text": question.format(q=p.quote.strip()), "decision": "other", "about": p.quote,
-                                "priority": "high"})
-    high = [q for q in questions if q["priority"] == "high"]
-    questions = (high + details + [q for q in questions if q["priority"] != "high"])[:8]
+    questions = questions[:10]   # a project needs at most 10 decisions: every open one gets its question
 
     decided = sum(1 for b in brief if b["decision"] in needed and b["status"] == "confirmed")
     return Review(project_type=key, project_label=label, points=points, brief=brief, checklist=checklist,

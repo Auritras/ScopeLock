@@ -194,5 +194,5 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None) -> ReplyResu
                   "priority": "high" if DECISIONS[x.decision][4] >= 3 else "normal"}
                  for x in sorted([x for x in answers if x.status != "answered"],
                                  key=lambda x: (-DECISIONS[x.decision][4], x.status == "unclear"))]
-    return ReplyResult(answers=answers, followups=followups[:8],
+    return ReplyResult(answers=answers, followups=followups[:10],
                        settled=sum(1 for x in answers if x.status == "answered"), ai=info)

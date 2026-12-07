@@ -48,7 +48,7 @@ def test_every_quote_is_really_in_the_request():
 
 
 def test_the_brief_only_uses_confirmed_points():
-    r = review(BAKERY, post=fake_ai([
+    r = review(BAKERY.replace("online orders", "online orders for pickup"), post=fake_ai([
         {"status": "confirmed", "decision": "features", "title": "Online ordering", "quote": "online orders"},
     ]))
     brief = {b["decision"]: b for b in r.brief}
@@ -69,7 +69,7 @@ def test_a_vague_word_inside_a_confirmed_phrase_makes_it_unclear():
 def test_one_question_per_open_decision_most_important_first():
     r = review("Need an app quickly and cheap, ASAP.")
     decisions = [q["decision"] for q in r.questions]
-    assert len(decisions) == len(set(decisions)) and len(r.questions) <= 8
+    assert len(decisions) == len(set(decisions)) and len(r.questions) <= 10
     assert r.questions[0]["priority"] == "high"
 
 
@@ -166,13 +166,18 @@ def test_the_longest_allowed_request_works(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "")
     text = ("Need a website for my shop with a contact form and a gallery, modern and fast. " * 120)[:8000]
     r = review(text)
-    assert r.points and len(r.questions) <= 8
+    assert r.points and len(r.questions) <= 10
 
 
-def test_a_named_feature_is_asked_how_it_works_unless_the_request_says():
+def test_a_named_feature_is_unclear_until_the_request_says_how_it_works():
     pt = {"status": "confirmed", "decision": "features", "title": "Online orders", "quote": "online orders"}
-    asks = [q["text"] for q in review(BAKERY, post=fake_ai([pt])).questions]
-    assert any(t.startswith("For “online orders”: should customers pay online or on delivery") for t in asks)
+    r = review(BAKERY, post=fake_ai([pt]))
+    p = next(p for p in r.points if p.quote == "online orders")
+    assert p.status == "unclear" and p.question.startswith("For “online orders”: should customers pay online or on delivery")
+    features = next(b for b in r.brief if b["decision"] == "features")
+    assert features["status"] == "unclear" and features["value"] == TBC
+    assert r.decided + len(r.questions) == r.needed   # the counts agree: every open decision has its question
+    assert next(q for q in r.questions if q["decision"] == "features")["text"] == p.question
     described = BAKERY.replace("online orders", "online orders for pickup, paid by UPI")
-    asks = [q["text"] for q in review(described, post=fake_ai([pt])).questions]
-    assert not any(t.startswith("For “online orders”") for t in asks)
+    r = review(described, post=fake_ai([{**pt, "quote": "online orders for pickup, paid by UPI"}]))
+    assert next(b for b in r.brief if b["decision"] == "features")["status"] == "confirmed"

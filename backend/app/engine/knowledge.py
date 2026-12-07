@@ -145,7 +145,7 @@ VAGUE = {
 
 # ---------- features named but not described ----------
 # "with online orders" settles that there are orders, not how they work. Each named feature hides real work, so a
-# confirmed one still gets a question, unless the request already says something about how it works.
+# named one is Unclear, with a question on how it works, unless the request already says something about that.
 # name: (words that name it, from a word start, words that show it is described, the question; {q}: the client's words)
 FEATURE_DETAILS = {
     "orders": (["orders", "ordering", "online order", "shop", "store", "cart", "e-commerce", "ecommerce", "sell online"],
