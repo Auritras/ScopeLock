@@ -179,6 +179,13 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
     setQuestions((qs) => [...qs, { text: f.question || `What should we agree for “${f.label}”?`, decision: f.decision, about: f.label, priority: 'normal', id: `re-${f.decision}` }])
     setAsked((s) => new Set([...s, questions.length]))
   }
+  // The project's name in the browser tab, for example "Website for bakery · ScopeLock".
+  const title = titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label
+  useEffect(() => {
+    const before = document.title
+    document.title = `${title} · ScopeLock`
+    return () => { document.title = before }
+  }, [title])
   // The summary's button opens a tab; on a phone the tabs are far below it, so bring them into view.
   const showTabs = () => setTimeout(() => {
     const top = document.getElementById('review-tabs')?.getBoundingClientRect().top
@@ -208,7 +215,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
       </Header>
 
       <main id="main" tabIndex={-1} className="mx-auto grid max-w-6xl focus:outline-none gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <ScopeMap title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} fields={needed} decided={decided} fresh={fresh}
+        <ScopeMap title={title} fields={needed} decided={decided} fresh={fresh}
           questions={sending.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
           onAsk={() => { setTab(rounds.length ? 'reply' : 'questions'); showTabs() }} />
@@ -256,7 +263,7 @@ export default function Review({ text, data, onNew, onEdit, demo = false, onDemo
           </p>
         </section>
       </main>
-      <PrintBrief title={titleOf(fields.find((f) => f.decision === 'deliverable')?.value) || data.project_label} label={data.project_label}
+      <PrintBrief title={title} label={data.project_label}
         fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} />
       {tour && <Tour tour={tour} onStop={() => { setTour(null); setAutoReply(null); onDemoEnd?.() }} />}
       {toast && (

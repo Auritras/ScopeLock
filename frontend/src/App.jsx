@@ -30,10 +30,22 @@ const LOOP = [
 // Moving between the paste screen and the review is one movement, where the browser supports view transitions.
 const swap = (fn) => (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(fn) : fn())
 
+const reviewId = () => location.hash.match(/^#\/review\/([\w-]+)$/)?.[1]
+
 export default function App() {
   const [text, setText] = useState(() => sessionStorage.getItem('sl_draft') || '')
   // { text, review }. Kept in this tab's session storage, so a refresh does not lose the review (nothing leaves the browser).
-  const [result, setResult] = useState(() => JSON.parse(sessionStorage.getItem('sl_result') || 'null'))
+  const [result, setResult] = useState(() => {
+    const saved = JSON.parse(sessionStorage.getItem('sl_result') || 'null')
+    // A review's own address (#/review/<id>), opened in a new tab or after the tab was closed: it is reopened from
+    // this browser's recent reviews, edits and replies included. The address wins over what the tab last showed.
+    const id = reviewId()
+    if (saved && (!id || saved.id === id)) return saved
+    const r = id && loadRecent().find((x) => x.id === id)
+    if (!r) return saved
+    if (r.state) sessionStorage.setItem('sl_state', JSON.stringify(r.state))
+    return { text: r.text, review: r.review, id: r.id }
+  })
   useEffect(() => {
     if (result) sessionStorage.setItem('sl_result', JSON.stringify(result))
     else { sessionStorage.removeItem('sl_result'); sessionStorage.removeItem('sl_state') }
@@ -53,7 +65,7 @@ export default function App() {
   const [undo, setUndo] = useState(null) // the review just left with "New request", for a few seconds
   const [demo, setDemo] = useState(false) // the guided tour of the whole loop is running
   const [loopRef, loopIn] = useInView()
-  const [scoreRef, scoreIn] = useInView(0.3)
+  const [scoreRef, scoreIn] = useInView()
 
   // Wake the free server on the visitor's first move (a scroll, tap, key or pointer), not on page load: a person
   // does that within a second, and a speed-test robot, which never does, sees no failed request.
@@ -152,9 +164,10 @@ export default function App() {
       if (review.points.every((p) => p.status === 'missing')) {
         return setError('This does not read like a project request yet: nothing in it says what to make. Paste the client’s message about the work, or try one of the samples below.')
       }
-      setRecent(addRecent(t, review))
+      const list = addRecent(t, review)
+      setRecent(list)
       setUndo(null)
-      swap(() => setResult({ text: t, review }))
+      swap(() => setResult({ text: t, review, id: list[0]?.id }))
       window.scrollTo({ top: 0 })
     } catch (e) {
       if (e.name !== 'AbortError') setError(e.message)
@@ -182,14 +195,26 @@ export default function App() {
   // instead of leaving the site. The review gets its own history entry; leaving it by a button removes that entry,
   // so Back never needs pressing twice.
   const leaveRef = useRef(leave)
+  const openRef = useRef(null)
   useEffect(() => { leaveRef.current = leave })
   useEffect(() => {
     const onReview = history.state?.sl === 'review'
-    if (result && !onReview) history.pushState({ sl: 'review' }, '')
+    const here = location.hash.startsWith('#/review/')
+    // The review has its own address, so a reload or a bookmark comes back to it.
+    const url = result?.id ? `#/review/${result.id}` : location.pathname
+    if (result && !onReview) history[here ? 'replaceState' : 'pushState']({ sl: 'review' }, '', url)
     else if (!result && onReview) history.back()
+    else if (!result && here) history.replaceState(null, '', location.pathname) // an address whose review is gone
   }, [result])
   useEffect(() => {
-    const pop = () => { if (history.state?.sl !== 'review' && sessionStorage.getItem('sl_result')) leaveRef.current('Back at the request box.') }
+    const pop = () => {
+      // Forward to a review, or a review's address typed in: show that review. Back from a review: the request box.
+      const id = reviewId()
+      const r = id && loadRecent().find((x) => x.id === id)
+      const showing = JSON.parse(sessionStorage.getItem('sl_result') || 'null')
+      if (r) { if (showing?.id !== id) openRef.current(r); return }
+      if (showing) leaveRef.current('Back at the request box.')
+    }
     addEventListener('popstate', pop)
     return () => removeEventListener('popstate', pop)
   }, [])
@@ -203,11 +228,12 @@ export default function App() {
     if (r.state) sessionStorage.setItem('sl_state', JSON.stringify(r.state))
     else sessionStorage.removeItem('sl_state')
     setUndo(null)
-    swap(() => setResult({ text: r.text, review: r.review }))
+    swap(() => setResult({ text: r.text, review: r.review, id: r.id }))
     window.scrollTo({ top: 0 })
   }
 
-  if (result) return <Review text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} demo={demo} onDemoEnd={() => setDemo(false)} />
+  useEffect(() => { openRef.current = open })
+  if (result) return <Review key={result.id ?? result.text} text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} demo={demo} onDemoEnd={() => setDemo(false)} />
 
   return (
     <div className="min-h-screen overflow-x-clip">
@@ -216,26 +242,24 @@ export default function App() {
        <div className="mat relative grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
        <div>
         <h1 className="font-display text-[2.6rem] leading-[1.02] text-green sm:text-6xl">
-          <span className="sr-only">Ask before you build.</span>
-          <span aria-hidden="true">
-            {['Ask', 'before', 'you', 'build.'].map((w, i) => (
-              <Fragment key={w}>
-                <span className={`rise ${w === 'before' ? 'relative' : ''}`} style={{ '--d': `${0.08 + i * 0.09}s` }}>
-                  {w}
-                  {w === 'before' && (
-                    <svg className="squiggle absolute -bottom-2 left-0 h-3 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none">
-                      <path pathLength="100" d="M2 8 C 20 2, 30 11, 50 6 S 80 3, 98 7" />
-                    </svg>
-                  )}
-                </span>
-                {i < 3 && ' '}
-              </Fragment>
-            ))}
-          </span>
+          {['Ask', 'before', 'you', 'build.'].map((w, i) => (
+            <Fragment key={w}>
+              <span className={`rise ${w === 'before' ? 'relative' : ''}`} style={{ '--d': `${0.08 + i * 0.09}s` }}>
+                {w}
+                {w === 'before' && (
+                  <svg aria-hidden="true" className="squiggle absolute -bottom-2 left-0 h-3 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none">
+                    <path pathLength="100" d="M2 8 C 20 2, 30 11, 50 6 S 80 3, 98 7" />
+                  </svg>
+                )}
+              </span>
+              {i < 3 && ' '}
+            </Fragment>
+          ))}
         </h1>
         <p className="rise-block mt-5 max-w-[56ch] text-lg leading-relaxed text-muted" style={{ '--d': '.45s' }}>
           Paste the client’s message. ScopeLock marks what is confirmed, what is unclear and what is missing, in the
-          client’s own words, and writes the questions to send back. It never fills a gap with a guess.
+          client’s own words, and writes the questions to send back. It reads English and Hinglish, and it never
+          fills a gap with a guess.
         </p>
 
         <form className="rise-block mt-8" style={{ '--d': '.6s' }} onSubmit={(e) => { e.preventDefault(); run() }}>
@@ -308,12 +332,11 @@ export default function App() {
           </p>
           <dl className="mt-8 grid gap-x-8 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
             {SCORES.map(([n, of, what], i) => (
-              <div key={what} className="reveal" style={{ '--d': `${i * 0.1}s` }}>
-                <dt className="sr-only">{what}</dt>
-                <dd>
+              <div key={what} className="reveal flex flex-col" style={{ '--d': `${i * 0.1}s` }}>
+                <dt className="order-2 mt-2 max-w-[28ch] text-sm leading-relaxed">{what}</dt>
+                <dd className="order-1">
                   <span className="font-display text-4xl text-green"><CountUp to={n} run={scoreIn} /></span>
                   <span className="ml-1.5 text-lg text-muted">of {of}</span>
-                  <p className="mt-2 max-w-[28ch] text-sm leading-relaxed">{what}</p>
                 </dd>
               </div>
             ))}
