@@ -39,12 +39,15 @@ export default function App() {
   // { text, review }. Kept in this tab's session storage, so a refresh does not lose the review (nothing leaves the browser).
   const [result, setResult] = useState(() => {
     const saved = JSON.parse(sessionStorage.getItem('sl_result') || 'null')
-    // A review's own address (#/review/<id>), opened in a new tab or after the tab was closed: it is reopened from
-    // this browser's recent reviews, edits and replies included. The address wins over what the tab last showed.
+    // Only a review's own address (#/review/<id>) opens a review: a reload keeps it, and one opened in a new tab or
+    // after the tab was closed is reopened from this browser's recent reviews, edits and replies included. The bare
+    // address is always the home page (a laptop handed to someone else does not open on the last review); the
+    // recent reviews are listed there.
     const id = reviewId()
-    if (saved && (!id || saved.id === id)) return saved
-    const r = id && loadRecent().find((x) => x.id === id)
-    if (!r) return saved
+    if (!id) return null
+    if (saved?.id === id) return saved
+    const r = loadRecent().find((x) => x.id === id)
+    if (!r) return null
     if (r.state) sessionStorage.setItem('sl_state', JSON.stringify(r.state))
     return { text: r.text, review: r.review, id: r.id }
   })
@@ -179,8 +182,10 @@ export default function App() {
     }
   }
 
-  // "New request" (or N) leaves the review, but it can be brought back for a few seconds, edits and replies included.
-  const leave = (msg = 'Started a new request.') => {
+  // "New request" (or N, or Back) leaves the review for an empty box, but the review can be brought back for a few
+  // seconds, edits and replies included. "Edit the request" keeps its text in the box.
+  const leave = (msg = 'Started a new request.', keepText = false) => {
+    if (!keepText) { setText(''); pending.current = null; setPicked(null) }
     setUndo({ result, state: sessionStorage.getItem('sl_state'), msg })
     setRecent(loadRecent()) // the review's latest edits and replies are in the list now
     setDemo(false)
@@ -190,7 +195,7 @@ export default function App() {
   const edit = () => {
     setText(result.text)
     pending.current = null
-    leave('Editing the request. Review it again when it is ready.')
+    leave('Editing the request. Review it again when it is ready.', true)
     requestAnimationFrame(() => requestAnimationFrame(() => { window.scrollTo({ top: 0 }); box.current?.focus() }))
   }
   // The phone's Back button (or the browser's) on a review goes back to the request box, as "New request" does,
