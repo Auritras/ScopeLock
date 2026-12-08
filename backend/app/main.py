@@ -115,3 +115,22 @@ def post_reply(body: ReplyIn, request: Request):
     if not samples.ready(text, body.open, about):
         _limit(_visitor(request))
     return samples.reply_dict(text, body.open, about, settled)
+
+
+class HinglishIn(BaseModel):
+    questions: list[str] = Field(min_length=1, max_length=15)
+
+
+@app.post("/api/hinglish")
+def post_hinglish(body: HinglishIn, request: Request):
+    """The questions in Hinglish, for clients who write that way. Only the AI can do this well, so without it this
+    says so instead of sending half-translated questions."""
+    qs = [q.strip()[:600] for q in body.questions]
+    if not all(qs):
+        raise HTTPException(422, "Every question needs some text.")
+    _limit(_visitor(request))
+    try:
+        return {"questions": ai.hinglish(qs)}
+    except ai.AIError as e:
+        # not 503: the website reads that as the server waking up, and would keep asking
+        raise HTTPException(424, str(e).replace(", so only the code checks ran", "")) from e
