@@ -168,7 +168,12 @@ export default function App() {
     running.current?.abort()
     running.current = new AbortController()
     try {
-      const review = await reviewRequest(t, running.current.signal, setWaiting)
+      let review = await reviewRequest(t, running.current.signal, setWaiting)
+      // The AI's free plan is often busy for a moment: wait a little and ask once more before showing the code checks only.
+      if (!review.ai?.used && !/allowance/i.test(review.ai?.note || '')) {
+        await new Promise((r) => setTimeout(r, 6000))
+        if (!running.current.signal.aborted) review = await reviewRequest(t, running.current.signal, setWaiting)
+      }
       review.points = toJs(t, review.points)
       // Nothing confirmed and nothing unclear: the text never says what to make (a greeting, a joke, a test). A
       // review of ten "Missing" would only confuse, so say so instead.
@@ -283,7 +288,8 @@ export default function App() {
           <div onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={drop}
             className={`sheet relative rounded-xl border shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)] transition-colors ${dragging ? 'border-pen border-dashed' : 'border-line'}`}>
             <DraftMarks text={text} marks={marks} />
-            <textarea ref={box} id="request" value={text} disabled={busy} aria-describedby="request-count"
+            <textarea ref={box} id="request" value={text} disabled={busy} aria-label="The client’s request" aria-describedby="request-count"
+              spellCheck={false} autoCorrect="off" autoCapitalize="sentences"
               onChange={(e) => { cancelAnimationFrame(typing.current); pending.current = null; setText(e.target.value); setError(''); setPicked(null) }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
@@ -295,7 +301,7 @@ export default function App() {
           {busy ? <Reading key="reading" waiting={waiting} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
               <PenButton type="submit" className="text-base">Review request</PenButton>
-              <span className="text-sm text-muted"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden sm:inline"> · or drop a .txt file on the box</span></span>
+              <span className="hidden text-sm text-muted pointer-fine:inline"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden lg:inline"> · or drop a .txt file on the box</span></span>
               <span id="request-count" className={`tabular ml-auto text-sm ${over > 0 ? 'font-semibold text-pen-deep' : 'text-muted'}`}>{(over + MAX).toLocaleString()} / {MAX.toLocaleString()}</span>
             </div>
           )}
@@ -330,9 +336,12 @@ export default function App() {
             </button>
           </section>
         )}
+       </div>
+       <div className="lg:row-span-2"><Specimen /></div>
+       {/* After the example on a phone (it shows what ScopeLock does first); under the box on a wide screen. */}
+       <div className="lg:col-start-1 lg:-mt-12">
         {!busy && <Recent list={recent} onOpen={open} onRemove={(id) => setRecent(removeRecent(id))} onClear={() => setRecent(clearRecent())} />}
        </div>
-       <Specimen />
        </div>
 
         <section ref={loopRef} className={`rule mt-24 pt-8 ${loopIn ? 'in' : ''}`} aria-labelledby="loop">
@@ -406,6 +415,9 @@ const STEPS = [
 
 function Reading({ waiting }) {
   const [step, setStep] = useState(0)
+  const here = useRef(null)
+  // On a short screen the steps sit below the box: bring them up, so the wait shows what is happening.
+  useEffect(() => { here.current?.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }) }, [])
   const [slow, setSlow] = useState(false)
   useEffect(() => {
     if (waiting) return
@@ -419,7 +431,7 @@ function Reading({ waiting }) {
     return () => clearTimeout(t)
   }, [waiting])
   return (
-    <div className="mt-5" role="status" aria-live="polite">
+    <div ref={here} className="mt-5 scroll-mb-6" role="status" aria-live="polite">
       {waiting > 0 && (
         <p className="mb-3 font-medium text-green">
           Waking the server (free hosting sleeps when idle): {waiting}s. This happens once, then it is quick.

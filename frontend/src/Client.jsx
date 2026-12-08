@@ -12,6 +12,7 @@ export default function Client({ code }) {
   const [sent, setSent] = useState('') // how the answers went: shown so the client knows it worked
   const [sendBox, setSendBox] = useState(null)
   const [atSend, setAtSend] = useState(false) // the send box is on screen, so the bar is not needed
+  const [typing, setTyping] = useState(false) // an answer box has focus: the bar would sit over it
   useEffect(() => {
     if (!sendBox) return
     const io = new IntersectionObserver(([e]) => setAtSend(e.isIntersecting))
@@ -20,6 +21,12 @@ export default function Client({ code }) {
   }, [sendBox])
 
   useEffect(() => { decodeShare(code).then(setData, () => setBad(true)) }, [code])
+  // The tab says whose questions these are and about what, not ScopeLock's own tagline.
+  useEffect(() => {
+    if (!data) return
+    const n = data.q.length
+    document.title = `Your ${data.p.toLowerCase()} project · ${n} ${n === 1 ? 'question' : 'questions'}${data.n ? ` from ${data.n}` : ''}`
+  }, [data])
   useEffect(() => { sessionStorage.setItem(`sl_ans_${code.slice(0, 40)}`, JSON.stringify(answers)) }, [answers, code])
 
   if (bad) return (
@@ -38,7 +45,7 @@ export default function Client({ code }) {
 
   return (
     <Shell>
-      <p className="font-mono text-sm uppercase tracking-wider text-pen-deep">Before work starts</p>
+      <p className="font-mono text-sm uppercase tracking-wider text-pen-deep">{data.n ? <>Questions from <span className="normal-case">{data.n}</span></> : 'Before work starts'}</p>
       <h1 className="mt-2 font-display text-3xl leading-tight text-green sm:text-5xl">Your {data.p.toLowerCase()} project: {data.q.length} quick {data.q.length === 1 ? 'question' : 'questions'}</h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted">
         Your answers decide the price, the timeline and what “finished” means, so nothing is left to guess later.
@@ -59,7 +66,7 @@ export default function Client({ code }) {
         </section>
       )}
 
-      <section className="mt-10" aria-labelledby="qs">
+      <section className="mt-10" aria-labelledby="qs" onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="qs" className="font-display text-xl text-green">Your answers</h2>
           <span className="tabular text-sm font-semibold text-green">{done} of {data.q.length} answered</span>
@@ -77,9 +84,9 @@ export default function Client({ code }) {
                     : <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-dashed border-line" />}
                   {i + 1} · {label}
                 </span>
-                <span className="mt-1 block text-lg font-semibold">{text}</span>
+                <span id={`q-${i}`} className="mt-1 block text-lg font-semibold">{text}</span>
               </label>
-              <textarea id={`a-${i}`} rows={2} value={answers[i] || ''} onChange={(e) => set(i, e.target.value)}
+              <textarea id={`a-${i}`} rows={2} aria-labelledby={`q-${i}`} spellCheck={false} value={answers[i] || ''} onChange={(e) => set(i, e.target.value)}
                 placeholder="Your answer"
                 className="field-sizing-content mt-2 block min-h-16 w-full resize-none rounded-lg border border-line bg-paper px-3 py-2.5 leading-6 focus:border-green focus:outline-none" />
               {!(answers[i] || '').trim() && (
@@ -103,15 +110,15 @@ export default function Client({ code }) {
 
       <section ref={setSendBox} id="send-back" className="mt-10 scroll-mt-6 rounded-xl bg-green p-5 text-bone sm:p-6" aria-labelledby="send">
         <h2 id="send" className="font-display text-xl">Send your answers back</h2>
-        <p className="mt-1 text-sm opacity-80">{can ? 'They go as one message, from your own WhatsApp or email.' : 'Answer at least one question first.'}</p>
+        <p className="mt-1 text-sm text-bone/90">{can ? 'They go as one message, from your own WhatsApp or email.' : 'Answer at least one question first.'}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a aria-disabled={!can} href={can ? `https://wa.me/?text=${send}` : undefined} target="_blank" rel="noreferrer" onClick={() => setSent('WhatsApp')}
-            className={`rounded-lg bg-pen px-4 py-2.5 font-semibold text-white ${can ? '' : 'pointer-events-none opacity-50'}`}>WhatsApp</a>
+            className={`rounded-lg px-4 py-2.5 font-semibold ${can ? 'bg-pen text-white' : 'pointer-events-none border border-dashed border-bone/50 text-bone/85'}`}>WhatsApp</a>
           <a aria-disabled={!can} href={can ? `mailto:?subject=${encodeURIComponent(`Answers: ${data.p} project`)}&body=${send}` : undefined}
             onClick={() => setSent('email')}
-            className={`rounded-lg bg-bone px-4 py-2.5 font-semibold text-green ${can ? '' : 'pointer-events-none opacity-50'}`}>Email</a>
+            className={`rounded-lg px-4 py-2.5 font-semibold ${can ? 'bg-bone text-green' : 'pointer-events-none border border-dashed border-bone/50 text-bone/85'}`}>Email</a>
           <button disabled={!can} onClick={async () => { const ok = await copyText(message); setCopied(ok); if (ok) setSent('copy'); setTimeout(() => setCopied(false), 2000) }}
-            className="rounded-lg border border-bone/40 px-4 py-2.5 font-semibold disabled:opacity-50">{copied ? 'Copied' : 'Copy'}</button>
+            className="rounded-lg border border-bone/40 px-4 py-2.5 font-semibold disabled:border-dashed disabled:border-bone/50 disabled:text-bone/85">{copied ? 'Copied' : 'Copy'}</button>
         </div>
         {sent && (
           <p role="status" className="toast-in mt-4 rounded-lg bg-bone/10 px-3 py-2 text-sm">
@@ -122,7 +129,7 @@ export default function Client({ code }) {
       </section>
 
       {/* On a phone the send box is far below the questions: a bar keeps the progress and the way to send in reach. */}
-      {can && !sent && !atSend && (
+      {can && !sent && !atSend && !typing && (
         <a href="#send-back" onClick={(e) => { e.preventDefault(); document.getElementById('send-back').scrollIntoView({ behavior: 'smooth' }) }}
           className="toast-in fixed inset-x-4 bottom-4 z-40 flex items-center justify-between gap-3 rounded-xl bg-green px-4 py-3 text-sm font-semibold text-bone shadow-2xl sm:hidden">
           <span className="tabular">{done} of {data.q.length} answered</span>

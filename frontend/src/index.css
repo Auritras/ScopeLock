@@ -64,6 +64,19 @@ h1, h2, h3 { text-wrap: balance; }
 /* The stamp lands when the brief still has open fields. */
 .stamp { animation: stamp .45s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: var(--d, 0s); }
 @keyframes stamp { from { opacity: 0; transform: rotate(10deg) scale(1.7); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+/* Every decision settled: the Ready stamp comes down harder, squashes, and settles with a wobble. */
+.stamp-ready { animation: stamp-ready .9s cubic-bezier(.2, .9, .3, 1) both; animation-delay: var(--d, .15s); }
+@keyframes stamp-ready {
+  0% { opacity: 0; transform: rotate(12deg) scale(1.9); }
+  45% { opacity: 1; transform: rotate(-7deg) scale(.92); }
+  62% { transform: rotate(-2deg) scale(1.04); }
+  78% { transform: rotate(-6deg) scale(.99); }
+  100% { opacity: 1; transform: rotate(-5deg) scale(1); }
+}
+/* A segment of the scope map a reply just settled: green fills it from the left. */
+.seg-fill { background: linear-gradient(var(--color-green), var(--color-green)) no-repeat left / 0% 100%, rgba(15, 55, 43, .12);
+  animation: seg-fill .8s cubic-bezier(.2, .8, .2, 1) .25s forwards, settle 1.8s ease-out 1s 1 both; }
+@keyframes seg-fill { to { background-size: 100% 100%, auto; } }
 .shake { animation: shake .4s ease-in-out; }
 @keyframes shake { 0%, 100% { transform: rotate(-4deg); } 25% { transform: rotate(-4deg) translateX(-3px); } 75% { transform: rotate(-4deg) translateX(3px); } }
 
@@ -120,6 +133,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* The tab marker glides; it overshoots a touch, like a dock. */
 .tab-mark { transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), width .45s cubic-bezier(.3, 1.3, .5, 1); }
+.tab-clip { transition: clip-path .45s cubic-bezier(.3, 1.3, .5, 1); }
 
 /* Samples: a red-pen loop draws around the one under the pointer. */
 .pen-chip rect { width: calc(100% - 3px); height: calc(100% - 3px); fill: none; stroke: var(--color-pen); stroke-width: 2;

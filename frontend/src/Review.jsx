@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Header } from './Header.jsx'
-import { STATUS, copyText, download, radioKeys } from './lib.js'
+import { STATUS, copyText, download, radioKeys, readReply, toHinglish, toJs } from './lib.js'
 import { PenButton, SwapButton, Tabs } from './Buttons.jsx'
 import { ReplyPanel, Was } from './Reply.jsx'
 import { still } from './motion.js'
@@ -24,6 +24,11 @@ const TONES = {
     ['Quick questions before I start:', ''],
     ['Thanks. A few more:', ''],
   ],
+  // For clients who write in Hinglish: the questions themselves are rewritten too (by the AI, client's quotes kept).
+  hinglish: [
+    ['Namaste! Kaam shuru karne se pehle kuch sawaal, taaki main bilkul wahi banaun jo aapko chahiye:', 'Dhanyavaad!'],
+    ['Jawab ke liye shukriya! Bas kuch aur sawaal, taaki kuch bhi andaaze pe na chhoote:', 'Dhanyavaad!'],
+  ],
 }
 const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply']]
 
@@ -42,6 +47,10 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [asked, setAsked] = useState(() => new Set(saved?.asked ?? data.questions.map((_, i) => i)))
   const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
   const [tone, setTone] = useState(saved?.tone ?? 'friendly')
+  // Your name signs the message and heads the client's page: clients answer a named person more readily.
+  const [name, setName] = useState(() => localStorage.getItem('sl_name') || '')
+  useEffect(() => { localStorage.setItem('sl_name', name.trim()) }, [name])
+  const [hi, setHi] = useState({ key: '', list: null, error: '' }) // the questions in Hinglish
   const [fresh, setFresh] = useState(() => new Set()) // decisions the last reply just moved (not saved)
   const [tour, setTour] = useState(null) // the guided tour: { step, of, say, done? }
   const [autoReply, setAutoReply] = useState(null)
@@ -70,10 +79,13 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   }, [tab, sentinel])
 
   // A reply settles open fields in the client's words; what is still vague or unanswered becomes the next questions.
-  const applyReply = (reply, raw) => {
+  // `replace`: the last reply read again (with the AI, after a busy moment): it starts from the brief as it was before
+  // that reply, so nothing is applied twice.
+  const applyReply = (reply, raw, replace = false) => {
+    const base = replace && rounds.at(-1)?.before ? rounds.at(-1).before : { fields, questions }
     // A question the reply did not touch is asked again as it was put before ("For 'online orders': …", or as you
     // reworded it), not in the generic wording the server falls back to.
-    const before = Object.fromEntries(questions.map((q) => [q.decision, q.text]))
+    const before = Object.fromEntries(base.questions.map((q) => [q.decision, q.text]))
     const again = (x) => (x.status === 'open' && before[x.decision] ? { ...x, question: before[x.decision] } : x)
     const answers = raw.answers.map(again)
     const by = Object.fromEntries(answers.map((a) => [a.decision, a]))
@@ -81,8 +93,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     // What this reply moved: settled, or answered but still vague. Highlighted once, in the map and the brief.
     // A change to something agreed replaces it (or, said vaguely, reopens it), and the old answer stays, struck through.
     const moves = (f) => by[f.decision] && by[f.decision].status !== 'open' && (!f.value.trim() || by[f.decision].was)
-    setFresh(new Set(fields.filter(moves).map((f) => f.decision)))
-    setFields((fs) => fs.map((f) => {
+    setFresh(new Set(base.fields.filter(moves).map((f) => f.decision)))
+    setFields(base.fields.map((f) => {
       const a = by[f.decision]
       if (!moves(f)) return f
       const replies = [...f.replies, a.quote]
@@ -92,10 +104,22 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     }))
     setQuestions(result.followups)
     setAsked(new Set(result.followups.map((_, i) => i)))
-    setRounds((rs) => [...rs, { reply, result }])
+    const round = { reply, result, before: { fields: base.fields, questions: base.questions } }
+    setRounds((rs) => (replace ? [...rs.slice(0, -1), round] : [...rs, round]))
     setAutoReply(null) // a tour's reply is read once, never again on the next visit to the tab
     const left = result.answers.length - result.settled
-    say(`Reply read: ${result.settled} settled${left ? `, ${left} still open` : ', nothing left open'}`)
+    say(`Reply read${result.ai?.used ? '' : ' with the code checks only'}: ${result.settled} settled${left ? `, ${left} still open` : ', nothing left open'}`)
+  }
+  // Read the last reply again, against the brief as it was before it.
+  const rereadLast = async () => {
+    const last = rounds.at(-1)
+    if (!last?.before) return
+    const base = last.before.fields.filter((f) => f.decision !== 'other')
+    const result = await readReply(last.reply, base.filter((f) => !f.value.trim()).map((f) => f.decision),
+      Object.fromEntries(last.before.questions.map((q) => [q.decision, q.text])),
+      Object.fromEntries(base.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()])))
+    result.answers = toJs(last.reply, result.answers)
+    applyReply(last.reply, result, true)
   }
 
   // The guided tour ("Watch the whole loop"): each step shows one part of the loop, then moves on by itself. The
@@ -203,9 +227,23 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     const top = document.getElementById('review-tabs')?.getBoundingClientRect().top
     if (top !== undefined && (top < 0 || top > innerHeight / 2)) window.scrollTo({ top: top + scrollY - 8, behavior: still() ? 'auto' : 'smooth' })
   }, 60)
-  const [intro, outro] = TONES[tone][rounds.length ? 1 : 0]
+  // In the Hinglish tone the questions are rewritten once per set of questions, and kept until they change.
+  const english = sending.map((q) => q.text.trim())
+  const hiKey = JSON.stringify(english)
+  useEffect(() => {
+    if (tone !== 'hinglish' || !english.length || hi.key === hiKey) return
+    const ctl = new AbortController()
+    toHinglish(english, ctl.signal).then(
+      (r) => setHi({ key: hiKey, list: r.questions, error: '' }),
+      (e) => { if (e.name !== 'AbortError') setHi({ key: hiKey, list: null, error: e.message }) })
+    return () => ctl.abort()
+  }, [tone, hiKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const hinglish = tone === 'hinglish' && hi.key === hiKey && hi.list
+  const texts = hinglish ? hi.list : english
+  const [intro, outro] = TONES[tone === 'hinglish' && !hinglish ? 'friendly' : tone][rounds.length ? 1 : 0]
+  const signed = [outro, name.trim()].filter(Boolean).join('\n')
   const message = sending.length
-    ? `${intro}\n\n${sending.map((q, i) => `${i + 1}. ${q.text.trim()}`).join('\n')}${outro ? `\n\n${outro}` : ''}`
+    ? `${intro}\n\n${texts.map((t, i) => `${i + 1}. ${t}`).join('\n')}${signed ? `\n\n${signed}` : ''}`
     : ''
 
   const markdown = () => [
@@ -267,20 +305,22 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
             {tab === 'questions' && (
-              <Questions tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} filled={filled} message={message} onReply={() => setTab('reply')}
+              <Questions name={name} setName={setName} hi={tone === 'hinglish' ? { busy: hi.key !== hiKey, error: hi.key === hiKey ? hi.error : '' } : null} tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} filled={filled} message={message} onReply={() => setTab('reply')}
                 onLink={async (preview) => {
                   const url = await clientLink({
                     project: data.project_label,
                     agreed: fields.filter((f) => f.value.trim()).map((f) => [f.label, f.value.trim()]),
-                    questions: sending.map((q) => [fields.find((f) => f.decision === q.decision)?.label || 'Other', q.text]),
+                    questions: sending.map((q, i) => [fields.find((f) => f.decision === q.decision)?.label || 'Other', texts[i]]),
+                    name: name.trim(),
                   })
+                  if (preview === 'qr') return url
                   if (preview) return window.open(url, '_blank', 'noopener')
                   return copied(copyText(url))
                 }}
                 onCopy={() => copied(copyText(message))} />
             )}
             {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))}
-              settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
+              settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} onReread={rereadLast} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
           </div>
           <p className="mt-10 text-sm text-muted">
             Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">4</kbd> switch sections ·{' '}
@@ -292,7 +332,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
         fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} />
       {tour && <Tour tour={tour} onStop={() => { setTour(null); setAutoReply(null); onDemoEnd?.() }} />}
       {toast && (
-        <div role="status" className={`toast-in fixed ${tour ? 'bottom-36' : 'bottom-5'} left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg`}>
+        <div role="status" className={`toast-in fixed ${tour ? 'bottom-36' : 'bottom-20 sm:bottom-5'} left-1/2 z-50 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg sm:left-auto sm:right-5 sm:translate-x-0`}>
           {toast.msg}
           {toast.undo && <button onClick={() => { toast.undo(); setToast(null) }} className="rounded bg-bone px-2.5 py-1 text-green">Undo</button>}
         </div>
@@ -427,7 +467,7 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
           </p>
         </div>
         {left === 0 && (
-          <span className="stamp inline-block rotate-[-5deg] border-4 border-green px-4 py-1.5 font-display text-xl tracking-wide text-green">
+          <span className="stamp stamp-ready inline-block border-4 border-green px-4 py-1.5 font-display text-xl tracking-wide text-green">
             Ready to quote
           </span>
         )}
@@ -443,7 +483,8 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
           return (
             <li key={f.decision} style={{ '--i': i }}>
               <button onClick={() => onPick(f.decision)} className="group block w-full text-left" aria-label={`${f.label}: ${STATUS[s].label}`}>
-                <span className={`block h-3 rounded-sm transition-colors duration-500 ${look[s]} ${fresh.has(f.decision) ? 'just-settled' : ''}`} />
+                {/* Just settled by a reply: the segment fills with green from the left, then rings once. */}
+                <span className={`block h-3 rounded-sm transition-colors duration-500 ${fresh.has(f.decision) && s === 'confirmed' ? 'seg-fill' : look[s]} ${fresh.has(f.decision) && s !== 'confirmed' ? 'just-settled' : ''}`} />
                 <span className="mt-1.5 block text-xs leading-snug text-muted group-hover:text-ink">{f.label}</span>
               </button>
             </li>
@@ -572,7 +613,7 @@ function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, op
         <h3 className="font-display text-2xl text-green">Draft brief</h3>
         {open > 0
           ? <span key={shake} className={`stamp ${shake ? 'shake' : ''} inline-block rotate-[-4deg] border-[3px] border-pen px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep`}>{open} to be confirmed</span>
-          : <span key="ready" className="stamp inline-block rotate-[-4deg] border-[3px] border-green px-3 py-1 font-mono text-sm font-medium tracking-wide text-green">Ready to start</span>}
+          : <span key="ready" className="stamp stamp-ready inline-block border-[3px] border-green px-3 py-1 font-mono text-sm font-medium tracking-wide text-green">Ready to start</span>}
         <div className="grid w-full grid-cols-3 gap-2 whitespace-nowrap sm:ml-auto sm:flex sm:w-auto">
           <SwapButton onClick={onCopy} done="Copied" className="rounded-lg bg-green px-3 py-2 text-sm font-semibold text-bone hover:bg-green/90 sm:px-4">Copy brief</SwapButton>
           <button onClick={() => window.print()} aria-label="Print or save as PDF" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
@@ -638,7 +679,35 @@ function Checklist({ items, setItems, say }) {
   )
 }
 
-function Questions({ tone, setTone, subject, questions, setQuestions, asked, setAsked, filled, message, onCopy, onReply, onLink }) {
+// The client link as a QR code, for a client sitting across the table (or when a long link looks odd in a chat).
+// The QR library loads only when asked for.
+function QrButton({ make }) {
+  const [svg, setSvg] = useState('')
+  const show = async () => {
+    if (svg) return setSvg('')
+    const [{ default: qrcode }, url] = await Promise.all([import('qrcode-generator'), make()])
+    const qr = qrcode(0, 'L')
+    qr.addData(url)
+    qr.make()
+    setSvg(qr.createSvgTag({ cellSize: 3, margin: 2, scalable: true }))
+  }
+  return (
+    <>
+      <button onClick={show} aria-expanded={Boolean(svg)} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">
+        {svg ? 'Hide QR code' : 'Show QR code'}
+      </button>
+      {svg && (
+        <figure className="w-full">
+          <div role="img" aria-label="QR code of the client link" className="w-56 max-w-full rounded-lg border border-line bg-white p-2 [&_svg]:h-auto [&_svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: svg }} />
+          <figcaption className="mt-1 text-sm text-muted">The client scans it with their phone camera to open the page.</figcaption>
+        </figure>
+      )}
+    </>
+  )
+}
+
+function Questions({ name, setName, hi, tone, setTone, subject, questions, setQuestions, asked, setAsked, filled, message, onCopy, onReply, onLink }) {
   const toggle = (i) => setAsked((s) => {
     const n = new Set(s)
     if (n.has(i)) n.delete(i)
@@ -712,7 +781,15 @@ function Questions({ tone, setTone, subject, questions, setQuestions, asked, set
               ))}
             </div>
           </div>
+          {hi?.busy && <p className="mt-2 text-sm text-green" role="status">Writing the questions in Hinglish…</p>}
+          {hi?.error && <p className="mt-2 text-sm text-pen-deep" role="alert">{hi.error} The message below is in English until then.</p>}
           <pre key={tone} className="tone-in mt-2 whitespace-pre-wrap rounded-lg border border-line bg-paper p-4 font-sans leading-relaxed">{message}</pre>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <label htmlFor="your-name" className="text-muted">Signed by</label>
+            <input id="your-name" value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder="Your name (optional)" autoComplete="name"
+              className="w-52 rounded-lg border border-line bg-paper px-3 py-1.5 focus:border-green focus:outline-none" />
+            <span className="text-muted">Also shown on the client’s page.</span>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"
               className="rounded-lg border border-green/30 px-4 py-2 font-semibold text-green hover:bg-green-soft">Send on WhatsApp</a>
@@ -732,6 +809,7 @@ function Questions({ tone, setTone, subject, questions, setQuestions, asked, set
           <div className="mt-4 flex flex-wrap gap-2">
             <SwapButton onClick={() => onLink(false)} done="Link copied" className="rounded-lg bg-green px-4 py-2 text-sm font-semibold text-bone hover:bg-green/90">Copy client link</SwapButton>
             <button onClick={() => onLink(true)} className="rounded-lg border border-green/30 px-4 py-2 text-sm font-semibold text-green hover:bg-green-soft">See what the client sees</button>
+            <QrButton make={() => onLink('qr')} />
           </div>
         </section>
       )}

@@ -24,9 +24,9 @@ export async function decodeShare(code) {
   return data
 }
 
-// { v, p: project label, a: [[label, value]] agreed so far, q: [[label, question]] }
-export async function clientLink({ project, agreed, questions }) {
-  const code = await encodeShare({ v: 1, p: project, a: agreed, q: questions })
+// { v, p: project label, a: [[label, value]] agreed so far, q: [[label, question]], n?: the freelancer's name }
+export async function clientLink({ project, agreed, questions, name = '' }) {
+  const code = await encodeShare({ v: 1, p: project, a: agreed, q: questions, ...(name ? { n: name.slice(0, 60) } : {}) })
   return `${location.origin}/#c=${code}`
 }
 

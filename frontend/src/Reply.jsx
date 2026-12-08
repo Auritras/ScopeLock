@@ -12,7 +12,7 @@ const KIND = {
 
 // The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
 // with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
-export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, samples = [], auto = null }) {
+export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, onReread, samples = [], auto = null }) {
   // The sample client's next reply is offered only while every reply so far was the sample's own: after a reply
   // you wrote yourself, "the sample client's second reply" would make no sense.
   const onSample = rounds.every((r, i) => r.reply === samples[i]?.trim())
@@ -21,6 +21,7 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, s
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(0)
   const [error, setError] = useState('')
+  const [retry, setRetry] = useState(false) // waiting to ask the busy AI once more
   const running = useRef(null)
   const reading = useRef(false)
 
@@ -37,7 +38,17 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, s
     running.current?.abort()
     running.current = new AbortController()
     try {
-      const result = await readReply(t, open.map((f) => f.decision), about, settled, running.current.signal, setWaiting)
+      const ask = () => readReply(t, open.map((f) => f.decision), about, settled, running.current.signal, setWaiting)
+      let result = await ask()
+      // The AI's free plan is often busy for a moment: wait a little and try once more before settling for the code checks.
+      if (!result.ai?.used && !/allowance/i.test(result.ai?.note || '')) {
+        setRetry(true)
+        await new Promise((r) => setTimeout(r, 6000))
+        if (!running.current.signal.aborted) {
+          const again = await ask()
+          if (again.ai?.used || !result.ai?.used) result = again
+        }
+      }
       result.answers = toJs(t, result.answers)
       onResult(t, result)
       setDraft('')
@@ -46,6 +57,7 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, s
     } finally {
       reading.current = false
       setBusy(false)
+      setRetry(false)
     }
   }
 
@@ -88,7 +100,7 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, s
           )}
           <label htmlFor="reply" className="sr-only">The client’s reply</label>
           <div className="sheet rounded-xl border border-line">
-            <textarea id="reply" value={draft} disabled={busy}
+            <textarea id="reply" value={draft} disabled={busy} spellCheck={false}
               onChange={(e) => { setDraft(e.target.value); setError('') }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Hi! Home, menu and contact pages. Budget around 20k. Need it before Diwali…"
@@ -98,7 +110,8 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, s
             <PenButton disabled={busy} className="px-5 py-2.5 text-sm">{busy ? 'Reading the reply…' : 'Read the reply'}</PenButton>
             <span className="text-sm text-muted">Checks it against the {open.length} open {open.length === 1 ? 'decision' : 'decisions'}, and notices a changed answer</span>
           </div>
-          {busy && waiting > 0 && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…</p>}
+          {busy && waiting > 0 && !retry && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…</p>}
+          {busy && retry && <p className="mt-2 text-sm text-green" role="status">The AI is busy. Trying once more in a few seconds…</p>}
           {error && <p role="alert" className="mt-2 font-medium text-pen-deep">{error}</p>}
         </form>
       ) : (
@@ -115,7 +128,7 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, s
         </ol>
       )}
 
-      {[...rounds].reverse().map((r, i) => <Round key={rounds.length - i} n={rounds.length - i} round={r} />)}
+      {[...rounds].reverse().map((r, i) => <Round key={rounds.length - i} n={rounds.length - i} round={r} onReread={i === 0 && r.before ? onReread : null} />)}
     </div>
   )
 }
@@ -125,8 +138,9 @@ export function Was({ children }) {
   return <s className="decoration-pen decoration-2 text-muted"><span className="sr-only">was </span>{children}</s>
 }
 
-function Round({ n, round }) {
+function Round({ n, round, onReread }) {
   const [lit, setLit] = useState(null)
+  const [again, setAgain] = useState('') // '' | 'busy' | an error
   const marks = round.result.answers.filter((a) => a.start >= 0)
     .map((a) => ({ id: a.decision, status: KIND[a.status].status, start: a.start, end: a.end }))
   const groups = ['changed', 'answered', 'unclear', 'open'].map((k) => [k, round.result.answers.filter((a) => a.status === k)])
@@ -141,6 +155,20 @@ function Round({ n, round }) {
           {!ai.used && ' · code checks only'}
         </span>
       </div>
+      {!ai.used && (
+        <div role="status" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border-2 border-dashed border-ochre/60 bg-ochre-soft/60 px-4 py-3 text-sm">
+          <p className="min-w-0 flex-1"><span className="font-semibold">Read with the code checks only.</span>{' '}
+            {/allowance/i.test(ai.note || '') ? 'The AI’s free allowance for today is used up' : 'The AI service was busy'}, so answers may be
+            missed or taken too broadly. Check them before you send the next questions.</p>
+          {onReread && (
+            <button disabled={again === 'busy'} onClick={async () => { setAgain('busy'); try { await onReread(); setAgain('') } catch (e) { setAgain(e.message) } }}
+              className="shrink-0 rounded-lg bg-green px-3.5 py-2 font-semibold text-bone hover:bg-green/90 disabled:opacity-60">
+              {again === 'busy' ? 'Reading again…' : 'Read again with the AI'}
+            </button>
+          )}
+          {again && again !== 'busy' && <p role="alert" className="w-full font-medium text-pen-deep">{again}</p>}
+        </div>
+      )}
       <RequestSheet text={round.reply} points={marks} lit={lit} setLit={setLit} />
       <ul className="mt-5 divide-y divide-line border-y border-line">
         {groups.flatMap(([k, as]) => as.map((a) => (
@@ -156,7 +184,6 @@ function Round({ n, round }) {
           </li>
         )))}
       </ul>
-      {!ai.used && ai.note && <p className="mt-2 text-sm text-muted">{ai.note}</p>}
     </section>
   )
 }

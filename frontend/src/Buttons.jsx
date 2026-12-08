@@ -16,7 +16,7 @@ function Roll({ children }) {
   if (typeof children !== 'string') return children
   return (
     <span className="roll">
-      <span className="roll-in">{children}<span aria-hidden="true">{children}</span></span>
+      <span className="roll-in">{children}<span aria-hidden="true" className="drawn" data-n={children} /></span>
     </span>
   )
 }
@@ -43,14 +43,15 @@ export function SwapButton({ children, done = 'Done', onClick, className = '', .
   )
 }
 
-// Tabs with one green marker that glides to the chosen tab.
+// Tabs with one green marker that glides to the chosen tab. The light labels are a copy of the row clipped to the
+// marker, so the text turns light exactly where the marker is, all the way through the glide (never dark on dark).
 export function Tabs({ tabs, value, onChange, label }) {
   const box = useRef(null)
   const [mark, setMark] = useState(null)
   useLayoutEffect(() => {
     const place = () => {
       const el = box.current?.querySelector('[aria-selected="true"]')
-      if (el) setMark({ x: el.offsetLeft, w: el.offsetWidth, h: el.offsetHeight, y: el.offsetTop })
+      if (el) setMark({ x: el.offsetLeft, w: el.offsetWidth, h: el.offsetHeight, y: el.offsetTop, W: box.current.clientWidth, H: box.current.clientHeight })
     }
     place()
     const ro = new ResizeObserver(place)
@@ -72,9 +73,19 @@ export function Tabs({ tabs, value, onChange, label }) {
     <div ref={box} role="tablist" aria-label={label} onKeyDown={keys} className="relative flex gap-1 rounded-xl border border-green/15 bg-paper p-1">
       {mark && <span aria-hidden="true" className="tab-mark absolute rounded-lg bg-green"
         style={{ transform: `translate(${mark.x}px, ${mark.y}px)`, width: mark.w, height: mark.h, left: 0, top: 0 }} />}
+      {mark && (
+        <div aria-hidden="true" className="tab-clip pointer-events-none absolute inset-0 z-20 flex gap-1 p-1"
+          style={{ clipPath: `inset(${mark.y}px ${mark.W - mark.x - mark.w}px ${mark.H - mark.y - mark.h}px ${mark.x}px round 8px)` }}>
+          {tabs.map(([k, text, count]) => (
+            <span key={k} className="flex-1 rounded-lg px-3 py-2.5 text-center text-sm font-semibold text-bone">
+              <span className="drawn" data-n={text} /> <span className="drawn tabular font-normal opacity-75" data-n={count ?? ''} />
+            </span>
+          ))}
+        </div>
+      )}
       {tabs.map(([k, text, count], i) => (
         <button key={k} role="tab" aria-selected={value === k} tabIndex={value === k ? 0 : -1} onClick={() => onChange(k)}
-          className={`relative z-10 flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-300 ${value === k ? 'text-bone' : 'text-green hover:bg-green-soft'}`}>
+          className={`relative z-10 flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold text-green ${value === k ? '' : 'hover:bg-green-soft'}`}>
           {text} <span className="tabular font-normal opacity-75">{count}</span>
           <span className="sr-only"> (key {i + 1})</span>
         </button>
