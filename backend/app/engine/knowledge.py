@@ -138,7 +138,16 @@ VAGUE = {
     "perfect": ("done", "How will you judge that it is good enough to accept?"),
     "high quality": ("done", "How will you judge the quality when you accept it?"),
     "badhiya": ("style", "Could you share an example of what you'd like it to look like?"),
-    "accha": ("style", "Could you share an example of what you'd like it to look like?"),
+    "badiya": ("style", "Could you share an example of what you'd like it to look like?"),
+    "acha sa": ("style", "Could you share an example of what you'd like it to look like?"),
+    "achha sa": ("style", "Could you share an example of what you'd like it to look like?"),
+    "accha sa": ("style", "Could you share an example of what you'd like it to look like?"),
+    "acha design": ("style", "Could you share an example of what you'd like it to look like?"),
+    "achha design": ("style", "Could you share an example of what you'd like it to look like?"),
+    "accha design": ("style", "Could you share an example of what you'd like it to look like?"),
+    "acha look": ("style", "Could you share an example of what you'd like it to look like?"),
+    "achha look": ("style", "Could you share an example of what you'd like it to look like?"),
+    "sundar": ("style", "Could you share two or three designs you find beautiful?"),
     "अच्छा": ("style", "Could you share an example of what you'd like it to look like?"),
     "बढ़िया": ("style", "Could you share an example of what you'd like it to look like?"),
 }
@@ -150,7 +159,7 @@ VAGUE = {
 # name: (words that name it, from a word start; [(words that answer a part, the part to ask)])
 FEATURE_DETAILS = {
     "orders": (["orders", "ordering", "online order", "shop", "store", "cart", "e-commerce", "ecommerce", "sell online"], [
-        (["pay", "paid", "upi", "cash", "card", "razorpay", "gpay", "paytm", "phonepe"],
+        (["pay", "paid", "upi", "cash", "cod", "c.o.d", "card", "razorpay", "gpay", "paytm", "phonepe"],
          "should customers pay online or on delivery"),
         (["pickup", "pick up", "pick-up", "takeaway", "take away", "delivery", "deliver"],
          "is it delivery, pickup or both"),
@@ -159,7 +168,7 @@ FEATURE_DETAILS = {
          "do you already sell on a platform"),
     ]),
     "payments": (["payment", "pay online", "checkout"], [
-        (["upi", "card", "net banking", "netbanking", "wallet"], "which ways to pay (UPI, cards)"),
+        (["upi", "card", "net banking", "netbanking", "wallet", "cod", "c.o.d", "cash"], "which ways to pay (UPI, cards)"),
         (["razorpay", "paytm", "stripe", "paypal", "phonepe", "cashfree", "gateway", "payment account"],
          "do you already have a payment account such as Razorpay"),
     ]),

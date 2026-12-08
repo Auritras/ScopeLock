@@ -222,3 +222,40 @@ def test_a_landing_page_settles_the_pages(monkeypatch):
     assert pages["status"] == "confirmed" and pages["value"] == "One page (landing page)"
     r = review("Need a website for my yoga studio.")
     assert "menu" not in next(q for q in r.questions if q["decision"] == "pages")["text"]
+
+
+def test_a_corrected_budget_is_asked_back():
+    r = review("Need a logo. Budget is 5000 rs. Actually keep it under 3000.", post=fake_ai([
+        {"status": "confirmed", "decision": "budget", "title": "Budget: under 3000 rs", "quote": "keep it under 3000"},
+    ]))
+    p = next(p for p in r.points if p.decision == "budget")
+    assert p.status == "unclear" and p.question == "You mentioned 5000 rs, then 3000. Which one should I plan for?"
+    r = review("Need a logo. Budget is 5000 rs. Deadline 15 March.", post=fake_ai([
+        {"status": "confirmed", "decision": "budget", "title": "Budget: 5000 rs", "quote": "Budget is 5000 rs"},
+    ]))
+    assert next(p for p in r.points if p.decision == "budget").status == "confirmed"
+
+
+def test_a_festival_deadline_is_not_a_date():
+    r = review("Bakery ki website chahiye, Diwali se pehle chahiye.", post=fake_ai([
+        {"status": "confirmed", "decision": "deadline", "title": "Before Diwali", "quote": "Diwali se pehle chahiye"},
+    ]))
+    p = next(p for p in r.points if p.decision == "deadline")
+    assert p.status == "unclear" and "exact date before Diwali" in p.question
+    r = review("Bakery website, needed by 20 October, before Diwali.", post=fake_ai([
+        {"status": "confirmed", "decision": "deadline", "title": "20 October", "quote": "needed by 20 October"},
+    ]))
+    assert next(p for p in r.points if p.decision == "deadline").status == "confirmed"
+
+
+def test_a_logo_is_asked_about_logos_not_sites(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review("Need a modern logo for my cafe.")
+    q = next(q for q in r.questions if q["decision"] == "style")["text"]
+    assert "logos or brands" in q and "sites" not in q
+
+
+def test_a_festival_only_mentioned_is_asked_as_a_date(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review("Bakery ki website chahiye. Diwali se pehle chahiye.")
+    assert "exact date before Diwali" in next(q for q in r.questions if q["decision"] == "deadline")["text"]

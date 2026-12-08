@@ -78,7 +78,7 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 53 tests, including the reliability gate
+.venv/bin/python -m pytest          # 62 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
 ```
 
@@ -128,7 +128,7 @@ frontend/  React + Vite + Tailwind CSS
 ## Disclosure
 
 - Built during the official build window. No code was copied from earlier projects.
-- External services: Groq (AI reading), open fonts (Archivo Black, Instrument Sans, IBM Plex Mono, Caveat) bundled
+- External services: Groq free plan (AI reading with gpt-oss-120b; gpt-oss-20b reads when its daily allowance is used up), open fonts (Archivo Black, Instrument Sans, IBM Plex Mono, Caveat) bundled
   with the site from Fontsource, so no font request leaves it.
 - AI assistance: the team used Claude Code (Anthropic) as a coding assistant; every change is reviewed by the team.
 - Open-source libraries are listed in `backend/requirements.txt` and `frontend/package.json`.

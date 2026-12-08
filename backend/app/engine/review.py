@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from . import ai, features
 from .checks import run_checks
 from .knowledge import DECISIONS, PROJECT_TYPES
-from .reply import EXAMPLE, _CURRENCY as CURRENCY, _HEDGE as HEDGE, _sharper as sharper
+from .reply import EXAMPLE, _CURRENCY as CURRENCY, _HEDGE as HEDGE, _sentence_span, _sharper as sharper, vague_date
 from .text import find_quote, mask_contacts, sentence_around
 
 TBC = "To be confirmed"
@@ -69,6 +69,44 @@ def _examples(text: str) -> list[str]:
     return out[:4]
 
 
+CORRECTION = re.compile(r"(?i)\b(actually|instead|no wait|sorry|i mean|correction|rather|nahi nahi|balki)\b")
+MONEY = re.compile(r"(?i)(?:₹|rs\.?\s?|inr\s?|\$)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakh)?\b(?:\s?(?:rs|rupees))?"
+                   r"|\b\d[\d,]*(?:\.\d+)?\s?(?:k|lakh|rupees|rs)\b|\b\d{3,}(?:,\d{3})*\b")
+
+
+def _corrected(text: str, start: int, end: int) -> list[str]:
+    """The amounts in a budget the client corrected ("5000 rs. Actually under 3000"): the budget's sentence and the
+    one before or after it, when one of them corrects the other. Empty when there was no correction."""
+    a, b = _sentence_span(text, start, end)
+    spans = [(a, b)]
+    nb = _sentence_span(text, b + 1, b + 1) if b + 1 < len(text) else None
+    pa = _sentence_span(text, a - 2, a - 2) if a > 1 else None
+    if nb and nb[0] > b and CORRECTION.search(text[nb[0]:nb[1]]):
+        spans.append(nb)
+    elif pa and pa[1] < a and CORRECTION.search(text[a:b]):
+        spans.insert(0, pa)
+    elif not CORRECTION.search(text[a:b]):
+        return []
+    seen = []
+    for x, y in spans:
+        for m in MONEY.finditer(text, x, y):
+            v = m.group().strip().rstrip(".,")
+            if re.sub(r"\D", "", v) not in [re.sub(r"\D", "", s) for s in seen]:
+                seen.append(v)
+    return seen
+
+
+# What a client would point to as an example, by project type ("sites or designs" for a website).
+EXAMPLES_OF = {"logo": ("logos or brands", "logos", "a logo"), "video": ("videos or reels", "videos", "a video"),
+               "content": ("posts or accounts", "posts", "a post")}
+
+
+def _in_terms(question: str, key: str) -> str:
+    many, plain, one = EXAMPLES_OF[key]
+    q = question.replace("sites or designs", many).replace("brands or sites", "brands or " + plain)
+    return re.sub(r"\bsites\b", plain, re.sub(r"\ba site\b", one, q))
+
+
 def _label(decision: str) -> str:
     return DECISIONS[decision][0] if decision in DECISIONS else "Other requirement"
 
@@ -95,7 +133,7 @@ def review(text: str, *, post=None) -> Review:
                "masked": masked.count, "note": ""}
     try:
         proposed = ai.read_request(masked.text, needed, post=post)
-        ai_info.update(used=True, proposed=len(proposed))
+        ai_info.update(used=True, proposed=len(proposed), model=ai.used_model())
         seen = set()
         for p in proposed:
             status = str(p.get("status", "")).lower()
@@ -148,12 +186,21 @@ def review(text: str, *, post=None) -> Review:
                 p.question = sharper("budget", p.quote) or DECISIONS["budget"][2]
             if CURRENCY.search(p.title) and not CURRENCY.search(text):
                 p.title = p.quote
+            # "Budget is 5000 rs. Actually keep it under 3000": the client corrected themselves, so ask which one
+            amounts = _corrected(text, p.start, p.end)
+            if len(amounts) >= 2:
+                p.status = "unclear"
+                p.question = f"You mentioned {amounts[0]}, then {amounts[-1]}. Which one should I plan for?"
+        # --- a festival or a relative date is not a date to quote against ("Diwali se pehle chahiye")
+        if p.decision == "deadline" and p.status in ("confirmed", "unclear") and vague_date(sentence_around(text, p.start, p.end)):
+            p.status = "unclear"
+            p.question = sharper("deadline", sentence_around(text, p.start, p.end)) or DECISIONS["deadline"][2]
 
     # --- a feature named but not described ("with online orders") is unclear, as a vague word is: the client said
     # there are orders, not how they work. The question asks only the parts the request does not already say.
     for p in points:
-        if p.status != "confirmed" or p.decision != "features":
-            continue
+        if p.status not in ("confirmed", "unclear") or p.decision != "features":
+            continue   # an unclear one too: its question then names only the parts still missing
         name = features.named(p.quote, skip_logins="accounts" in needed)   # accounts already asks who logs in
         gaps = features.missing(name, text) if name else []
         if gaps:
@@ -185,8 +232,10 @@ def review(text: str, *, post=None) -> Review:
         mentions = code.mentions.get(d, [])
         if mentions:
             h = mentions[0]
+            around = sentence_around(text, h.start, h.end)
+            ask = sharper(d, around) if d == "deadline" and vague_date(around) else ""   # "Diwali se pehle": which date?
             add(status="unclear", decision=d, title=f"{_label(d)}: mentioned, not settled",
-                quote=h.word, start=h.start, end=h.end, question=DECISIONS[d][2])
+                quote=h.word, start=h.start, end=h.end, question=ask or DECISIONS[d][2])
         else:
             add(status="missing", decision=d, title=_label(d), question=DECISIONS[d][2], why=DECISIONS[d][1])
 
@@ -224,6 +273,12 @@ def review(text: str, *, post=None) -> Review:
         questions.append({"text": p.question, "decision": p.decision, "about": p.quote or _label(p.decision),
                           "priority": "high" if (DECISIONS.get(p.decision, ("", "", "", [], 1))[4] >= 3) else "normal"})
     questions = questions[:10]   # a project needs at most 10 decisions: every open one gets its question
+    # The look is asked about in the project's own terms: a logo client is asked for logos they like, not sites.
+    if key in EXAMPLES_OF:
+        for q in questions:
+            q["text"] = _in_terms(q["text"], key)
+        for p in points:
+            p.question = _in_terms(p.question, key)
 
     decided = sum(1 for b in brief if b["decision"] in needed and b["status"] == "confirmed")
     return Review(project_type=key, project_label=label, points=points, brief=brief, checklist=checklist,

@@ -9,7 +9,7 @@ const WORDS = {
   'fast': 'deadline', 'jaldi': 'deadline', 'जल्दी': 'deadline', 'cheap': 'budget', 'affordable': 'budget', 'low budget': 'budget',
   'sasta': 'budget', 'सस्ता': 'budget', 'reasonable': 'budget', 'some pages': 'pages', 'a few pages': 'pages', 'few pages': 'pages',
   'basic': 'features', 'etc': 'features', 'and so on': 'features', 'something like': 'style', 'best': 'done',
-  'perfect': 'done', 'high quality': 'done', 'badhiya': 'style', 'accha': 'style', 'अच्छा': 'style', 'बढ़िया': 'style',
+  'perfect': 'done', 'high quality': 'done', 'badhiya': 'style', 'badiya': 'style', 'acha sa': 'style', 'achha sa': 'style', 'accha sa': 'style', 'acha design': 'style', 'achha design': 'style', 'accha design': 'style', 'acha look': 'style', 'achha look': 'style', 'sundar': 'style', 'अच्छा': 'style', 'बढ़िया': 'style',
 }
 
 // The margin note the red pen writes for each kind of vague word.

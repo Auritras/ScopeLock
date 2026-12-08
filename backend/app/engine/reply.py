@@ -54,6 +54,13 @@ _END = re.compile(r"[.!?](?=\s|$)|\n")   # a full stop ends a sentence only befo
 _AMOUNT = re.compile(r"(?i)(?:₹|rs\.?\s?|inr\s?|\$|usd\s?)?\d[\d,.]*\s?(?:k|lakh|lakhs|l|thousand)?\b(?:\s?(?:rupees|rs|inr|usd|dollars))?")
 _CURRENCY = re.compile(r"(?i)₹|\brs\b|\binr\b|rupee|\$|\busd\b|dollar|€|£")
 _HEDGE = re.compile(r"(?i)\b(around|about|approx\w*|roughly|maybe|flexible|negotiable|or so|ish|lagbhag|kareeb|takriban)\b|~")
+# A date the client can mean several ways: a festival (which year? the day before, or the week?) or a relative date
+# ("next month"). It is asked back as an exact date unless the answer also gives one.
+_RELATIVE = re.compile(r"(?i)\b(next|this|coming|agle|is)\s+(week|month|mahine|hafte)\b|\bend of (the )?(month|year)\b"
+                       r"|\b(month|mahine|week|hafte)\s+(end|ke end)\b|\bsoon\b|\bjaldi\b")
+_EXACT = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"
+                    r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b"
+                    r"|\bin\s+\d+\s+(?:days?|weeks?|months?)\b|\b\d+\s+(?:din|hafte|mahine)\b")
 _FESTIVAL = re.compile(r"(?i)\b(diwali|deepavali|holi|eid|christmas|new year|navratri|durga puja|pongal|onam|rakhi|raksha bandhan)\b")
 
 
@@ -69,6 +76,8 @@ def _sharper(decision: str, quote: str) -> str:
             name = m.group(1)
             name = name if name.lower() in ("eid",) else name.title()
             return f"Which exact date before {name} do you need it by, and is that the launch or the handover?"
+        if _RELATIVE.search(quote):
+            return "Which exact date do you need it by?"
     if decision == "hosting":
         return _HALF_HOSTING.get(_hosting_half(quote), "")
     return ""
@@ -83,9 +92,51 @@ _HALF_HOSTING = {
 }
 
 
+def vague_date(quote: str) -> bool:
+    """"Diwali se pehle", "next month": a deadline that is not yet a date to plan or quote against."""
+    return bool((_FESTIVAL.search(quote) or _RELATIVE.search(quote)) and not _EXACT.search(quote))
+
+
 def _hosting_half(quote: str) -> str:
     d, h = bool(_DOMAIN.search(quote)), bool(_HOST.search(quote))
     return "domain" if d and not h else "host" if h and not d else ""
+
+
+_CLAUSE = re.compile(r"[,;]|\s(?:aur|and|but|lekin|par)\s")
+
+
+def _clause(text: str, at: int) -> tuple[int, int]:
+    """The part of the sentence around `at`, between commas or joining words, trimmed."""
+    a, b = _sentence_span(text, at, at)
+    left = max([m.end() for m in _CLAUSE.finditer(text, a, at)], default=a)
+    m = _CLAUSE.search(text, at, b)
+    right = m.start() if m else b
+    while left < right and text[left].isspace():
+        left += 1
+    while right > left and text[right - 1] in " \t,.":
+        right -= 1
+    return left, right
+
+
+def _cut(text: str, ans, h) -> None:
+    """Drop the clause holding `h` from a code answer, when that clause is at either end of it."""
+    ca, cb = _clause(text, h.start)
+    a, b = ans.start, ans.end
+    if ca <= a < cb:
+        a = cb        # the clause opens the answer
+    elif a < ca and cb >= b - 1:
+        b = ca        # the clause closes it
+    else:
+        return        # in the middle: leave the answer whole
+    while a < b and text[a] in " \t,;":
+        a += 1
+    while b > a and text[b - 1] in " \t,;":
+        b -= 1
+    if b - a >= 3:
+        keep_value = ans.value != ans.quote
+        ans.start, ans.end, ans.quote = a, b, text[a:b]
+        if not keep_value:
+            ans.value = text[a:b]
 
 
 def _sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
@@ -137,7 +188,7 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
     # --- 2 + 3: the AI's answers, kept only if the quote is really in the reply
     try:
         proposed = ai.read_reply(masked.text, asked, post=post, settled=agreed) if asked or agreed else []
-        info.update(used=True, proposed=len(proposed))
+        info.update(used=True, proposed=len(proposed), model=ai.used_model())
         for a in proposed:
             decision = str(a.get("decision", "")).lower()
             status = str(a.get("status", "")).lower()
@@ -187,26 +238,35 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
     vague = []
     for word in sorted(VAGUE, key=len, reverse=True):
         for h in _words(reply, [word]):
-            vague.append((h, VAGUE[word][1]))
+            if not any(x.start <= h.start < x.end for x, _, _ in vague):   # the longest phrase wins
+                vague.append((h, VAGUE[word][0], VAGUE[word][1]))
     for ans in found.values():
         if ans.decision == "style" and EXAMPLE.search(ans.quote):
             ans.status, ans.question = "answered", ""   # a named example to follow is a clear answer for the look
             continue
-        hit = next((q for h, q in vague if ans.start <= h.start and h.end <= ans.end), None)
+        hit = next((q for h, d, q in vague if ans.start <= h.start and h.end <= ans.end and d == ans.decision), None)
         if hit and ans.status in ("answered", "changed"):
             ans.status, ans.question = "unclear", hit
+        # the code's own answers are whole sentences: a part of it that is about another open decision is cut off
+        if ans.source == "code":
+            for h, d, _ in vague:
+                if d != ans.decision and d in asked and ans.start <= h.start < ans.end:
+                    _cut(reply, ans, h)
     # a vague word about a decision the reply otherwise leaves open ("make it look nice") still counts as an answer, an unclear one
-    for word in VAGUE:
-        d, q = VAGUE[word]
+    for h, d, q in vague:
         if d in asked and d not in found:
-            hits = _words(reply, [word])
-            if hits:
-                a, b = _sentence_span(reply, hits[0].start, hits[0].end)
-                if "#" in masked.text[a:b]:
-                    a, b = hits[0].start, hits[0].end
-                named = d == "style" and EXAMPLE.search(reply[a:b])
-                found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered" if named else "unclear",
-                                  value=reply[a:b], quote=reply[a:b], start=a, end=b, question="" if named else q)
+            sa, sb = _sentence_span(reply, h.start, h.end)
+            named = d == "style" and EXAMPLE.search(reply[sa:sb])   # "clean, like Theobroma": the example settles it
+            ca, cb = _clause(reply, h.start)
+            a, b = (sa, sb) if named else (max(sa, ca), min(sb, cb))   # else only the part that is about it
+            if "#" in masked.text[a:b]:
+                a, b = h.start, h.end
+            found[d] = Answer(decision=d, label=DECISIONS[d][0], status="answered" if named else "unclear",
+                              value=reply[a:b], quote=reply[a:b], start=a, end=b, question="" if named else q)
+    # a festival or a relative date is not a date yet, whatever the AI said ("Diwali se pehle chahiye")
+    dl = found.get("deadline")
+    if dl and dl.status in ("answered", "changed") and vague_date(dl.quote):
+        dl.status = "unclear"
     # half a domain-and-hosting answer is unclear, whatever the AI said, so the other half is asked
     h = found.get("hosting")
     if h and h.status in ("answered", "changed") and _hosting_half(h.quote):

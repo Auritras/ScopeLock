@@ -6,6 +6,7 @@ still runs on the code checks and says so.
 """
 import json
 import os
+import threading
 import time
 
 import httpx
@@ -15,6 +16,16 @@ from .knowledge import DECISIONS
 API_URL = os.getenv("AI_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/") + "/chat/completions"
 MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-120b")
 PROVIDER = os.getenv("AI_PROVIDER_NAME", "Groq")
+# The free plan gives each model its own daily allowance. When the main model's is used up, a smaller free model
+# reads instead, so a busy day still gets an AI reading rather than the code checks alone. "" turns this off.
+FALLBACK = os.getenv("AI_FALLBACK_MODEL", "openai/gpt-oss-20b").strip()
+_spent: dict[str, float] = {}   # model -> when its daily allowance ran out; tried again after 15 minutes
+_last = threading.local()
+
+
+def used_model() -> str:
+    """The model that answered the last call on this thread (the main one, or the fallback)."""
+    return getattr(_last, "model", MODEL)
 
 
 def api_key() -> str:
@@ -57,8 +68,10 @@ def _chat(system: str, user: str, key_name: str, *, post=None) -> list[dict]:
     key = api_key()
     if not key:
         raise AIError("No AI key is set, so only the code checks ran.")
+    models = [m for m in (MODEL, FALLBACK) if m and time.time() - _spent.get(m, 0) > 900] or [MODEL]
+    _last.model = models[0]
     payload = {
-        "model": MODEL,
+        "model": models[0],
         "temperature": 0,
         "response_format": {"type": "json_object"},
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -68,7 +81,12 @@ def _chat(system: str, user: str, key_name: str, *, post=None) -> list[dict]:
             data = post(payload)
         else:
             r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=25)
+            while r.status_code == 429 and "per day" in r.text and len(models) > 1:
+                _spent[models.pop(0)] = time.time()
+                payload["model"] = _last.model = models[0]
+                r = httpx.post(API_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=25)
             if r.status_code == 429 and "per day" in r.text:
+                _spent[payload["model"]] = time.time()
                 raise AIError("The AI's free allowance for today is used up, so only the code checks ran. "
                               "It refills through the day: try again later.")
             if r.status_code == 429:
@@ -130,3 +148,34 @@ def read_reply(masked_reply: str, decisions: list[str], *, post=None, settled: d
             + (f"Settled decision keys (only for \"changed\"):\n{done}\n\n" if done else "")
             + f"The client's reply:\n<<<\n{masked_reply}\n>>>")
     return _chat(REPLY_SYSTEM, user, "answers", post=post)
+
+
+HINGLISH_SYSTEM = """You rewrite a freelancer's questions to a client in Hinglish: Hindi written in Latin letters, mixed with
+everyday English words, the way Indian clients and freelancers text each other on WhatsApp. Polite (aap, not tum).
+
+Return JSON: {"questions": [{"i": <number given>, "text": "<the question in Hinglish>"}]}
+
+Rules:
+- One entry per question, with the same "i". Keep the meaning exactly: never add, drop or answer anything.
+- Words inside “curly quotes” are the client's own words: copy them exactly as they are, quotes included.
+- Keep numbers, amounts, dates, names, brands and websites unchanged. Keep common English work words (website, logo,
+  page, budget, deadline, domain, hosting, payment, delivery) in English.
+- Short and natural, like a real message. No Devanagari script.
+"""
+
+
+def hinglish(questions: list[str], *, post=None) -> list[str]:
+    """The questions rewritten in Hinglish, in the same order. Raises AIError if any is missing."""
+    user = "\n".join(f"{i}. {q}" for i, q in enumerate(questions))
+    items = _chat(HINGLISH_SYSTEM, user, "questions", post=post)
+    out = {}
+    for it in items:
+        try:
+            i, text = int(it.get("i")), str(it.get("text", "")).strip()
+        except (TypeError, ValueError):
+            continue
+        if 0 <= i < len(questions) and text and "#" not in text:
+            out[i] = text[:600]
+    if len(out) != len(questions):
+        raise AIError("The Hinglish version did not come back whole. Try again in a minute.")
+    return [out[i] for i in range(len(questions))]

@@ -8,11 +8,19 @@ import re
 from .knowledge import FEATURE_DETAILS
 
 
+# Short words that must stand alone: "cod" is cash on delivery, never the start of "code".
+_WHOLE = {"cod", "c.o.d"}
+
+
+def _word(w: str) -> str:
+    return r"\b" + re.escape(w) + (r"(?![\w.])" if w in _WHOLE else "")
+
+
 def says(words: list[str], text: str, skip: list[tuple[int, int]] = ()) -> bool:
     """Any of the words, from a word start ("orders" in "online orders", never "order" in "in order to"), outside
     the skipped spans (the sentences that answer other questions: "I can pay 20k" is about the budget)."""
     for w in words:
-        for m in re.finditer(r"\b" + re.escape(w), text, re.I):
+        for m in re.finditer(_word(w), text, re.I):
             if not any(a <= m.start() < b for a, b in skip):
                 return True
     return False
@@ -64,5 +72,5 @@ def question(quote: str, asks: list[str]) -> str:
 def first(name: str, text: str, skip: list[tuple[int, int]] = ()) -> int:
     """Where the text first answers a part of how the feature works, or -1."""
     hits = [m.start() for words, _ in FEATURE_DETAILS[name][1] for w in words
-            for m in re.finditer(r"\b" + re.escape(w), text, re.I) if not any(a <= m.start() < b for a, b in skip)]
+            for m in re.finditer(_word(w), text, re.I) if not any(a <= m.start() < b for a, b in skip)]
     return min(hits, default=-1)

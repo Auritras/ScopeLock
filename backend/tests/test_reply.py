@@ -215,3 +215,30 @@ def test_the_api_takes_what_is_settled():
     c = TestClient(app)
     r = c.post("/api/reply", json={"reply": "Fine.", "open": ["deadline"], "settled": {"budget": "50k"}})
     assert r.status_code == 200
+
+
+def test_cod_answers_how_customers_pay(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    q = "For “online orders”: should customers pay online or on delivery, is it delivery, pickup or both, and do you already sell on a platform?"
+    r = read_reply("Sirf delivery, COD chalega.", ["features"], about={"features": q})
+    f = by(r)["features"]
+    assert f.status == "unclear" and f.question.endswith("For “online orders”: do you already sell on a platform?")
+    from app.engine import features
+    assert not features.says(["cod"], "send me the code")
+
+
+def test_relative_and_festival_deadlines_stay_unclear():
+    r = read_reply("Diwali se pehle chahiye.", ["deadline"], post=fake_ai([
+        {"decision": "deadline", "status": "answered", "value": "Before Diwali", "quote": "Diwali se pehle chahiye"}]))
+    assert by(r)["deadline"].status == "unclear"
+    r = read_reply("Next month is fine.", ["deadline"], post=fake_ai([
+        {"decision": "deadline", "status": "answered", "value": "Next month", "quote": "Next month is fine"}]))
+    assert by(r)["deadline"].status == "unclear" and "Which exact date" in by(r)["deadline"].question
+
+
+def test_a_look_word_inside_the_content_answer_opens_the_look(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = read_reply("Photos main khud dunga, kuch acha sa design bana do.", ["content", "style"])
+    a = by(r)
+    assert a["content"].status == "answered" and "design" not in a["content"].quote
+    assert a["style"].status == "unclear" and "acha sa" in a["style"].quote and "Photos" not in a["style"].quote
