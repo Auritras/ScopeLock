@@ -61,6 +61,11 @@ test('terms are the settled answers word for word; an open one is To be confirme
   assert.equal(by.budget, undefined) // the budget is checked against the total, not written in as a term
 })
 
+test('an answer from a voice note or screenshot says so', () => {
+  const f = { ...field('deadline', '25 October', [], ['Launch before Diwali', 'live by the 25th of October']), vias: ['reply', 'voice note'] }
+  assert.deepEqual(termsOf([f])[0].sources[0], { from: 'voice note', quote: 'live by the 25th of October' })
+})
+
 test('a term settled by a later reply cites that reply first, not the first vague answer', () => {
   const [t] = termsOf([field('deadline', '25 October', [], ['Launch before Diwali', 'Need it live by 25 October'])])
   assert.equal(t.sources[0].quote, 'Need it live by 25 October')

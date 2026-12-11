@@ -45,6 +45,18 @@ The model reads; code decides.
    proposes an answer per decision with the client's exact words, and code drops any quote that is not in the reply,
    marks vague answers unclear and asks them back quoting the client. Each answer lands in the brief, labelled
    "from the client's reply".
+
+   Clients often answer with a **voice note** or a **chat screenshot** instead. Add one (button, drag and drop, or
+   paste a screenshot) and it becomes text in the reply box first, for you to check and correct:
+   - a voice note goes to `POST /api/transcribe`, which sends it to Whisper (`whisper-large-v3-turbo`) on Groq's free
+     plan with a Hinglish hint ("budget", "hazaar", "lakh") and returns the text and the length. The recording plays
+     back next to the text. A silent note is not turned into "Thank you." (Whisper's habit on silence): it is refused.
+   - a screenshot is read **in the browser** by Tesseract.js, so the picture is never uploaded. Only the client's
+     messages are kept, the bubbles at the left edge, and yours (on the right), the times and the header are left
+     out (`frontend/src/ocr.js`). Hindi script can be read too, on request.
+
+   Every answer then says where it came from, in the brief, the reply round and the quote: "from the client's voice
+   note", "from the client's screenshot" or "from the client's reply". The quote is always from the text you checked.
 4. **Repeat until every decision is settled** and the brief says it is ready. Print it or save it as a PDF: every
    agreed line quotes the client, anything still open says "To be confirmed", and it ends with sign-off lines for
    the client and the freelancer.
@@ -56,7 +68,8 @@ The model reads; code decides.
    lines. With decisions still open it is marked as a draft and those terms read "To be confirmed". It is worked out in
    the browser (`frontend/src/quote.js`), with no AI and no server.
 
-Every sample request comes with two client replies, so the whole loop can be tried in a few clicks, or watched in
+Every sample request comes with two client replies, so the whole loop can be tried in a few clicks (the bakery's
+second reply can also be tried as a voice note or a screenshot, from `frontend/public/samples/`), or watched in
 about a minute with **Watch the whole loop**: a guided tour that reviews the bakery request, reads both replies on
 the real server and ends on the updated brief. A refresh keeps
 the review, every edit and every reply round (in that browser tab only).
@@ -122,6 +135,8 @@ paces requests for the free plan and reports how many reviews actually used the 
 Nothing pasted is stored on the server. The last few reviews are kept in the browser's local storage so they can be reopened, and the first screen has a Clear all button. Emails and phone numbers are masked before the AI reads the text (the request and every
 reply), and the AI provider receives only that text. A client link holds the agreed points and the questions inside
 the link itself, never the request, and the client's answers leave their browser only when they send them.
+A screenshot is read on your own device and never uploaded. A voice note is sent once to Groq to be turned into
+text and is not kept by ScopeLock.
 
 ## Repository layout
 
@@ -130,6 +145,7 @@ backend/   FastAPI service
   app/engine/  text.py (masking, quotes)  knowledge.py (types, decisions, vague words)
                checks.py (code checks)    ai.py (AI reading)    review.py (the pipeline)
                reply.py (the client's reply, read against the open decisions)
+               voice.py (voice notes to text, with Whisper)
   evals/       cases.json (sample requests)  run.py (scorer)
   tests/       API, pipeline and reliability-gate tests
 frontend/  React + Vite + Tailwind CSS

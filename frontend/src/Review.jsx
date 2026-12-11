@@ -85,7 +85,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   // A reply settles open fields in the client's words; what is still vague or unanswered becomes the next questions.
   // `replace`: the last reply read again (with the AI, after a busy moment): it starts from the brief as it was before
   // that reply, so nothing is applied twice.
-  const applyReply = (reply, raw, replace = false) => {
+  // `via`: a voice note or screenshot the reply came from, so each answer says so.
+  const applyReply = (reply, raw, via = null, replace = false) => {
     const base = replace && rounds.at(-1)?.before ? rounds.at(-1).before : { fields, questions }
     // A question the reply did not touch is asked again as it was put before ("For 'online orders': …", or as you
     // reworded it), not in the generic wording the server falls back to.
@@ -102,17 +103,18 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
       const a = by[f.decision]
       if (!moves(f)) return f
       const replies = [...f.replies, a.quote]
+      const vias = [...(f.vias || f.replies.map(() => 'reply')), via?.kind || 'reply']
       const was = a.was ? f.value.trim() || a.was : f.was
-      if (a.status === 'answered' || a.status === 'changed') return { ...f, value: a.value, status: 'confirmed', replies, was }
-      return { ...f, value: '', status: 'unclear', replies, was }
+      if (a.status === 'answered' || a.status === 'changed') return { ...f, value: a.value, status: 'confirmed', replies, vias, was }
+      return { ...f, value: '', status: 'unclear', replies, vias, was }
     }))
     setQuestions(result.followups)
     setAsked(new Set(result.followups.map((_, i) => i)))
-    const round = { reply, result, before: { fields: base.fields, questions: base.questions } }
+    const round = { reply, result, via, before: { fields: base.fields, questions: base.questions } }
     setRounds((rs) => (replace ? [...rs.slice(0, -1), round] : [...rs, round]))
     setAutoReply(null) // a tour's reply is read once, never again on the next visit to the tab
     const left = result.answers.length - result.settled
-    say(`Reply read${result.ai?.used ? '' : ' with the code checks only'}: ${result.settled} settled${left ? `, ${left} still open` : ', nothing left open'}`)
+    say(`${via ? `The ${via.kind} read` : 'Reply read'}${result.ai?.used ? '' : ' with the code checks only'}: ${result.settled} settled${left ? `, ${left} still open` : ', nothing left open'}`)
   }
   // Read the last reply again, against the brief as it was before it.
   const rereadLast = async () => {
@@ -123,7 +125,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
       Object.fromEntries(last.before.questions.map((q) => [q.decision, q.text])),
       Object.fromEntries(base.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()])))
     result.answers = toJs(last.reply, result.answers)
-    applyReply(last.reply, result, true)
+    applyReply(last.reply, result, last.via, true)
   }
 
   // The guided tour ("Watch the whole loop"): each step shows one part of the loop, then moves on by itself. The
@@ -327,7 +329,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
                 onCopy={() => copied(copyText(message))} />
             )}
             {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))}
-              settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} onReread={rereadLast} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
+              settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} onReread={rereadLast} samples={SAMPLES.find((s) => s.text === text)?.replies} media={SAMPLES.find((s) => s.text === text)?.media} auto={autoReply} />}
             {tab === 'quote' && <Quote title={title} quote={quote} q={q} setQ={setQ} open={needed.length - decided} openLabels={open.map((f) => f.label)}
               name={name} say={say} onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />}
           </div>
@@ -408,7 +410,7 @@ function PrintBrief({ on, title, label, fields, checklist, questions, text, roun
               <td className="py-2">
                 {f.value.trim() ? <span className="font-medium">{f.value.trim()}</span> : <span className="font-mono text-pen-deep">To be confirmed</span>}
                 {f.was && f.was !== f.value.trim() && <span className="block text-xs text-muted">Changed by the client. Before: <s>{f.was}</s></span>}
-                {[...f.sources.map((s) => ['request', s]), ...f.replies.map((s) => ['reply', s])].map(([from, s], i) => (
+                {[...f.sources.map((s) => ['request', s]), ...f.replies.map((s, j) => [f.vias?.[j] || 'reply', s])].map(([from, s], i) => (
                   <span key={i} className="block font-mono text-xs text-muted">Client’s {from}: “{s}”{f.value.trim() ? '' : ', not settled yet'}</span>
                 ))}
               </td>
@@ -656,7 +658,7 @@ function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, op
               {f.was && f.was !== f.value.trim() && <p className="mt-1 text-xs text-muted">Changed by the client. Before: <Was>{f.was}</Was></p>}
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
               {f.replies.length > 0 && (f.value.trim()
-                ? <p className="mt-1 font-mono text-xs text-green">From the client’s reply: {f.replies.map((s) => `“${s}”`).join(', ')}</p>
+                ? f.replies.map((s, j) => <p key={j} className="mt-1 font-mono text-xs text-green">From the client’s {f.vias?.[j] || 'reply'}: “{s}”</p>)
                 : <p className="mt-1 font-mono text-xs text-ochre">The client replied {f.replies.map((s) => `“${s}”`).join(', ')}: not settled yet</p>)}
             </div>
           )

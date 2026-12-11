@@ -9,6 +9,7 @@ import time
 from contextlib import asynccontextmanager
 from collections import defaultdict, deque
 from pathlib import Path
+from urllib.parse import unquote
 
 
 def _load_env_file() -> None:
@@ -27,11 +28,12 @@ def _load_env_file() -> None:
 _load_env_file()
 
 from fastapi import FastAPI, HTTPException, Request  # noqa: E402
+from fastapi.concurrency import run_in_threadpool  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from . import samples  # noqa: E402
-from .engine import ai  # noqa: E402
+from .engine import ai, voice  # noqa: E402
 
 MAX_CHARS = 8000
 
@@ -52,7 +54,7 @@ origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173")
 # The website on Vercel (its production address and its preview links), plus anything listed in CORS_ORIGINS.
 origin_regex = os.getenv("CORS_ORIGIN_REGEX", r"https://scope-lock(-[a-z0-9-]+)?\.vercel\.app")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_origin_regex=origin_regex,
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-File-Name"])
 
 
 class ReviewIn(BaseModel):
@@ -134,3 +136,20 @@ def post_hinglish(body: HinglishIn, request: Request):
     except ai.AIError as e:
         # not 503: the website reads that as the server waking up, and would keep asking
         raise HTTPException(424, str(e).replace(", so only the code checks ran", "")) from e
+
+
+@app.post("/api/transcribe")
+async def post_transcribe(request: Request):
+    """A client's voice note as text (Whisper on Groq). The audio comes as the raw request body, its file name in the
+    X-File-Name header; it is passed on to Groq and never stored. The text is shown to the user to check before the
+    reply is read, so it is the text, not the audio, that every quote is checked against."""
+    size = int(request.headers.get("content-length") or 0)
+    if size > voice.MAX_BYTES:
+        raise HTTPException(413, "That voice note is too long to read here (over 8 MB). Send a shorter one.")
+    _limit(_visitor(request))
+    audio = await request.body()
+    name = unquote(request.headers.get("x-file-name", "voice-note.ogg"))[:200]
+    try:
+        return await run_in_threadpool(voice.transcribe, audio, name)
+    except ai.AIError as e:
+        raise HTTPException(424, str(e)) from e

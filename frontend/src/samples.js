@@ -9,6 +9,8 @@ export const SAMPLES = [
       'Hi! Home, menu, about and contact pages. Budget around 20k. Launch before Diwali please. Domain we already have (bakery.in). Two rounds of changes is fine.',
       'Budget is ₹22,000 max. Need it live by 25 October. For the look, something like the Theobroma website. It is done when I approve the final pages on my phone. Orders are pickup only, paid by UPI, on our own site. Please set up the hosting for bakery.in too.',
     ],
+    // The second reply the way clients really send it: as a voice note, or as a chat screenshot.
+    media: { voice: '/samples/bakery-voice-note.ogg', screenshot: '/samples/bakery-chat-screenshot.png' },
   },
   {
     label: 'Gym app',

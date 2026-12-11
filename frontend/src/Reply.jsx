@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { PenButton } from './Buttons.jsx'
-import { readReply, toJs } from './lib.js'
+import { readReply, toJs, transcribe } from './lib.js'
+import { readScreenshot } from './ocr.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 
 const KIND = {
@@ -12,7 +13,7 @@ const KIND = {
 
 // The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
 // with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
-export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, onReread, samples = [], auto = null }) {
+export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, onReread, samples = [], media = null, auto = null }) {
   // The sample client's next reply is offered only while every reply so far was the sample's own: after a reply
   // you wrote yourself, "the sample client's second reply" would make no sense.
   const onSample = rounds.every((r, i) => r.reply === samples[i]?.trim())
@@ -24,6 +25,51 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
   const [retry, setRetry] = useState(false) // waiting to ask the busy AI once more
   const running = useRef(null)
   const reading = useRef(false)
+  // Clients answer with voice notes and screenshots too. Either is turned into text in the box, and `via` keeps where
+  // it came from, so the user can check the text against the recording or the picture before it is read.
+  const [via, setVia] = useState(null)
+  const [converting, setConverting] = useState('') // what is happening while a file becomes text
+  const [dragging, setDragging] = useState(false)
+  const put = (text) => setDraft((d) => (d.trim() ? `${d.trim()}\n${text}` : text))
+  const drop = () => { if (via?.url) URL.revokeObjectURL(via.url); setVia(null) }
+  const addFile = async (file, { hindi = false, replace = false } = {}) => {
+    if (!file || busy || converting) return
+    setError('')
+    const image = file.type.startsWith('image/')
+    const audio = /^(audio|video)\//.test(file.type) || /\.(opus|ogg|oga|m4a|mp3|mp4|wav|webm|flac)$/i.test(file.name)
+    if (!image && !audio) return setError('That file is not a voice note or a picture. Add an audio file or a screenshot.')
+    const url = URL.createObjectURL(file)
+    try {
+      if (audio) {
+        setConverting('Turning the voice note into text…')
+        const r = await transcribe(file, undefined, (sec) => setConverting(`Waking the server: ${sec}s…`))
+        drop(); put(r.text)
+        setVia({ kind: 'voice note', url, seconds: r.seconds })
+      } else {
+        setConverting('Reading the screenshot on this device…')
+        const r = await readScreenshot(file, { hindi, onProgress: (pc) => setConverting(pc == null
+          ? 'Getting the reader ready (the first time takes a few seconds)…' : `Reading the screenshot on this device: ${pc}%`) })
+        if (!r.client.length) {
+          throw new Error(r.mine.length
+            ? 'Only your own messages (on the right) were found in this screenshot. ScopeLock quotes only the client, so there is nothing to read.'
+            : 'No text was found in that picture.')
+        }
+        drop()
+        if (replace) setDraft(r.client.join('\n'))
+        else put(r.client.join('\n'))
+        setVia({ kind: 'screenshot', url, file, mine: r.mine, hindi })
+      }
+    } catch (e) {
+      URL.revokeObjectURL(url)
+      setError(e.message)
+    } finally {
+      setConverting('')
+    }
+  }
+  const tryMedia = async (src) => {
+    const blob = await fetch(src).then((r) => r.blob())
+    addFile(new File([blob], src.split('/').pop(), { type: blob.type }))
+  }
 
   const run = async (value = draft) => {
     const t = value.trim()
@@ -50,8 +96,9 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
         }
       }
       result.answers = toJs(t, result.answers)
-      onResult(t, result)
+      onResult(t, result, via ? { kind: via.kind, seconds: via.seconds } : null)
       setDraft('')
+      drop()
     } catch (e) {
       if (e.name !== 'AbortError') setError(e.message)
     } finally {
@@ -92,22 +139,47 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
           {/* Hidden, not removed, once there is text in the box: its space stays, so nothing below jumps under the
               pointer on the way to "Read the reply". */}
           {sample && (
-            <button type="button" onClick={() => setDraft(sample)} tabIndex={draft ? -1 : 0}
-              className={`mb-3 flex w-full items-center gap-3 rounded-lg border border-dashed border-pen/50 bg-pen-soft/40 px-4 py-3 text-left text-sm transition-opacity hover:border-pen ${draft ? 'invisible opacity-0' : ''}`}>
+            <div className={`mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-dashed border-pen/50 bg-pen-soft/40 px-4 py-3 text-sm transition-opacity ${draft || converting ? 'invisible opacity-0' : ''}`}>
               <span className="font-semibold text-pen-deep">Trying a sample?</span>
-              <span className="text-ink">Fill in the sample client’s {rounds.length ? 'second ' : ''}reply</span>
-            </button>
+              <button type="button" onClick={() => setDraft(sample)} tabIndex={draft ? -1 : 0} className="text-left text-ink underline decoration-pen/40 underline-offset-2 hover:decoration-pen">
+                Fill in the sample client’s {rounds.length ? 'second ' : ''}reply
+              </button>
+              {media && rounds.length === 1 && <>
+                <span className="text-muted">or try it as</span>
+                <button type="button" onClick={() => tryMedia(media.voice)} tabIndex={draft ? -1 : 0} className="rounded-full border border-pen/40 bg-paper px-3 py-1 font-semibold text-pen-deep hover:border-pen">a voice note</button>
+                <button type="button" onClick={() => tryMedia(media.screenshot)} tabIndex={draft ? -1 : 0} className="rounded-full border border-pen/40 bg-paper px-3 py-1 font-semibold text-pen-deep hover:border-pen">a screenshot</button>
+              </>}
+            </div>
           )}
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+            <label className={`cursor-pointer rounded-lg border border-green/30 px-3 py-1.5 font-semibold text-green hover:bg-green-soft focus-within:ring-2 focus-within:ring-green ${busy || converting ? 'pointer-events-none opacity-50' : ''}`}>
+              + Voice note
+              <input type="file" accept="audio/*,.opus,.ogg,.m4a" className="sr-only" disabled={busy || Boolean(converting)}
+                onChange={(e) => { addFile(e.target.files[0]); e.target.value = '' }} />
+            </label>
+            <label className={`cursor-pointer rounded-lg border border-green/30 px-3 py-1.5 font-semibold text-green hover:bg-green-soft focus-within:ring-2 focus-within:ring-green ${busy || converting ? 'pointer-events-none opacity-50' : ''}`}>
+              + Screenshot
+              <input type="file" accept="image/*" className="sr-only" disabled={busy || Boolean(converting)}
+                onChange={(e) => { addFile(e.target.files[0]); e.target.value = '' }} />
+            </label>
+            <span className="text-muted">or drop one on the box, or paste a screenshot</span>
+          </div>
+          {converting && <p className="mb-2 text-sm text-green" role="status">{converting}</p>}
+          {via && <Via via={via} onRemove={() => { setDraft(''); drop() }} onHindi={() => addFile(via.file, { hindi: true, replace: true })} />}
           <label htmlFor="reply" className="sr-only">The client’s reply</label>
-          <div className="sheet rounded-xl border border-line">
-            <textarea id="reply" value={draft} disabled={busy} spellCheck={false}
-              onChange={(e) => { setDraft(e.target.value); setError('') }}
+          <div className={`sheet rounded-xl border ${dragging ? 'border-2 border-dashed border-green' : 'border-line'}`}
+            onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true) } }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => { setDragging(false); if (e.dataTransfer.files[0]) { e.preventDefault(); addFile(e.dataTransfer.files[0]) } }}>
+            <textarea id="reply" value={draft} disabled={busy || Boolean(converting)} spellCheck={false}
+              onPaste={(e) => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); addFile(f) } }}
+              onChange={(e) => { setDraft(e.target.value); setError(''); if (!e.target.value.trim()) drop() }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Hi! Home, menu and contact pages. Budget around 20k. Need it before Diwali…"
               className="block min-h-36 w-full resize-y bg-transparent py-[7px] pl-14 pr-5 font-mono text-[16px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <PenButton disabled={busy} className="px-5 py-2.5 text-sm">{busy ? 'Reading the reply…' : 'Read the reply'}</PenButton>
+            <PenButton disabled={busy || Boolean(converting)} className="px-5 py-2.5 text-sm">{busy ? 'Reading the reply…' : 'Read the reply'}</PenButton>
             <span className="text-sm text-muted">Checks it against the {open.length} open {open.length === 1 ? 'decision' : 'decisions'}, and notices a changed answer</span>
           </div>
           {busy && waiting > 0 && !retry && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…</p>}
@@ -133,6 +205,42 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
   )
 }
 
+// Where the text in the box came from, beside it to check against: the recording, or the picture.
+function Via({ via, onRemove, onHindi }) {
+  const m = Math.floor((via.seconds || 0) / 60)
+  const len = via.seconds ? ` (${m}:${String(via.seconds % 60).padStart(2, '0')})` : ''
+  return (
+    <div className="mb-3 rounded-xl border border-green/25 bg-paper p-4 text-sm">
+      <div className="flex flex-wrap items-start gap-4">
+        {via.kind === 'screenshot' && (
+          <a href={via.url} target="_blank" rel="noreferrer" className="shrink-0" title="Open the screenshot">
+            <img src={via.url} alt="The client’s screenshot" className="max-h-56 w-auto max-w-36 rounded border border-line object-contain" />
+          </a>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-green">{via.kind === 'voice note' ? `From a voice note${len}, turned into text by Whisper` : 'From a screenshot, read on this device'}</p>
+          <p className="mt-1 text-muted">
+            {via.kind === 'voice note'
+              ? 'Play it back and correct any word it misheard before reading: ScopeLock quotes this text, not the recording.'
+              : <>The picture was not uploaded. Only the client’s messages (on the left) were kept{via.mine.length ? <>; {via.mine.length} of yours {via.mine.length === 1 ? 'was' : 'were'} left out</> : ''}. Check names and amounts against the picture before reading.</>}
+          </p>
+          {via.kind === 'voice note' && <audio controls src={via.url} className="mt-2 h-9 w-full max-w-md" />}
+          {via.kind === 'screenshot' && via.mine.length > 0 && (
+            <details className="mt-1 text-muted"><summary className="cursor-pointer">Your messages that were left out</summary>
+              <ul className="mt-1 list-disc pl-5">{via.mine.map((t, i) => <li key={i}>{t}</li>)}</ul></details>
+          )}
+          <div className="mt-2 flex flex-wrap gap-3">
+            {via.kind === 'screenshot' && !via.hindi && (
+              <button type="button" onClick={onHindi} className="font-semibold text-green underline underline-offset-2">Read Hindi script too (देवनागरी)</button>
+            )}
+            <button type="button" onClick={onRemove} className="font-semibold text-muted underline underline-offset-2 hover:text-pen-deep">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // An answer the client has since changed, struck through in red pen.
 export function Was({ children }) {
   return <s className="decoration-pen decoration-2 text-muted"><span className="sr-only">was </span>{children}</s>
@@ -149,6 +257,7 @@ function Round({ n, round, onReread }) {
     <section className="mt-10 border-t-2 border-green pt-5" aria-label={`Reply ${n}`}>
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h4 className="font-display text-xl text-green">Reply {n}</h4>
+        {round.via && <span className="rounded-full border border-green/30 px-2.5 py-0.5 text-xs font-semibold text-green">from a {round.via.kind}</span>}
         <span className="text-sm text-muted">
           {groups[0][1].length > 0 && `${groups[0][1].length} changed · `}
           {round.result.settled} settled · {groups[2][1].length} still unclear · {groups[3][1].length} not answered

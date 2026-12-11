@@ -18,15 +18,18 @@ export const reviewRequest = (text, signal, onWaiting) => post('/api/review', { 
 // is asked for just the rest.
 export const readReply = (reply, open, about, settled, signal, onWaiting) => post('/api/reply', { reply, open, about, settled }, signal, onWaiting)
 export const toHinglish = (questions, signal) => post('/api/hinglish', { questions }, signal)
+// A voice note as text (Whisper, on the server, which holds the key). The audio goes as it is, not as JSON.
+export const transcribe = (file, signal, onWaiting) => post('/api/transcribe', file, signal, onWaiting,
+  { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name || 'voice-note.ogg') })
 
-async function post(path, payload, signal, onWaiting = () => {}) {
+async function post(path, payload, signal, onWaiting = () => {}, raw = null) {
   const started = Date.now()
   let r
   for (let attempt = 0; ; attempt++) {
     r = await fetch(`${API}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers: raw || { 'Content-Type': 'application/json' },
+      body: raw ? payload : JSON.stringify(payload),
       signal,
     }).catch((e) => (e.name === 'AbortError' ? Promise.reject(e) : null))
     const waking = !r || [502, 503, 504].includes(r.status)

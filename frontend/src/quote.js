@@ -38,7 +38,7 @@ export function countOf(decision, value) {
 
 const keyOf = (decision, text) => `${decision}:${text.toLowerCase().replace(/\s+/g, ' ').trim()}`
 // Where the client said it, the latest first: the reply that settled an answer, before the request that only raised it.
-const sourcesOf = (f) => [...(f.replies || []).map((q) => ({ from: 'reply', quote: q })).reverse(), ...(f.sources || []).map((q) => ({ from: 'request', quote: q }))]
+const sourcesOf = (f) => [...(f.replies || []).map((q, i) => ({ from: f.vias?.[i] || 'reply', quote: q })).reverse(), ...(f.sources || []).map((q) => ({ from: 'request', quote: q }))]
 
 // The priced lines: one per settled scope decision (a list of features is one line per feature), then any checklist
 // item that is not already a line (one the user added). Pages and platforms are one line with a count.
