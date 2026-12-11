@@ -133,7 +133,7 @@ def review(text: str, *, post=None) -> Review:
                "masked": masked.count, "note": ""}
     try:
         proposed = ai.read_request(masked.text, needed, post=post)
-        ai_info.update(used=True, proposed=len(proposed), model=ai.used_model())
+        ai_info.update(used=True, proposed=len(proposed), model=ai.used_model(), fallback=ai.used_model() != ai.MODEL)
         seen = set()
         for p in proposed:
             status = str(p.get("status", "")).lower()

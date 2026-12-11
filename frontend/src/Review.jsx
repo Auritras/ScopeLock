@@ -62,6 +62,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [fresh, setFresh] = useState(() => new Set()) // decisions the last reply just moved (not saved)
   const [tour, setTour] = useState(null) // the guided tour: { step, of, say, done? }
   const [autoReply, setAutoReply] = useState(null)
+  const [focusQs, setFocusQs] = useState(null) // decisions whose questions to point at, from the scope map's key
   useEffect(() => {
     const state = { tab, fields, checklist, questions, asked: [...asked], rounds, tone, quote: q }
     sessionStorage.setItem('sl_state', JSON.stringify(state))
@@ -294,7 +295,9 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
           questions={sending.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
           onAsk={() => { setTab(rounds.length ? 'reply' : 'questions'); showTabs() }}
-          onQuote={() => { setTab('quote'); showTabs() }} />
+          onQuote={() => { setTab('quote'); showTabs() }}
+          onOpen={(ds) => { setFocusQs(new Set(ds)); setTab('questions') }}
+          ai={data.ai} />
         <section aria-labelledby="req-title" className="lg:sticky lg:top-6 lg:self-start">
           <h2 id="req-title" className="font-display text-2xl text-green">The request</h2>
           <p className="mt-1 text-sm text-muted">{data.project_label} · the client’s own words, marked up</p>
@@ -319,7 +322,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
             {tab === 'questions' && (
-              <Questions name={name} setName={setName} hi={tone === 'hinglish' ? { busy: hi.key !== hiKey, error: hi.key === hiKey ? hi.error : '' } : null} tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} filled={filled} message={message} onReply={() => setTab('reply')}
+              <Questions focus={focusQs} onSeen={setFocusQs} name={name} setName={setName} hi={tone === 'hinglish' ? { busy: hi.key !== hiKey, error: hi.key === hiKey ? hi.error : '' } : null} tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} filled={filled} message={message} onReply={() => setTab('reply')}
                 onLink={async (preview) => {
                   const url = await clientLink({
                     project: data.project_label,
@@ -466,7 +469,7 @@ function titleOf(value = '') {
 
 // The scope map: one block per decision this kind of project needs, coloured by where it stands. Clicking a block
 // opens that field in the brief.
-function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk, onQuote }) {
+function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk, onQuote, onOpen, ai }) {
   const left = fields.length - decided
   const state = (f) => (f.value.trim() ? (byYou(f) === 'added' ? 'yours' : 'confirmed') : f.status === 'unclear' ? 'unclear' : 'missing')
   const look = {
@@ -485,6 +488,7 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
               ? 'Every decision is settled. The brief is ready to quote on.'
               : <><span className="font-semibold text-green"><Count to={decided} /> of {fields.length} decisions settled.</span> {left} still open: ask before you quote.</>}
           </p>
+          <Trust ai={ai} yours={fields.filter((f) => state(f) === 'yours').length} />
         </div>
         {left === 0 && (
           <div className="flex flex-wrap items-center gap-4">
@@ -515,18 +519,44 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
         })}
       </ol>
       {/* What the three looks mean, with how many of each: hatched (unclear) and dashed (missing) are close at a glance. */}
-      {left > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Key to the scope map: decisions by status">
+      {/* The key doubles as the way in: open decisions go to their questions, settled ones to the brief. */}
+      {(left > 0 || fields.some((f) => state(f) === 'yours')) && (
+        <ul className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted" aria-label="Key to the scope map: decisions by status">
           <li className="font-semibold text-ink">Decisions:</li>
-          {['confirmed', 'yours', 'unclear', 'missing'].filter((s) => s !== 'yours' || fields.some((f) => state(f) === s)).map((s) => (
-            <li key={s} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className={`inline-block h-2.5 w-5 rounded-sm ${look[s]}`} />
-              {STATUS[s].label} <span className="tabular font-semibold text-ink">{fields.filter((f) => state(f) === s).length}</span>
-            </li>
-          ))}
+          {['confirmed', 'yours', 'unclear', 'missing'].filter((s) => s !== 'yours' || fields.some((f) => state(f) === s)).map((s) => {
+            const these = fields.filter((f) => state(f) === s)
+            const go = s === 'unclear' || s === 'missing' ? () => onOpen(these.map((f) => f.decision)) : () => onPick(these[0].decision)
+            return (
+              <li key={s}>
+                <button type="button" disabled={!these.length} onClick={go}
+                  aria-label={`${STATUS[s].label}: ${these.length}${!these.length ? '' : s === 'unclear' || s === 'missing' ? '. Show their questions' : '. Show in the brief'}`}
+                  className="flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-green-soft enabled:hover:text-ink disabled:cursor-default">
+                  <span aria-hidden="true" className={`inline-block h-2.5 w-5 rounded-sm ${look[s]}`} />
+                  {STATUS[s].label} <span className="tabular font-semibold text-ink">{these.length}</span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
+  )
+}
+
+// How far to trust this reading: who read it, what was checked, and what rests on the freelancer's word alone.
+function Trust({ ai, yours }) {
+  if (!ai) return null
+  const read = !ai.used
+    ? 'Read with the code checks only, which miss most vague words: read the request yourself before you rely on it.'
+    : ai.fallback
+      ? 'Read by the smaller backup AI (the main one is busy or used up for today), then checked: every point quotes the client. It misses more, so check the open points yourself.'
+      : 'Read by the AI, then checked: every point must quote the client’s own words, or it is dropped. It can still misread or miss a vague word.'
+  return (
+    <p className="mt-2 max-w-3xl text-sm text-muted">
+      {read}
+      {yours > 0 && <> {yours} {yours === 1 ? 'answer rests' : 'answers rest'} on your word alone: confirm {yours === 1 ? 'it' : 'them'} with the client.</>}
+      {' '}<a href="#/reliability" className="font-semibold text-green underline underline-offset-2 hover:text-pen-deep">How often is it right?</a>
+    </p>
   )
 }
 
@@ -743,7 +773,7 @@ function QrButton({ make }) {
   )
 }
 
-function Questions({ name, setName, hi, tone, setTone, subject, questions, setQuestions, asked, setAsked, filled, message, onCopy, onReply, onLink }) {
+function Questions({ focus, onSeen, name, setName, hi, tone, setTone, subject, questions, setQuestions, asked, setAsked, filled, message, onCopy, onReply, onLink }) {
   const toggle = (i) => setAsked((s) => {
     const n = new Set(s)
     if (n.has(i)) n.delete(i)
@@ -752,6 +782,14 @@ function Questions({ name, setName, hi, tone, setTone, subject, questions, setQu
   })
   // Questions can be reworded, reordered and added to. "Asked" follows each question when it moves.
   const [draft, setDraft] = useState('')
+  // Sent here from the scope map's key: bring the first of those questions into view, light them up once.
+  const list = useRef(null)
+  useEffect(() => {
+    if (!focus) return
+    list.current?.querySelector('[data-focus]')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    const t = setTimeout(() => onSeen(null), 2400)
+    return () => clearTimeout(t)
+  }, [focus, onSeen])
   const edit = (i, text) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, text } : q)))
   const move = (i, by) => {
     const j = i + by
@@ -776,9 +814,9 @@ function Questions({ name, setName, hi, tone, setTone, subject, questions, setQu
         <SwapButton onClick={onCopy} disabled={!message} done="Copied" className="ml-auto rounded-lg bg-pen px-4 py-2 text-sm font-semibold text-white shadow-[0_2px_0_#b8261a] disabled:opacity-40">Copy questions</SwapButton>
       </div>
       <p className="mt-2 text-sm text-muted">Most important first, one per open decision. Untick any you already know the answer to; click a question to reword it.</p>
-      <ol className="mt-5 grid gap-2">
-        {questions.map((q, i) => { const done = filled.has(q.decision); const on = asked.has(i) && !done; return (
-          <li key={q.id ?? i} className="q-row flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 focus-within:border-green/50 hover:border-green/40">
+      <ol ref={list} className="mt-5 grid gap-2">
+        {questions.map((q, i) => { const done = filled.has(q.decision); const on = asked.has(i) && !done; const lit = focus?.has(q.decision); return (
+          <li key={q.id ?? i} data-focus={lit || undefined} className={`q-row ${lit ? 'ring-2 ring-pen/70' : ''} flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 focus-within:border-green/50 hover:border-green/40`}>
             <input type="checkbox" checked={on} disabled={done} onChange={() => toggle(i)} aria-label={`Ask: ${q.text}`} className="mt-1.5 h-4 w-4 shrink-0 accent-[#0F372B]" />
             <span className="min-w-0 flex-1">
               <textarea rows={1} value={q.text} onChange={(e) => edit(i, e.target.value)} aria-label={`Question ${i + 1}`}
