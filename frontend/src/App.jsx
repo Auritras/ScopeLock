@@ -183,6 +183,10 @@ export default function App() {
       const list = addRecent(t, review)
       setRecent(list)
       setUndo(null)
+      // The request now lives in its review (and in Recent): the box is emptied, so a reload or the logo never brings
+      // it back to have the next request pasted onto it. "Edit the request" puts it back when wanted.
+      setText('')
+      pending.current = null
       swap(() => setResult({ text: t, review, id: list[0]?.id }))
       window.scrollTo({ top: 0 })
     } catch (e) {

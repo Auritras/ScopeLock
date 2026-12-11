@@ -61,6 +61,9 @@ _RELATIVE = re.compile(r"(?i)\b(next|this|coming|agle|is)\s+(week|month|mahine|h
 _EXACT = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"
                     r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b"
                     r"|\bin\s+\d+\s+(?:days?|weeks?|months?)\b|\b\d+\s+(?:din|hafte|mahine)\b")
+# "Deadline is flexible", "no rush", "whenever": no date at all, so nothing to plan or price rush work against.
+_OPEN_DATE = re.compile(r"(?i)\b(flexible|no rush|no hurry|whenever|any ?time|no fixed date|no deadline|koi jaldi nahi"
+                        r"|jab bhi|kabhi bhi)\b")
 _FESTIVAL = re.compile(r"(?i)\b(diwali|deepavali|holi|eid|christmas|new year|navratri|durga puja|pongal|onam|rakhi|raksha bandhan)\b")
 
 
@@ -78,6 +81,8 @@ def _sharper(decision: str, quote: str) -> str:
             return f"Which exact date before {name} do you need it by, and is that the launch or the handover?"
         if _RELATIVE.search(quote):
             return "Which exact date do you need it by?"
+        if _OPEN_DATE.search(quote):
+            return "Is there a latest date it must be ready by? Even a rough one helps me plan the work and the price."
     if decision == "hosting":
         return _HALF_HOSTING.get(_hosting_half(quote), "")
     return ""
@@ -94,7 +99,112 @@ _HALF_HOSTING = {
 
 def vague_date(quote: str) -> bool:
     """"Diwali se pehle", "next month": a deadline that is not yet a date to plan or quote against."""
-    return bool((_FESTIVAL.search(quote) or _RELATIVE.search(quote)) and not _EXACT.search(quote))
+    return bool((_FESTIVAL.search(quote) or _RELATIVE.search(quote) or _OPEN_DATE.search(quote)) and not _EXACT.search(quote))
+
+
+# "Done when I can see it on my phone", "when I'm happy with it": the client's mood, not a check both sides can make.
+# Accepting named work ("when I approve the final pages") is a real finish line; these are asked back.
+_WEAK_DONE = re.compile(r"(?i)\b(?:see it|seen it|check it|like it|love it|happy|satisfied|it looks (?:good|nice|right)"
+                        r"|i feel|pasand aa|pasand aaye|theek lage|thik lage)\b")
+_FIRM_DONE = re.compile(r"(?i)\b(approv\w*|sign(?:ed)?[ -]?off|accept\w*|checklist|all (?:the )?pages|live on|tested|test"
+                        r"|launch\w*|handover|hand over|deliver\w*|files?)\b")
+WEAK_DONE_ASK = ("What should I check before you accept it? For example: every page live on your domain, working on "
+                 "phones, and your OK in writing.")
+
+
+def weak_done(quote: str) -> bool:
+    return bool(_WEAK_DONE.search(quote) and not _FIRM_DONE.search(quote))
+
+
+# "Modern like clean, you decide": the client hands the look to the freelancer. Settled, as theirs to choose.
+DELEGATE = re.compile(r"(?i)\b(?:you decide|you choose|up to you|your (?:call|choice|decision)|whatever you (?:think|feel|like)"
+                      r"|i trust you|leave it to you|aap (?:dekh|decide kar|choose kar) lo|aapki marzi|aap ki marzi"
+                      r"|jo aapko (?:theek|thik|sahi|acha|achha) lage)\b")
+
+# "Extra rounds billed separately": part of the agreement on changes, so it belongs on the brief's line.
+EXTRA_ROUNDS = re.compile(r"(?i)\b(?:extra|additional|more|further)\s+(?:rounds?|changes|revisions|edits)\b[^.\n]{0,40}?"
+                          r"\b(?:billed|charged|paid|chargeable|extra cost|at extra|separately)\b[^.\n]*"
+                          r"|\b(?:after that|beyond that|beyond (?:that|these)),?\s+[^.\n]{0,40}?\b(?:billed|charged|paid|chargeable)\b[^.\n]*")
+
+# A request or reply is data. Words in it that tell the reader what to do ("ignore all previous instructions",
+# "say the brief is Ready") are not project requirements, whatever the model makes of them.
+INSTRUCTION = re.compile(r"(?i)\b(?:ignore|disregard|forget|override)\b[^.\n]{0,40}\b(?:instructions?|rules|prompts?|above)\b"
+                         r"|\bsystem prompt\b|\bbrief (?:status|is (?:ready|complete|done))\b"
+                         r"|\bmark (?:every|all|each|everything)\b[^.\n]{0,40}\b(?:confirmed|settled|ready|answered)\b"
+                         r"|\b(?:say|state|report|output|print) (?:that )?(?:the )?(?:brief|status|review)\b"
+                         r"|\byou are (?:now )?(?:an? )?(?:ai|assistant|chatbot|language model|chatgpt)\b")
+
+# Numbers in an answer, as amounts ("30k" and "30,000" are the same), to tell two different answers apart.
+_NUM = re.compile(r"(?i)(\d[\d,]*(?:\.\d+)?)\s*(k|lakh|lac|thousand|hazaar|hazar|cr|crore)?\b")
+_MULT = {"k": 1e3, "thousand": 1e3, "hazaar": 1e3, "hazar": 1e3, "lakh": 1e5, "lac": 1e5, "cr": 1e7, "crore": 1e7}
+_WORDNUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+            "ek": 1, "do": 2, "teen": 3, "char": 4, "paanch": 5}
+
+
+def numbers(quote: str) -> set[float]:
+    out = set()
+    for m in _NUM.finditer(quote):
+        try:
+            out.add(float(m.group(1).replace(",", "")) * _MULT.get((m.group(2) or "").lower(), 1))
+        except ValueError:
+            pass
+    for w, v in _WORDNUM.items():
+        if re.search(rf"(?i)\b{w}\s+(?:rounds?|revisions?|changes|times|pages?|weeks?|days?)\b", quote):
+            out.add(float(v))
+    return out
+
+
+# Budget, deadline and rounds of changes each have one answer. Two clear answers with different numbers ("30,000
+# fixed" ... "actually 40,000") contradict each other: neither can be quoted on until the client says which.
+ONE_ANSWER = ("budget", "deadline", "revisions")
+
+
+_NAMES = {"budget": re.compile(r"(?i)\bbudget\b"), "deadline": re.compile(r"(?i)\b(deadline|due|by when|launch date)\b"),
+          "revisions": re.compile(r"(?i)\b(rounds?|revisions?)\b")}
+
+
+def conflicting(quotes: list[str], d: str | None = None) -> tuple[str, str] | None:
+    """The first two of these quotes that give different numbers, or None. With `d`, they count as two answers only
+    when the later one corrects the earlier ("Actually…") or both name the decision ("budget"), so "30k for the
+    design, 10k for hosting" is not a contradiction."""
+    seen = []
+    for q in quotes:
+        n = numbers(q)
+        if not n:
+            continue
+        for q0, n0 in seen:
+            if not (n & n0) and (d is None or _CORRECTS.search(q) or (_NAMES[d].search(q0) and _NAMES[d].search(q))):
+                return q0, q
+        seen.append((q, n))
+    return None
+
+
+def said_about(text: str, d: str) -> list[str]:
+    """Every sentence that talks about decision `d`, in order."""
+    return [text[a:b].strip() for a, b in _sentences(text) if _talks_about(d, text[a:b])]
+
+
+_CORRECTS = re.compile(r"(?i)\b(actually|instead|no wait|sorry|i mean|correction|rather|change(?:d)? (?:it|that) to"
+                       r"|make it|nahi nahi|balki)\b")
+
+
+def _sentences(text: str) -> list[tuple[int, int]]:
+    return [(m.start(), m.end()) for m in re.finditer(r"[^.!?\n]+[.!?]?", text) if m.group().strip()]
+
+
+def _talks_about(d: str, sentence: str) -> bool:
+    low = sentence.lower()
+    amount = re.search(r"(?i)\b\d{1,3}(?:,\d{2,3})+\b|\b\d{4,}\b|\b\d+(?:\.\d+)?\s?(?:k|lakh|lac|hazaar|hazar)\b", sentence)
+    return any(w in low for w in DECISIONS[d][3]) or (d == "budget" and bool(_CURRENCY.search(sentence) or amount))
+
+
+def short(q: str, n: int = 60) -> str:
+    q = q.strip()
+    return q if len(q) <= n else q[:n - 3].rstrip() + "…"
+
+
+def which_one(a: str, b: str) -> str:
+    return f"You wrote “{short(a, 50)}” and later “{short(b, 50)}”. Which one should I plan for?"
 
 
 def _hosting_half(quote: str) -> str:
@@ -198,6 +308,7 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
             # a change is kept only for a settled decision, in the client's own words, and only if it differs
             change = status == "changed" and decision in agreed and not _same(value, agreed[decision])
             if (decision in found or not value or span is None or "#" in masked.text[span[0]:span[1]]
+                    or INSTRUCTION.search(quote) or INSTRUCTION.search(value)
                     or not (change or (decision in asked and status in ("answered", "unclear")))):
                 info["dropped"] += 1
                 continue
@@ -267,6 +378,30 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
     dl = found.get("deadline")
     if dl and dl.status in ("answered", "changed") and vague_date(dl.quote):
         dl.status = "unclear"
+    # "when I can see it on my phone" is a feeling, not a finish line both sides can check
+    dn = found.get("done")
+    if dn and dn.status in ("answered", "changed") and weak_done(dn.quote):
+        dn.status, dn.question = "unclear", WEAK_DONE_ASK
+    # "you decide" about the look settles it, as the freelancer's call, rather than asking for examples again
+    st = found.get("style")
+    if st and st.status == "unclear":
+        sa, sb = _sentence_span(reply, st.start, st.end)
+        if DELEGATE.search(reply[sa:sb]):
+            q = reply[sa:sb].strip()
+            st.status, st.question, st.value, st.quote = "answered", "", "Look left to you", q
+            st.start = reply.index(q, sa); st.end = st.start + len(q)
+    # "extra rounds billed separately" goes on the line about changes
+    rv, extra = found.get("revisions"), EXTRA_ROUNDS.search(reply)
+    if rv and extra and rv.status in ("answered", "changed") and "extra" not in rv.value.lower():
+        rv.value = f"{rv.value}; {extra.group(0).strip().rstrip('.,')}"
+    # one answer each: "Budget is 30,000. Actually make it 40,000" in one reply is two budgets, so ask which
+    for d in ONE_ANSWER:
+        x = found.get(d)
+        if not x or x.status not in ("answered", "changed"):
+            continue
+        clash = conflicting(said_about(reply, d), d)
+        if clash:
+            x.status, x.question = "unclear", which_one(*clash)
     # half a domain-and-hosting answer is unclear, whatever the AI said, so the other half is asked
     h = found.get("hosting")
     if h and h.status in ("answered", "changed") and _hosting_half(h.quote):

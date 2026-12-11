@@ -508,7 +508,8 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
       </ol>
       {/* What the three looks mean, with how many of each: hatched (unclear) and dashed (missing) are close at a glance. */}
       {left > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Key to the scope map">
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Key to the scope map: decisions by status">
+          <li className="font-semibold text-ink">Decisions:</li>
           {['confirmed', 'unclear', 'missing'].map((s) => (
             <li key={s} className="flex items-center gap-1.5">
               <span aria-hidden="true" className={`inline-block h-2.5 w-5 rounded-sm ${look[s]}`} />
@@ -578,7 +579,10 @@ function Points({ points, lit, setLit }) {
             </button>
           ))}
         </div>
-        <p className="mt-3 text-muted">Point at or tap an item to light up the words it comes from.</p>
+        <p className="mt-3 text-muted">
+          {points.length} points about {new Set(points.map((p) => p.decision)).size} decisions: a decision can rest on more than one
+          phrase, and the map above counts each decision once. Point at or tap an item to light up the words it comes from.
+        </p>
       </div>
       {from && (
         <button onClick={back} className="toast-in fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-green px-5 py-2.5 text-sm font-semibold text-bone shadow-lg lg:hidden">
