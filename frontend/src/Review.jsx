@@ -9,7 +9,8 @@ import { saveRecentState } from './recent.js'
 import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 import { PrintQuote, Quote } from './Quote.jsx'
-import { NEW_QUOTE, byYou, clientValue, quoteOf } from './quote.js'
+import { NEW_QUOTE, byYou, clientValue, quoteOf, usualRates } from './quote.js'
+import { changesOf, effectOf, keepEarlier, takeChange } from './changes.js'
 
 const TBC = 'To be confirmed'
 // The message to the client in three voices: [first message, after a reply], each [opening, sign-off].
@@ -258,6 +259,16 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     : ''
 
   const quote = quoteOf({ fields, checklist, q })
+  // The scope change radar: what the client changed after agreeing it, what each change does to the quote, and the
+  // freelancer's call on it. A kept change is measured as if it had been taken, so its effect still shows.
+  const changes = changesOf(rounds, q.changes).map((c) => ({
+    ...c, effect: effectOf(c, c.call === 'kept' ? takeChange(fields, c) : fields, checklist, q, usualRates()),
+  }))
+  const callChange = (c, call) => {
+    if (call === 'kept') setFields((fs) => keepEarlier(fs, c))
+    else if (c.call === 'kept') setFields((fs) => takeChange(fs, c))
+    setQ((x) => ({ ...x, changes: { ...x.changes, [c.id]: call } }))
+  }
 
   const markdown = () => [
     `# Project brief: ${data.project_label}`,
@@ -317,7 +328,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
-              <Brief fresh={fresh} fields={fields} setFields={setFields} onReopen={reopen} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
+              <Brief changes={changes.filter((c) => c.call === 'pending').length} onChanges={() => setTab('quote')} fresh={fresh} fields={fields} setFields={setFields} onReopen={reopen} checklist={checklist} setChecklist={setChecklist} open={needed.length - decided} say={say}
                 onCopy={() => copied(copyText(markdown()))}
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
@@ -338,7 +349,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
             )}
             {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))}
               settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} onReread={rereadLast} samples={SAMPLES.find((s) => s.text === text)?.replies} media={SAMPLES.find((s) => s.text === text)?.media} auto={autoReply} />}
-            {tab === 'quote' && <Quote title={title} quote={quote} q={q} setQ={setQ} open={needed.length - decided} openLabels={open.map((f) => f.label)}
+            {tab === 'quote' && <Quote changes={changes} onChange={callChange} title={title} quote={quote} q={q} setQ={setQ} open={needed.length - decided} openLabels={open.map((f) => f.label)}
               name={name} say={say} onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />}
           </div>
           <p className="mt-10 text-sm text-muted">
@@ -656,7 +667,7 @@ function Points({ points, lit, setLit }) {
   )
 }
 
-function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, open, onCopy, onDownload, say }) {
+function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checklist, setChecklist, open, onCopy, onDownload, say }) {
   const [shake, setShake] = useState(0)
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setShake((n) => n + 1) }, [open])
@@ -681,6 +692,12 @@ function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, op
           </SwapButton>
         </div>
       </div>
+      {changes > 0 && (
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-pen/40 bg-pen-soft/50 px-3 py-2 text-sm">
+          <span className="min-w-0 flex-1"><span className="font-semibold">The client changed {changes} agreed {changes === 1 ? 'answer' : 'answers'}.</span> Each change is in the brief already; see what it does to the price before you accept it.</span>
+          <button type="button" onClick={onChanges} className="shrink-0 font-semibold text-green underline underline-offset-2 hover:text-pen-deep">Review the {changes === 1 ? 'change' : 'changes'}</button>
+        </p>
+      )}
       <p className="mt-2 text-sm text-muted">Built only from what the client confirmed. Fill in an open field once the client answers, and it counts as decided, marked as added by you.</p>
       {open === 0 && fields.some((f) => byYou(f) === 'added') && (
         <p className="mt-2 rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm">
@@ -705,6 +722,7 @@ function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, op
                 className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${fresh.has(f.decision) ? 'just-settled' : ''} ${
                   f.value.trim() ? 'border-line bg-paper' : 'border-dashed border-pen/50 bg-transparent placeholder:font-mono placeholder:text-pen-deep'}`} />
               {f.was && f.was !== f.value.trim() && <p className="mt-1 text-xs text-muted">Changed by the client. Before: <Was>{f.was}</Was></p>}
+              {f.kept && <p className="mt-1 text-xs">You kept the earlier answer. The client asked for <span className="font-mono">{f.kept.value}</span> in their {f.kept.via}: “{f.kept.quote}”</p>}
               {mine === 'added' && <p className="mt-1 text-xs">Added by you: not in the client’s messages. It counts as decided, and the brief and quote say it came from you.</p>}
               {mine === 'edited' && <p className="mt-1 text-xs">Your wording. The client’s answer was: <span className="font-mono">{clientValue(f)}</span></p>}
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}

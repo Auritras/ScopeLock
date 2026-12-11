@@ -44,7 +44,10 @@ The model reads; code decides.
 ### The loop: from the first message to a quote
 
 1. **Paste the request.** Confirmed phrases are underlined, unclear ones circled in red pen, and every decision the
-   project needs but the client never mentioned is listed as missing. A scope map shows every decision at a glance.
+   project needs but the client never mentioned is listed as missing. A scope map shows every decision at a glance;
+   click a status in its key (Unclear 2, Missing 4) to go straight to those questions. One line under it says how far
+   to trust the reading: read by the AI, by the smaller backup AI, or by the code checks only, and how many answers
+   rest on your word alone. An answer you type in yourself is marked "Added by you", never as the client's words.
 2. **Send the questions,** reworded, reordered or added to as you like, as one message (friendly, formal or short, opened straight in WhatsApp or email) or as a **client link**: a page where the client sees what is agreed so far
    and answers each question in its own box (or taps "Not sure yet", and can add anything the questions missed), then sends the answers back from their own WhatsApp or email. The link
    carries everything after the `#`, which browsers never send to a server, so nothing is stored.
@@ -52,6 +55,12 @@ The model reads; code decides.
    proposes an answer per decision with the client's exact words, and code drops any quote that is not in the reply,
    marks vague answers unclear and asks them back quoting the client. Each answer lands in the brief, labelled
    "from the client's reply".
+
+   When a reply **changes something already agreed** ("actually make it 35k", "add an about page"), the change goes
+   into the brief with the old answer struck through, and the quote lists every change the client asked for, across
+   all their replies: before and after, their exact words, and what it does to the quote (the lines it changes, the
+   terms, and the price difference once lines are priced). Accept the change, or keep the earlier answer, which puts
+   it back in the brief and the quote (`frontend/src/changes.js`).
 
    Clients often answer with a **voice note** or a **chat screenshot** instead. Add one (button, drag and drop, or
    paste a screenshot) and it becomes text in the reply box first, for you to check and correct:

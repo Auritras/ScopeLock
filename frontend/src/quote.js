@@ -63,13 +63,16 @@ export function linesOf(fields, checklist = []) {
     const value = f?.value?.trim()
     if (!value) continue
     const parts = d === 'features' || d === 'other' || d === 'formats' ? value.split(/\s*;\s*/).filter(Boolean) : [value]
-    for (const part of parts) {
+    for (const raw of parts) {
+      // The brief may already say "Pages: home, menu": the label is written once.
+      const part = d === 'pages' || d === 'platforms' ? raw.replace(/^(pages|platforms)\s*:\s*/i, '') : raw
       const text = d === 'pages' ? `Pages: ${part}` : d === 'platforms' ? `Platforms: ${part}` : part
       lines.push({ key: keyOf(d, part), decision: d, text, qty: countOf(d, part), unit: UNIT[d] || '', sources: sourcesOf(f),
         ...(byYou(f) === 'added' && { mine: true }) })
     }
   }
-  const said = fields.map((f) => f.value.toLowerCase()).join(' | ')
+  // A checklist item that repeats an answer, now or before the client changed it, is not a line of the user's own.
+  const said = fields.flatMap((f) => [f.value, f.was || '', f.kept || '']).join(' | ').toLowerCase()
   for (const item of checklist) {
     if (said.includes(item.toLowerCase().trim())) continue
     lines.push({ key: keyOf('mine', item), decision: 'mine', text: item, qty: 1, unit: '', sources: [], mine: true })
@@ -145,7 +148,7 @@ export function quoteText({ title, lines, terms, sums, currency, advance, days, 
 
 // What the quote screen starts from, and the user's usual rate for each kind of line ("pages", "features"…),
 // kept in this browser for the next quote.
-export const NEW_QUOTE = { currency: '', advance: 50, days: 15, rate: {}, qty: {}, text: {}, removed: [], extra: [] }
+export const NEW_QUOTE = { currency: '', advance: 50, days: 15, rate: {}, qty: {}, text: {}, removed: [], extra: [], changes: {} }
 
 export const usualRates = () => JSON.parse(localStorage.getItem('sl_rates') || '{}')
 

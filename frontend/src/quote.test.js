@@ -152,3 +152,9 @@ test('a brief saved before this change keeps its client values', () => {
   assert.equal(byYou({ decision: 'budget', value: '20k', sources: [], replies: [] }), 'added')
 })
 
+test('a page list is labelled once, and an old answer in the checklist is not a line of your own', () => {
+  const pages = { decision: 'pages', value: 'Pages: home, classes, about, contact', was: 'Pages: home, classes, contact', sources: [], replies: ['x'] }
+  const lines = linesOf([pages], ['Pages: home, classes, contact', 'Logo files'])
+  assert.deepEqual(lines.map((l) => [l.text, l.qty, !!l.mine]), [['Pages: home, classes, about, contact', 4, false], ['Logo files', 1, true]])
+})
+

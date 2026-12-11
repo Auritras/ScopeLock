@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { SwapButton } from './Buttons.jsx'
 import { copyText } from './lib.js'
 import { CURRENCIES, TBC, money, quoteText, usualRates } from './quote.js'
+import { Was } from './Reply.jsx'
 
 const from = (s) => `Client’s ${s.from}: “${s.quote}”`
 
-export function Quote({ title, quote, q, setQ, open, openLabels, name, onAsk, say }) {
+export function Quote({ changes = [], onChange, title, quote, q, setQ, open, openLabels, name, onAsk, say }) {
   const { lines, terms, sums, currency, budget, budgetText } = quote
   const [draft, setDraft] = useState({ text: '', rate: '' })
   const set = (part, key, value) => setQ((x) => ({ ...x, [part]: { ...x[part], [key]: value } }))
@@ -59,6 +60,8 @@ export function Quote({ title, quote, q, setQ, open, openLabels, name, onAsk, sa
           <button onClick={onAsk} className="shrink-0 rounded-lg bg-green px-3.5 py-2 font-semibold text-bone hover:bg-green/90">Ask about them</button>
         </div>
       )}
+
+      {changes.length > 0 && <Changes changes={changes} currency={currency} onChange={onChange} />}
 
       <section className="mt-6" aria-labelledby="q-lines">
         <h4 id="q-lines" className="sr-only">Line items</h4>
@@ -237,3 +240,50 @@ export function PrintQuote({ on, title, label, quote, q, open, name }) {
     </article>
   )
 }
+
+// The scope change radar: each answer the client changed after agreeing it, newest first, with what it does to this
+// quote. The change is already in the brief; the freelancer accepts it or keeps the earlier answer.
+function Changes({ changes, currency, onChange }) {
+  const pending = changes.filter((c) => c.call === 'pending').length
+  const signed = (n) => `${n > 0 ? '+' : '−'}${money(Math.abs(n), currency)}`
+  return (
+    <section className="mt-6 rounded-xl border-2 border-pen/40 bg-paper px-4 py-4" aria-labelledby="q-changes">
+      <h4 id="q-changes" className="font-display text-xl text-green">Changes the client asked for</h4>
+      <p className="mt-1 text-sm text-muted">
+        {pending ? `${pending} to look at. ` : ''}Each change is already in the brief and this quote. Keep the earlier answer if you have not agreed to it.
+      </p>
+      <ol className="mt-3 grid gap-3">
+        {[...changes].reverse().map((c) => {
+          const e = c.effect
+          const effects = [
+            ...(e.added.length === 1 && e.removed.length === 1 ? [`Changes the line “${e.removed[0]}” to “${e.added[0]}”`]
+              : [...e.added.map((t) => `Adds “${t}”`), ...e.removed.map((t) => `Removes “${t}”`)]),
+            ...(e.terms ? [`${e.terms.label}: ${e.terms.from} → ${e.terms.to}`] : []),
+            ...(e.delta ? [`Total ${signed(e.delta)}`] : []),
+          ]
+          return (
+            <li key={c.id} className={`rounded-lg border border-line px-3 py-2.5 ${c.call === 'replaced' ? 'opacity-60' : 'bg-bone/40'}`}>
+              <p className="text-sm"><span className="font-semibold">{c.label}</span> <span className="text-muted">· reply {c.round}{c.via !== 'reply' ? ` (${c.via})` : ''}</span></p>
+              <p className="mt-0.5"><Was>{c.before}</Was> → {c.after ? <span className="font-medium">{c.after}</span> : <><span className="font-mono text-pen-deep">{TBC}</span> <span className="text-sm text-muted">(the client was vague)</span></>}</p>
+              {c.quote && <p className="mt-0.5 font-mono text-xs text-muted">Client’s words: “{c.quote}”</p>}
+              <p className="mt-1 text-sm">{effects.length ? effects.join(' · ') : 'No effect on the lines or the price.'}
+                {e.delta === 0 && (e.added.length > 0 || e.removed.length > 0) && <span className="text-muted"> Price the lines to see the difference.</span>}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                {c.call === 'replaced' && <span className="text-muted">Changed again in a later reply</span>}
+                {c.call === 'pending' && <>
+                  <button type="button" onClick={() => onChange(c, 'accepted')} className="rounded-lg bg-green px-3 py-1.5 font-semibold text-bone hover:bg-green/90">Accept the change</button>
+                  <button type="button" onClick={() => onChange(c, 'kept')} className="rounded-lg border border-green/30 px-3 py-1.5 font-semibold text-green hover:bg-green-soft">Keep the earlier answer</button>
+                </>}
+                {c.call === 'accepted' && <><span className="font-semibold text-green">Accepted</span>
+                  <button type="button" onClick={() => onChange(c, 'kept')} className="text-muted underline underline-offset-2 hover:text-ink">Keep the earlier answer instead</button></>}
+                {c.call === 'kept' && <><span className="font-semibold">You kept the earlier answer</span>
+                  <button type="button" onClick={() => onChange(c, 'accepted')} className="text-muted underline underline-offset-2 hover:text-ink">Accept the change after all</button></>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
