@@ -1,0 +1,124 @@
+// Run with `npm test` (Node's own test runner, nothing to install).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { countOf, linesOf, termsOf, parseMoney, money, priced, totals, quoteText, TBC } from './quote.js'
+
+const field = (decision, value, sources = [], replies = []) => ({ decision, label: decision, value, sources, replies })
+const bakery = [
+  field('deliverable', 'Website for bakery', ['site for my bakery']),
+  field('pages', 'Home, menu, about and contact', [], ['Home, menu, about and contact pages']),
+  field('features', 'Online ordering; Pickup only, paid by UPI', ['with online orders'], ['Orders are pickup only, paid by UPI']),
+  field('style', ''),
+  field('hosting', 'Set up hosting for bakery.in', [], ['Please set up the hosting for bakery.in too']),
+  field('deadline', '25 October', [], ['Need it live by 25 October']),
+  field('budget', '₹22,000 max', [], ['Budget is ₹22,000 max']),
+  field('content', 'Photos provided by nephew', ['My nephew will send photos']),
+  field('done', ''),
+  field('revisions', 'Two rounds of changes', [], ['Two rounds of changes is fine']),
+]
+
+test('counts what an answer names', () => {
+  assert.equal(countOf('pages', 'Home, menu, about and contact'), 4)
+  assert.equal(countOf('pages', '5 pages'), 5)
+  assert.equal(countOf('pages', 'home, products, contact'), 3)
+  assert.equal(countOf('concepts', 'Three concepts to start'), 3)
+  assert.equal(countOf('platforms', 'Android and iPhone'), 2)
+  assert.equal(countOf('volume', '12 posts a month'), 12)
+  assert.equal(countOf('features', 'Booking for 3 classes'), 1) // only countable kinds are counted
+  assert.equal(countOf('deliverable', 'Website for bakery'), 1)
+})
+
+test('lines come only from settled scope decisions, each with where the client said it', () => {
+  const lines = linesOf(bakery, ['Website for bakery', 'Online ordering'])
+  assert.deepEqual(lines.map((l) => l.text), ['Website for bakery', 'Pages: Home, menu, about and contact', 'Online ordering', 'Pickup only, paid by UPI'])
+  assert.equal(lines[1].qty, 4)
+  assert.equal(lines[1].unit, 'page')
+  assert.deepEqual(lines[1].sources, [{ from: 'reply', quote: 'Home, menu, about and contact pages' }])
+  assert.deepEqual(lines[2].sources, [{ from: 'reply', quote: 'Orders are pickup only, paid by UPI' }, { from: 'request', quote: 'with online orders' }])
+  assert.ok(lines.every((l) => !l.mine)) // checklist items already in the brief are not repeated
+})
+
+test('a checklist item the user added becomes a line marked as theirs', () => {
+  const lines = linesOf(bakery, ['Favicon and social preview image'])
+  assert.equal(lines.at(-1).text, 'Favicon and social preview image')
+  assert.equal(lines.at(-1).mine, true)
+  assert.deepEqual(lines.at(-1).sources, [])
+})
+
+test('an open scope decision is not priced: it is not a line at all', () => {
+  const lines = linesOf([field('deliverable', 'Logo'), field('formats', ''), field('concepts', '')])
+  assert.deepEqual(lines.map((l) => l.text), ['Logo'])
+})
+
+test('terms are the settled answers word for word; an open one is To be confirmed', () => {
+  const terms = termsOf(bakery)
+  const by = Object.fromEntries(terms.map((t) => [t.decision, t]))
+  assert.equal(by.deadline.value, '25 October')
+  assert.equal(by.deadline.label, 'Delivery by')
+  assert.equal(by.done.value, TBC)
+  assert.equal(by.done.open, true)
+  assert.equal(by.style.open, true)
+  assert.equal(by.budget, undefined) // the budget is checked against the total, not written in as a term
+})
+
+test('a term settled by a later reply cites that reply first, not the first vague answer', () => {
+  const [t] = termsOf([field('deadline', '25 October', [], ['Launch before Diwali', 'Need it live by 25 October'])])
+  assert.equal(t.sources[0].quote, 'Need it live by 25 October')
+})
+
+test('budgets in the ways clients write them', () => {
+  assert.deepEqual(parseMoney('₹22,000 max'), { amount: 22000, currency: '₹', cap: true })
+  assert.equal(parseMoney('around 20k').amount, 20000)
+  assert.equal(parseMoney('Hard budget ₹3,00,000').amount, 300000)
+  assert.equal(parseMoney('about 3 lakh').amount, 300000)
+  assert.equal(parseMoney('15 hazaar tak').amount, 15000)
+  assert.equal(parseMoney('15 hazaar tak').cap, true)
+  assert.deepEqual(parseMoney('$1,500'), { amount: 1500, currency: '$', cap: false })
+  assert.equal(parseMoney('5000, actually under 3000').amount, 3000)
+  assert.equal(parseMoney('2 rounds'), null)
+  assert.equal(parseMoney(''), null)
+})
+
+test('money is written the way it is read', () => {
+  assert.equal(money(300000), '₹3,00,000')
+  assert.equal(money(1500, '$'), '$1,500')
+})
+
+test('prices, counts, rewording and removal apply; a usual rate fills an unpriced line', () => {
+  const lines = linesOf(bakery)
+  const out = priced(lines, {
+    rate: { [lines[0].key]: 8000 },
+    qty: { [lines[1].key]: 5 },
+    text: { [lines[2].key]: 'Online ordering with a cart' },
+    removed: [lines[3].key],
+    extra: [{ key: 'x1', text: 'Logo touch-up', qty: 1, rate: 1500 }],
+  }, { pages: 1500 })
+  assert.deepEqual(out.map((l) => [l.text, l.qty, l.rate, l.amount]), [
+    ['Website for bakery', 1, 8000, 8000],
+    ['Pages: Home, menu, about and contact', 5, 1500, 7500],
+    ['Online ordering with a cart', 1, 0, 0],
+    ['Logo touch-up', 1, 1500, 1500],
+  ])
+  assert.equal(out.at(-1).mine, true)
+})
+
+test('totals, the advance, and the total against the budget', () => {
+  const lines = [{ amount: 8000 }, { amount: 7500 }, { amount: 0 }]
+  assert.deepEqual(totals(lines, { advance: 50, budget: { amount: 22000 } }), { total: 15500, unpriced: 1, advance: 7750, vs: -6500 })
+  assert.equal(totals(lines, { budget: { amount: 12000 } }).vs, 3500)
+  assert.equal(totals([], { budget: { amount: 12000 } }).vs, null) // nothing priced yet: no comparison
+})
+
+test('the quote as a message: priced lines, terms as agreed, what is still open, and a draft marker', () => {
+  const lines = priced(linesOf(bakery), {}, { deliverable: 8000, pages: 1500 })
+  const terms = termsOf(bakery)
+  const text = quoteText({ title: 'Website for bakery', lines, terms, sums: totals(lines, { advance: 50 }), currency: '₹', advance: 50, days: 15, name: 'Riya', open: 2 })
+  assert.match(text, /^Quote: Website for bakery \(draft: 2 points still to be confirmed\)/)
+  assert.match(text, /2\. Pages: Home, menu, about and contact: 4 × ₹1,500 = ₹6,000/)
+  assert.match(text, /3\. Online ordering: price to follow/)
+  assert.match(text, /Total: ₹14,000/)
+  assert.match(text, /Advance before work starts: 50% \(₹7,000\)/)
+  assert.match(text, /- Delivery by: 25 October/)
+  assert.match(text, /Still to confirm:\n- Look and feel\n- Accepted when/)
+  assert.match(text, /Riya$/)
+})

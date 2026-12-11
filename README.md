@@ -34,7 +34,7 @@ The model reads; code decides.
 - **No cold start:** a GitHub Actions job calls the API's health check every 10 minutes, so the free server stays awake and the first review is quick.
 - **Works without a mouse or a big screen:** a skip link, every point reachable by keyboard, arrow keys between tabs, Back returning from a review to the request box, and on a phone each point has "Show it in the request", which scrolls to the client's words and back.
 
-### The loop: from the first message to a brief you can quote on
+### The loop: from the first message to a quote
 
 1. **Paste the request.** Confirmed phrases are underlined, unclear ones circled in red pen, and every decision the
    project needs but the client never mentioned is listed as missing. A scope map shows every decision at a glance.
@@ -48,6 +48,13 @@ The model reads; code decides.
 4. **Repeat until every decision is settled** and the brief says it is ready. Print it or save it as a PDF: every
    agreed line quotes the client, anything still open says "To be confirmed", and it ends with sign-off lines for
    the client and the freelancer.
+5. **Make the quote.** Each settled part of the work becomes a line, with where the client said it ("Pages: Home,
+   menu, about, contact", 4 pages, from the client's reply). You add your prices, and your usual price for each
+   kind of line is remembered in the browser. The agreed deadline, rounds of changes and what counts as done are written
+   in as terms, word for word. The total is checked against the client's budget ("₹2,000 over the client's budget of
+   ₹22,000"), with an advance and how long the quote is valid. Copy it, send it on WhatsApp, or print it with sign-off
+   lines. With decisions still open it is marked as a draft and those terms read "To be confirmed". It is worked out in
+   the browser (`frontend/src/quote.js`), with no AI and no server.
 
 Every sample request comes with two client replies, so the whole loop can be tried in a few clicks, or watched in
 about a minute with **Watch the whole loop**: a guided tour that reviews the bakery request, reads both replies on
@@ -80,6 +87,9 @@ npm run dev                                        # http://localhost:5173 (forw
 cd backend
 .venv/bin/python -m pytest          # 62 tests, including the reliability gate
 .venv/bin/python -m evals.run       # the score on the sample requests
+
+cd ../frontend
+npm test                            # the quote: counts, budgets, prices, terms and sources
 ```
 
 `backend/evals/cases.json` holds 20 sample requests (websites, apps, logos, videos, writing, Hinglish), each

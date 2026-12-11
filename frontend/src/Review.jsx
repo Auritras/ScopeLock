@@ -8,6 +8,8 @@ import { SAMPLES } from './samples.js'
 import { saveRecentState } from './recent.js'
 import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
+import { PrintQuote, Quote } from './Quote.jsx'
+import { NEW_QUOTE, quoteOf } from './quote.js'
 
 const TBC = 'To be confirmed'
 // The message to the client in three voices: [first message, after a reply], each [opening, sign-off].
@@ -30,7 +32,7 @@ const TONES = {
     ['Jawab ke liye shukriya! Bas kuch aur sawaal, taaki kuch bhi andaaze pe na chhoote:', 'Dhanyavaad!'],
   ],
 }
-const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply']]
+const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply'], ['quote', 'Quote']]
 
 export default function Review({ text, data, onNew, onEdit, onRetry, demo = false, onDemoEnd }) {
   const [retrying, setRetrying] = useState(false)
@@ -47,6 +49,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [asked, setAsked] = useState(() => new Set(saved?.asked ?? data.questions.map((_, i) => i)))
   const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
   const [tone, setTone] = useState(saved?.tone ?? 'friendly')
+  // The quote: the user's prices and changes on top of lines worked out from the brief (see quote.js).
+  const [q, setQ] = useState(() => ({ ...NEW_QUOTE, ...saved?.quote }))
   // Your name signs the message and heads the client's page: clients answer a named person more readily.
   const [name, setName] = useState(() => localStorage.getItem('sl_name') || '')
   useEffect(() => { localStorage.setItem('sl_name', name.trim()) }, [name])
@@ -55,10 +59,10 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [tour, setTour] = useState(null) // the guided tour: { step, of, say, done? }
   const [autoReply, setAutoReply] = useState(null)
   useEffect(() => {
-    const state = { tab, fields, checklist, questions, asked: [...asked], rounds, tone }
+    const state = { tab, fields, checklist, questions, asked: [...asked], rounds, tone, quote: q }
     sessionStorage.setItem('sl_state', JSON.stringify(state))
     saveRecentState(text, state)
-  }, [text, tab, fields, checklist, questions, asked, rounds, tone])
+  }, [text, tab, fields, checklist, questions, asked, rounds, tone, q])
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
   const open = needed.filter((f) => !f.value.trim())
@@ -197,7 +201,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   useEffect(() => {
     const key = (e) => {
       if (e.target.closest?.('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return
-      const i = ['1', '2', '3', '4'].indexOf(e.key)
+      const i = ['1', '2', '3', '4', '5'].indexOf(e.key)
       if (i !== -1) setTab(TABS[i][0])
       if (e.key.toLowerCase() === 'n') newRef.current()
     }
@@ -246,6 +250,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     ? `${intro}\n\n${texts.map((t, i) => `${i + 1}. ${t}`).join('\n')}${signed ? `\n\n${signed}` : ''}`
     : ''
 
+  const quote = quoteOf({ fields, checklist, q })
+
   const markdown = () => [
     `# Project brief: ${data.project_label}`,
     `Drafted with ScopeLock from the client's request. "${TBC}" means the client has not said yet.`,
@@ -280,7 +286,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
         <ScopeMap title={title} fields={needed} decided={decided} fresh={fresh}
           questions={sending.length} rounds={rounds.length}
           onPick={(d) => { setTab('brief'); setTimeout(() => document.getElementById(`f-${d}`)?.focus(), 60) }}
-          onAsk={() => { setTab(rounds.length ? 'reply' : 'questions'); showTabs() }} />
+          onAsk={() => { setTab(rounds.length ? 'reply' : 'questions'); showTabs() }}
+          onQuote={() => { setTab('quote'); showTabs() }} />
         <section aria-labelledby="req-title" className="lg:sticky lg:top-6 lg:self-start">
           <h2 id="req-title" className="font-display text-2xl text-green">The request</h2>
           <p className="mt-1 text-sm text-muted">{data.project_label} · the client’s own words, marked up</p>
@@ -295,7 +302,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
           <span ref={setSentinel} id="review-tabs" aria-hidden="true" className="block h-px" />
           <div className={`sticky top-0 z-30 -mx-5 px-5 py-2 transition-[background-color,box-shadow] sm:mx-0 sm:px-0 ${stuck ? 'bg-bone shadow-[0_10px_18px_-14px_rgba(15,55,43,.45)]' : ''}`}>
             <Tabs label="Review sections" value={tab} onChange={setTab}
-              tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: sending.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '' }[k]])} />
+              tabs={TABS.map(([k, label]) => [k, label, { points: data.points.length, questions: sending.length, brief: `${decided}/${needed.length}`, reply: rounds.length || '', quote: decided === needed.length ? '✓' : '' }[k]])} />
           </div>
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
@@ -321,15 +328,18 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
             )}
             {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))}
               settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} onReread={rereadLast} samples={SAMPLES.find((s) => s.text === text)?.replies} auto={autoReply} />}
+            {tab === 'quote' && <Quote title={title} quote={quote} q={q} setQ={setQ} open={needed.length - decided} openLabels={open.map((f) => f.label)}
+              name={name} say={say} onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />}
           </div>
           <p className="mt-10 text-sm text-muted">
-            Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">4</kbd> switch sections ·{' '}
+            Keys: <kbd className="font-mono">1</kbd> to <kbd className="font-mono">5</kbd> switch sections ·{' '}
             <kbd className="font-mono">N</kbd> new request
           </p>
         </section>
       </main>
-      <PrintBrief title={title} label={data.project_label}
+      <PrintBrief on={tab !== 'quote'} title={title} label={data.project_label}
         fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} />
+      <PrintQuote on={tab === 'quote'} title={title} label={data.project_label} quote={quote} q={q} open={needed.length - decided} name={name} />
       {tour && <Tour tour={tour} onStop={() => { setTour(null); setAutoReply(null); onDemoEnd?.() }} />}
       {toast && (
         <div role="status" className={`toast-in fixed ${tour ? 'bottom-36' : 'bottom-20 sm:bottom-5'} left-1/2 z-50 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-4 rounded-lg bg-green px-4 py-2.5 text-sm font-semibold text-bone shadow-lg sm:left-auto sm:right-5 sm:translate-x-0`}>
@@ -372,12 +382,12 @@ function Count({ to }) {
 
 // The brief as a document to hand over: only shown when printing (or saving as PDF). Every agreed line says where
 // the client said it; everything else says "To be confirmed".
-function PrintBrief({ title, label, fields, checklist, questions, text, rounds }) {
+function PrintBrief({ on, title, label, fields, checklist, questions, text, rounds }) {
   const needed = fields.filter((f) => f.decision !== 'other')
   const left = needed.filter((f) => !f.value.trim()).length
   const [today] = useState(() => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }))
   return (
-    <article className="print-doc" aria-hidden="true">
+    <article className={on ? 'print-doc' : 'print-off'} aria-hidden="true">
       <header className="flex items-start justify-between gap-6 border-b-2 border-green pb-3">
         <div>
           <p className="flex items-center gap-2 text-sm text-muted"><img src="/favicon.svg" alt="" className="h-5 w-5" />Project brief · {label}</p>
@@ -447,7 +457,7 @@ function titleOf(value = '') {
 
 // The scope map: one block per decision this kind of project needs, coloured by where it stands. Clicking a block
 // opens that field in the brief.
-function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk }) {
+function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk, onQuote }) {
   const left = fields.length - decided
   const state = (f) => (f.value.trim() ? 'confirmed' : f.status === 'unclear' ? 'unclear' : 'missing')
   const look = {
@@ -467,9 +477,12 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
           </p>
         </div>
         {left === 0 && (
-          <span className="stamp stamp-ready inline-block border-4 border-green px-4 py-1.5 font-display text-xl tracking-wide text-green">
-            Ready to quote
-          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="stamp stamp-ready inline-block border-4 border-green px-4 py-1.5 font-display text-xl tracking-wide text-green">
+              Ready to quote
+            </span>
+            <PenButton onClick={onQuote} className="px-5">Make the quote</PenButton>
+          </div>
         )}
         {left > 0 && questions > 0 && (
           <PenButton onClick={onAsk} className="px-5">

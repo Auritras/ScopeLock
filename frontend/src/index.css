@@ -236,7 +236,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .arrow-shift:hover .arr, .arrow-shift:focus-visible .arr { transform: translateX(6px); }
 
 /* Printing (or saving as PDF) shows only the brief as a clean document. */
-.print-doc { display: none; }
+.print-doc, .print-off { display: none; }
 @media print {
   @page { margin: 16mm; }
   html { background: #fff; }
