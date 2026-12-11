@@ -86,6 +86,8 @@ export const STATUS = {
   confirmed: { label: 'Confirmed', text: 'text-green', bg: 'bg-green-soft', dot: 'bg-green' },
   unclear: { label: 'Unclear', text: 'text-ochre', bg: 'bg-ochre-soft', dot: 'bg-ochre' },
   missing: { label: 'Missing', text: 'text-pen-deep', bg: 'bg-pen-soft', dot: 'bg-pen' },
+  // Decided by the freelancer (a phone call, their own reading), not in the client's messages.
+  yours: { label: 'Added by you', text: 'text-ink', bg: 'bg-bone ring-1 ring-ink/25', dot: 'bg-ink/50' },
 }
 
 // The usual keys for a row of radio buttons: one Tab stop (the chosen one), and the arrows choose the next or the

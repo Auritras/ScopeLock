@@ -36,9 +36,23 @@ export function countOf(decision, value) {
   return 1
 }
 
+// What the client's own words gave a brief field: the request's value, or the answer a reply settled. A brief from
+// before this was kept has no record of it: its value is the client's if the client's words are attached to it.
+export const clientValue = (f) => (f.client !== undefined ? f.client
+  : f.sources?.length || f.replies?.length ? f.value : '')
+
+// A value the freelancer typed: "added" when the client never said it (a call, a guess), "edited" when it rewords what
+// the client said. It still counts as decided, but it is never shown as the client's own words.
+export function byYou(f) {
+  const v = (f.value || '').trim()
+  if (!v) return ''
+  const c = (clientValue(f) || '').trim()
+  return v === c ? '' : c ? 'edited' : 'added'
+}
+
 const keyOf = (decision, text) => `${decision}:${text.toLowerCase().replace(/\s+/g, ' ').trim()}`
 // Where the client said it, the latest first: the reply that settled an answer, before the request that only raised it.
-const sourcesOf = (f) => [...(f.replies || []).map((q, i) => ({ from: f.vias?.[i] || 'reply', quote: q })).reverse(), ...(f.sources || []).map((q) => ({ from: 'request', quote: q }))]
+const sourcesOf = (f) => (byYou(f) === 'added' ? [] : [...(f.replies || []).map((q, i) => ({ from: f.vias?.[i] || 'reply', quote: q })).reverse(), ...(f.sources || []).map((q) => ({ from: 'request', quote: q }))])
 
 // The priced lines: one per settled scope decision (a list of features is one line per feature), then any checklist
 // item that is not already a line (one the user added). Pages and platforms are one line with a count.
@@ -51,7 +65,8 @@ export function linesOf(fields, checklist = []) {
     const parts = d === 'features' || d === 'other' || d === 'formats' ? value.split(/\s*;\s*/).filter(Boolean) : [value]
     for (const part of parts) {
       const text = d === 'pages' ? `Pages: ${part}` : d === 'platforms' ? `Platforms: ${part}` : part
-      lines.push({ key: keyOf(d, part), decision: d, text, qty: countOf(d, part), unit: UNIT[d] || '', sources: sourcesOf(f) })
+      lines.push({ key: keyOf(d, part), decision: d, text, qty: countOf(d, part), unit: UNIT[d] || '', sources: sourcesOf(f),
+        ...(byYou(f) === 'added' && { mine: true }) })
     }
   }
   const said = fields.map((f) => f.value.toLowerCase()).join(' | ')
@@ -66,6 +81,7 @@ export function linesOf(fields, checklist = []) {
 export function termsOf(fields) {
   return fields.filter((f) => TERMS[f.decision]).map((f) => ({
     decision: f.decision, label: TERMS[f.decision], value: f.value.trim() || TBC, open: !f.value.trim(), sources: sourcesOf(f),
+    mine: byYou(f) === 'added',
   }))
 }
 

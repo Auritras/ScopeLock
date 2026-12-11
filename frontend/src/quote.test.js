@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's own test runner, nothing to install).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { countOf, linesOf, termsOf, parseMoney, money, priced, totals, quoteText, TBC } from './quote.js'
+import { byYou, countOf, linesOf, termsOf, parseMoney, money, priced, totals, quoteText, TBC } from './quote.js'
 
 const field = (decision, value, sources = [], replies = []) => ({ decision, label: decision, value, sources, replies })
 const bakery = [
@@ -127,3 +127,28 @@ test('the quote as a message: priced lines, terms as agreed, what is still open,
   assert.match(text, /Still to confirm:\n- Look and feel\n- Accepted when/)
   assert.match(text, /Riya$/)
 })
+
+test('a value you typed is never shown as the client’s words', () => {
+  const said = { decision: 'deadline', value: '25 October', client: '25 October', sources: [], replies: ['live by 25 October'] }
+  const typed = { decision: 'revisions', value: 'Two rounds', client: '', sources: [], replies: [] }
+  const reworded = { decision: 'done', value: 'Client signs off all pages', client: 'Client approves final pages', sources: [], replies: ['when I approve the final pages'] }
+  assert.deepEqual([byYou(said), byYou(typed), byYou(reworded)], ['', 'added', 'edited'])
+  const terms = Object.fromEntries(termsOf([said, typed, reworded]).map((t) => [t.decision, t]))
+  assert.equal(terms.revisions.mine, true)
+  assert.deepEqual(terms.revisions.sources, [])
+  assert.equal(terms.done.mine, false)
+  assert.equal(terms.done.sources[0].quote, 'when I approve the final pages')
+})
+
+test('a scope line you typed in is marked as yours', () => {
+  const pages = { decision: 'pages', value: 'Home, about', client: '', sources: [], replies: [] }
+  const [line] = linesOf([pages])
+  assert.equal(line.mine, true)
+  assert.deepEqual(line.sources, [])
+})
+
+test('a brief saved before this change keeps its client values', () => {
+  assert.equal(byYou({ decision: 'pages', value: 'Home, menu', sources: [], replies: ['Home and menu pages'] }), '')
+  assert.equal(byYou({ decision: 'budget', value: '20k', sources: [], replies: [] }), 'added')
+})
+

@@ -9,7 +9,7 @@ import { saveRecentState } from './recent.js'
 import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 import { PrintQuote, Quote } from './Quote.jsx'
-import { NEW_QUOTE, quoteOf } from './quote.js'
+import { NEW_QUOTE, byYou, clientValue, quoteOf } from './quote.js'
 
 const TBC = 'To be confirmed'
 // The message to the client in three voices: [first message, after a reply], each [opening, sign-off].
@@ -43,7 +43,11 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [toast, setToast] = useState(null) // { msg, undo? }
   const timer = useRef(null)
   // The brief is editable; a field the user fills in counts as decided.
-  const [fields, setFields] = useState(() => saved?.fields ?? data.brief.map((b) => ({ ...b, value: b.value === TBC ? '' : b.value, replies: [] })))
+  // `client`: the value the client's own words gave a field, so a value typed over it is shown as yours (see byYou).
+  const [fields, setFields] = useState(() => saved?.fields ?? data.brief.map((b) => {
+    const value = b.value === TBC ? '' : b.value
+    return { ...b, value, client: b.status === 'confirmed' ? value : '', replies: [] }
+  }))
   const [checklist, setChecklist] = useState(saved?.checklist ?? data.checklist)
   const [questions, setQuestions] = useState(saved?.questions ?? data.questions)
   const [asked, setAsked] = useState(() => new Set(saved?.asked ?? data.questions.map((_, i) => i)))
@@ -105,8 +109,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
       const replies = [...f.replies, a.quote]
       const vias = [...(f.vias || f.replies.map(() => 'reply')), via?.kind || 'reply']
       const was = a.was ? f.value.trim() || a.was : f.was
-      if (a.status === 'answered' || a.status === 'changed') return { ...f, value: a.value, status: 'confirmed', replies, vias, was }
-      return { ...f, value: '', status: 'unclear', replies, vias, was }
+      if (a.status === 'answered' || a.status === 'changed') return { ...f, value: a.value, client: a.value, status: 'confirmed', replies, vias, was }
+      return { ...f, value: '', client: '', status: 'unclear', replies, vias, was }
     }))
     setQuestions(result.followups)
     setAsked(new Set(result.followups.map((_, i) => i)))
@@ -257,7 +261,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const markdown = () => [
     `# Project brief: ${data.project_label}`,
     `Drafted with ScopeLock from the client's request. "${TBC}" means the client has not said yet.`,
-    ...fields.map((f) => `\n## ${f.label}\n${f.value.trim() || TBC}`),
+    ...fields.map((f) => `\n## ${f.label}\n${f.value.trim() || TBC}${{ added: '\n_Added by the freelancer: not in the client’s messages._',
+      edited: `\n_Worded by the freelancer. The client’s answer: ${clientValue(f)}_` }[byYou(f)] || ''}`),
     checklist.length ? `\n## Deliverables checklist\n${checklist.map((c) => `- [ ] ${c}`).join('\n')}` : '',
     message ? `\n## Questions for the client\n${sending.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}` : '',
     `\n## The client's request\n${text.split('\n').map((l) => `> ${l}`).join('\n')}`,
@@ -410,7 +415,9 @@ function PrintBrief({ on, title, label, fields, checklist, questions, text, roun
               <td className="py-2">
                 {f.value.trim() ? <span className="font-medium">{f.value.trim()}</span> : <span className="font-mono text-pen-deep">To be confirmed</span>}
                 {f.was && f.was !== f.value.trim() && <span className="block text-xs text-muted">Changed by the client. Before: <s>{f.was}</s></span>}
-                {[...f.sources.map((s) => ['request', s]), ...f.replies.map((s, j) => [f.vias?.[j] || 'reply', s])].map(([from, s], i) => (
+                {byYou(f) === 'added' && <span className="block text-xs text-muted">Added by the freelancer: not in the client’s messages</span>}
+                {byYou(f) === 'edited' && <span className="block text-xs text-muted">Worded by the freelancer. The client’s answer: {clientValue(f)}</span>}
+                {byYou(f) !== 'added' && [...f.sources.map((s) => ['request', s]), ...f.replies.map((s, j) => [f.vias?.[j] || 'reply', s])].map(([from, s], i) => (
                   <span key={i} className="block font-mono text-xs text-muted">Client’s {from}: “{s}”{f.value.trim() ? '' : ', not settled yet'}</span>
                 ))}
               </td>
@@ -461,9 +468,10 @@ function titleOf(value = '') {
 // opens that field in the brief.
 function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk, onQuote }) {
   const left = fields.length - decided
-  const state = (f) => (f.value.trim() ? 'confirmed' : f.status === 'unclear' ? 'unclear' : 'missing')
+  const state = (f) => (f.value.trim() ? (byYou(f) === 'added' ? 'yours' : 'confirmed') : f.status === 'unclear' ? 'unclear' : 'missing')
   const look = {
     confirmed: 'bg-green',
+    yours: 'border-2 border-green bg-transparent',
     unclear: 'bg-[repeating-linear-gradient(-45deg,#8A5A00_0_4px,#C9A35A_4px_8px)]',
     missing: 'border-2 border-dashed border-pen bg-transparent',
   }
@@ -510,7 +518,7 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
       {left > 0 && (
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Key to the scope map: decisions by status">
           <li className="font-semibold text-ink">Decisions:</li>
-          {['confirmed', 'unclear', 'missing'].map((s) => (
+          {['confirmed', 'yours', 'unclear', 'missing'].filter((s) => s !== 'yours' || fields.some((f) => state(f) === s)).map((s) => (
             <li key={s} className="flex items-center gap-1.5">
               <span aria-hidden="true" className={`inline-block h-2.5 w-5 rounded-sm ${look[s]}`} />
               {STATUS[s].label} <span className="tabular font-semibold text-ink">{fields.filter((f) => state(f) === s).length}</span>
@@ -643,10 +651,17 @@ function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, op
           </SwapButton>
         </div>
       </div>
-      <p className="mt-2 text-sm text-muted">Built only from what the client confirmed. Fill in an open field once the client answers, and it counts as decided.</p>
+      <p className="mt-2 text-sm text-muted">Built only from what the client confirmed. Fill in an open field once the client answers, and it counts as decided, marked as added by you.</p>
+      {open === 0 && fields.some((f) => byYou(f) === 'added') && (
+        <p className="mt-2 rounded-lg border border-ink/20 bg-paper px-3 py-2 text-sm">
+          Ready, with {fields.filter((f) => byYou(f) === 'added').length} {fields.filter((f) => byYou(f) === 'added').length === 1 ? 'answer' : 'answers'} added by you:
+          {' '}{fields.filter((f) => byYou(f) === 'added').map((f) => f.label).join(', ')}. Confirm {fields.filter((f) => byYou(f) === 'added').length === 1 ? 'it' : 'them'} with the client in writing before you quote.
+        </p>
+      )}
       <div className="mt-6 grid gap-5">
         {fields.map((f, i) => {
-          const status = f.value.trim() ? 'confirmed' : f.status === 'unclear' ? 'unclear' : 'missing'
+          const mine = byYou(f)
+          const status = f.value.trim() ? (mine === 'added' ? 'yours' : 'confirmed') : f.status === 'unclear' ? 'unclear' : 'missing'
           return (
             <div key={f.decision}>
               <div className="flex items-baseline justify-between gap-3">
@@ -660,6 +675,8 @@ function Brief({ fresh, fields, setFields, onReopen, checklist, setChecklist, op
                 className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${fresh.has(f.decision) ? 'just-settled' : ''} ${
                   f.value.trim() ? 'border-line bg-paper' : 'border-dashed border-pen/50 bg-transparent placeholder:font-mono placeholder:text-pen-deep'}`} />
               {f.was && f.was !== f.value.trim() && <p className="mt-1 text-xs text-muted">Changed by the client. Before: <Was>{f.was}</Was></p>}
+              {mine === 'added' && <p className="mt-1 text-xs">Added by you: not in the client’s messages. It counts as decided, and the brief and quote say it came from you.</p>}
+              {mine === 'edited' && <p className="mt-1 text-xs">Your wording. The client’s answer was: <span className="font-mono">{clientValue(f)}</span></p>}
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
               {f.replies.length > 0 && (f.value.trim()
                 ? f.replies.map((s, j) => <p key={j} className="mt-1 font-mono text-xs text-green">From the client’s {f.vias?.[j] || 'reply'}: “{s}”</p>)

@@ -138,6 +138,7 @@ export function Quote({ title, quote, q, setQ, open, openLabels, name, onAsk, sa
               <span className="font-semibold">{t.label}</span>
               <span>
                 {t.open ? <span className="font-mono text-pen-deep">{TBC}</span> : t.value}
+                {!t.open && t.mine && <span className="block text-xs text-ochre">Added by you: not in the client’s words</span>}
                 {!t.open && t.sources.slice(0, 1).map((s, j) => <span key={j} className="block font-mono text-xs text-muted">{from(s)}</span>)}
               </span>
             </li>
@@ -216,6 +217,7 @@ export function PrintQuote({ on, title, label, quote, q, open, name }) {
               <tr key={t.decision} className="border-b border-line align-top">
                 <th className="w-44 py-1.5 pr-4 text-left font-semibold">{t.label}</th>
                 <td className="py-1.5">{t.open ? <span className="font-mono text-pen-deep">{TBC}</span> : t.value}
+                  {!t.open && t.mine && <span className="block text-xs text-muted">Added by the freelancer</span>}
                   {!t.open && t.sources.slice(0, 1).map((s, j) => <span key={j} className="block font-mono text-xs text-muted">{from(s)}</span>)}</td>
               </tr>
             ))}
