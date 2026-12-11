@@ -1,0 +1,5 @@
+{
+ "about": "Cases written with the case-writing tool (scope-lock-beta.vercel.app/#/reliability/write) by people who did not write ScopeLock rules. Add them with: python -m evals.add <downloaded file>",
+ "requests": [],
+ "replies": []
+}

@@ -10,7 +10,7 @@ import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import '@fontsource/caveat/600.css'
 import './index.css'
-import App from './App.jsx'
+import { Site } from './Site.jsx'
 import Client from './Client.jsx'
 import { shareCode } from './share.js'
 
@@ -21,6 +21,6 @@ addEventListener('hashchange', () => { if (shareCode() !== code) location.reload
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {code ? <Client code={code} /> : <App />}
+    {code ? <Client code={code} /> : <Site />}
   </StrictMode>,
 )

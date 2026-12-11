@@ -1,0 +1,1678 @@
+{
+ "sets": {
+  "tuning": {
+   "file": "cases.json",
+   "label": "Tuning set",
+   "written_by": "Our team",
+   "tuned_on": true,
+   "about": "The vague-word lists and rules were fixed while looking at these, so they score high by design. They show the rules do what they were written to do, not how ScopeLock does on new requests.",
+   "requests": 20,
+   "replies": 0
+  },
+  "holdout": {
+   "file": "holdout.json",
+   "label": "Held-out set",
+   "written_by": "Our team",
+   "tuned_on": false,
+   "about": "Written and marked by our team, committed before ScopeLock was first run on them, and never tuned on. Not independent: the people who marked them also wrote the rules.",
+   "requests": 15,
+   "replies": 0
+  },
+  "independent": {
+   "file": "independent.json",
+   "label": "Independent set",
+   "written_by": "People who did not write the rules",
+   "tuned_on": false,
+   "goal": 50,
+   "about": "Written and marked with the case-writing tool by people who have not seen ScopeLock's rules or its output on their cases. Never tuned on.",
+   "requests": 0,
+   "replies": 0
+  }
+ },
+ "languages": {
+  "english": "English",
+  "hindi": "Hindi (Devanagari)",
+  "hinglish": "Hinglish"
+ },
+ "types": {
+  "website": "Website",
+  "app": "App",
+  "logo": "Logo or branding",
+  "video": "Video",
+  "content": "Content",
+  "generic": "Other"
+ },
+ "latest": {
+  "code": {
+   "tuning": {
+    "set": "tuning",
+    "mode": "code",
+    "totals": {
+     "requests": 20,
+     "replies": 0,
+     "ai_used": 0,
+     "missing": 78,
+     "missing_caught": 78,
+     "present": 65,
+     "false_missing": 0,
+     "vague": 26,
+     "vague_caught": 26,
+     "type_ok": 20,
+     "bad_quotes": 0,
+     "reply_answered": 0,
+     "reply_settled_ok": 0,
+     "reply_not_answered": 0,
+     "reply_wrongly_settled": 0,
+     "reply_unclear": 0,
+     "reply_asked_back": 0,
+     "reply_bad_quotes": 0
+    },
+    "by_language": {
+     "english": {
+      "requests": 19,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 73,
+      "missing_caught": 73,
+      "present": 64,
+      "false_missing": 0,
+      "vague": 24,
+      "vague_caught": 24,
+      "type_ok": 19,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "hinglish": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "by_type": {
+     "app": {
+      "requests": 4,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 16,
+      "missing_caught": 16,
+      "present": 12,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 5,
+      "type_ok": 4,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "content": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 11,
+      "missing_caught": 11,
+      "present": 11,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "generic": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "logo": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 12,
+      "missing_caught": 12,
+      "present": 10,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 5,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "video": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 9,
+      "missing_caught": 9,
+      "present": 13,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "website": {
+      "requests": 6,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 27,
+      "missing_caught": 27,
+      "present": 18,
+      "false_missing": 0,
+      "vague": 9,
+      "vague_caught": 9,
+      "type_ok": 6,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "cases": [
+     {
+      "id": "W01",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Build a modern website quickly.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 7,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W02",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Need a site for my bakery, modern look, with online orders, ASAP. My nephew will send photos.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W03",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Hi, I run a dental clinic in Pune. I want a 5 page website: home, about, services, gallery and contact, with an appointment booking form. Budget is Rs 25,000 and I need it live by 15 January. I will send the text and photos.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W04",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Looking for someone to make a simple, clean landing page for our new app launch. Something like stripe.com. Should be responsive. Urgent!!",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W05",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "I already have a domain on GoDaddy. Please make a portfolio site for my photography with a gallery and a contact form. 2 rounds of changes are fine. Pay is 15k.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 2,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W06",
+      "kind": "request",
+      "language": "hinglish",
+      "type": "website",
+      "written_by": "",
+      "text": "Bhai ek website chahiye apne kapdon ki dukaan ke liye, online store jaisa, jaldi chahiye aur sasta hona chahiye.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A01",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "We need an app for our gym where members can book classes and pay monthly. Both Android and iPhone. Members log in with their phone number.",
+      "ai_used": false,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A02",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Make me an app like Swiggy but simple. Need it soon.",
+      "ai_used": false,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A03",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Android app for my coaching institute: students should see notes and test results. Deadline 30 March, budget 60k. Admin panel for teachers to upload.",
+      "ai_used": false,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 2,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A04",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Need a user-friendly app for our NGO volunteers, nothing fancy, basic features etc.",
+      "ai_used": false,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "L01",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Design a logo for my cafe called Brew Theory. I want it modern and minimal. Need PNG and SVG files. Budget 5000.",
+      "ai_used": false,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "L02",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Need a catchy logo for my startup ASAP, something unique.",
+      "ai_used": false,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "L03",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Branding for our bakery Sweet Crumbs: logo, visiting card and Instagram profile picture. Show me 3 concepts. Final files in vector. By 10 Feb.",
+      "ai_used": false,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "V01",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "Edit 4 Instagram reels from my raw footage, around 30 seconds each, with trending music. Need them this week.",
+      "ai_used": false,
+      "detected_type": "video",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "V02",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "Need a professional video for our company, high quality, ASAP.",
+      "ai_used": false,
+      "detected_type": "video",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "V03",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "YouTube vlog editing every week, 10 to 12 minutes each, I record myself. Rs 1500 per video. 1 round of changes.",
+      "ai_used": false,
+      "detected_type": "video",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 1,
+      "missing_caught": 1,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "C01",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Write 8 blog posts a month about personal finance for young professionals, friendly tone, 1000 words each.",
+      "ai_used": false,
+      "detected_type": "content",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "C02",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Need someone to handle social media captions for my salon. Nice and catchy please.",
+      "ai_used": false,
+      "detected_type": "content",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "C03",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Content writing for our edtech website, 20 articles on JEE preparation, formal tone, deadline 25 December, payment 8000 rupees.",
+      "ai_used": false,
+      "detected_type": "content",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 2,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "G01",
+      "kind": "request",
+      "language": "english",
+      "type": "generic",
+      "written_by": "",
+      "text": "Can you help me with my project? It needs to be done fast and cheap. Let me know.",
+      "ai_used": false,
+      "detected_type": "generic",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     }
+    ],
+    "date": "2026-12-12",
+    "commit": "1168c5a",
+    "model": "code checks only"
+   },
+   "holdout": {
+    "set": "holdout",
+    "mode": "code",
+    "totals": {
+     "requests": 15,
+     "replies": 0,
+     "ai_used": 0,
+     "missing": 65,
+     "missing_caught": 61,
+     "present": 60,
+     "false_missing": 6,
+     "vague": 19,
+     "vague_caught": 3,
+     "type_ok": 15,
+     "bad_quotes": 0,
+     "reply_answered": 0,
+     "reply_settled_ok": 0,
+     "reply_not_answered": 0,
+     "reply_wrongly_settled": 0,
+     "reply_unclear": 0,
+     "reply_asked_back": 0,
+     "reply_bad_quotes": 0
+    },
+    "by_language": {
+     "english": {
+      "requests": 14,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 61,
+      "missing_caught": 57,
+      "present": 56,
+      "false_missing": 6,
+      "vague": 17,
+      "vague_caught": 2,
+      "type_ok": 14,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "hinglish": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "by_type": {
+     "app": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 13,
+      "missing_caught": 11,
+      "present": 12,
+      "false_missing": 1,
+      "vague": 1,
+      "vague_caught": 0,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "content": {
+      "requests": 2,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 10,
+      "missing_caught": 10,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 0,
+      "type_ok": 2,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "generic": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 2,
+      "false_missing": 1,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "logo": {
+      "requests": 2,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 9,
+      "missing_caught": 9,
+      "present": 7,
+      "false_missing": 2,
+      "vague": 4,
+      "vague_caught": 0,
+      "type_ok": 2,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "video": {
+      "requests": 2,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 7,
+      "missing_caught": 7,
+      "present": 9,
+      "false_missing": 1,
+      "vague": 4,
+      "vague_caught": 1,
+      "type_ok": 2,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "website": {
+      "requests": 5,
+      "replies": 0,
+      "ai_used": 0,
+      "missing": 23,
+      "missing_caught": 21,
+      "present": 23,
+      "false_missing": 1,
+      "vague": 5,
+      "vague_caught": 1,
+      "type_ok": 5,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "cases": [
+     {
+      "id": "H01",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "hello sir i need website for my tuition classes. parents should be able to see timings and fees and contact us on whatsapp. can u make it in 10 days? i have budget of 8000",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "pages",
+        "detail": "“Pages” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H02",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "We are a small interior design studio. Want a sleek portfolio website to show our projects. Should look premium. We'll share the photos and text. No rush.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "sleek",
+        "detail": "vague word “sleek” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 6,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H03",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Need an online store for handmade candles on Shopify, around 30 products, with Razorpay payments. Launch before Diwali 🪔. Budget ₹40,000.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "around",
+        "detail": "vague word “around” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 1,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H04",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "I want to build an app like Uber but for auto rickshaws in my city. Should be very easy to use. How much will it cost?",
+      "ai_used": false,
+      "detected_type": "app",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "budget",
+        "detail": "“Budget” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "easy to use",
+        "detail": "vague word “easy to use” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 1,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H05",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "iOS and Android app for our restaurant chain: customers order food, track delivery, and earn points. Staff need a separate login. Go-live 1 March.",
+      "ai_used": false,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H06",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "logo for my youtube channel 'Kitchen Tales'. something fun and colourful. need it by tomorrow if possible",
+      "ai_used": false,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "fun",
+        "detail": "vague word “fun” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "if possible",
+        "detail": "vague word “if possible” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "brand",
+        "detail": "“Brand name and use” is in the request but listed as missing"
+       }
+      ],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 1,
+      "vague": 2,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H07",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Rebrand for our law firm Mehta & Associates: new logo, letterhead and email signature. Must look trustworthy and timeless. Please send 2 options. Vector files needed.",
+      "ai_used": false,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "trustworthy",
+        "detail": "vague word “trustworthy” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "timeless",
+        "detail": "vague word “timeless” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "brand",
+        "detail": "“Brand name and use” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 1,
+      "vague": 2,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H08",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "Need a 60 second promo video for our hackathon on Instagram and LinkedIn. We have some clips from last year. Make it energetic! Due 12th Jan.",
+      "ai_used": false,
+      "detected_type": "video",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "energetic",
+        "detail": "vague word “energetic” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "some clips",
+        "detail": "vague word “some clips” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "length",
+        "detail": "“Length” is in the request but listed as missing"
+       }
+      ],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 1,
+      "vague": 2,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H09",
+      "kind": "request",
+      "language": "hinglish",
+      "type": "video",
+      "written_by": "",
+      "text": "edit my wedding video bhai, around 15 min, sad + happy songs mix, jaldi chahiye",
+      "ai_used": false,
+      "detected_type": "video",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "around",
+        "detail": "vague word “around” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H10",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Looking for a writer for our SaaS blog. 4 posts a month, 1500 words each, on topics like DevOps and cloud costs. Tone: practical, not salesy. Paying ₹2 per word.",
+      "ai_used": false,
+      "detected_type": "content",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H11",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Need engaging Instagram captions for my bakery, good quality, regular basis.",
+      "ai_used": false,
+      "detected_type": "content",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "engaging",
+        "detail": "vague word “engaging” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "good quality",
+        "detail": "vague word “good quality” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "regular",
+        "detail": "vague word “regular” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 7,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H12",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Redesign our college fest website. Same pages as last year (home, events, sponsors, register). Registration form must work on mobile. 3 rounds of feedback max. Final approval by the faculty coordinator.",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H13",
+      "kind": "request",
+      "language": "english",
+      "type": "generic",
+      "written_by": "",
+      "text": "Hey! Saw your work, looks great. I have an idea I want to discuss, it's urgent and I can pay well. When are you free?",
+      "ai_used": false,
+      "detected_type": "generic",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "pay well",
+        "detail": "vague word “pay well” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "budget",
+        "detail": "“Budget” is in the request but listed as missing"
+       }
+      ],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 2,
+      "false_missing": 1,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H14",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Flutter app for a gym: members book slots and see their progress. Admin dashboard on web. Budget 1.5 lakh, 2 months. We will provide the logo and brand colours.",
+      "ai_used": false,
+      "detected_type": "app",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "accounts",
+        "detail": "“Accounts and data” not listed as missing"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 1,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H15",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Landing page for our new mango pickle brand Aamras. One page, bright and fun, with an order on WhatsApp button. Copy will be written by us. Live by Sunday 🙏",
+      "ai_used": false,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "bright",
+        "detail": "vague word “bright” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "fun",
+        "detail": "vague word “fun” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 6,
+      "false_missing": 1,
+      "vague": 2,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     }
+    ],
+    "date": "2026-12-12",
+    "commit": "1168c5a",
+    "model": "code checks only"
+   },
+   "independent": {
+    "set": "independent",
+    "mode": "code",
+    "totals": {
+     "requests": 0,
+     "replies": 0,
+     "ai_used": 0,
+     "missing": 0,
+     "missing_caught": 0,
+     "present": 0,
+     "false_missing": 0,
+     "vague": 0,
+     "vague_caught": 0,
+     "type_ok": 0,
+     "bad_quotes": 0,
+     "reply_answered": 0,
+     "reply_settled_ok": 0,
+     "reply_not_answered": 0,
+     "reply_wrongly_settled": 0,
+     "reply_unclear": 0,
+     "reply_asked_back": 0,
+     "reply_bad_quotes": 0
+    },
+    "by_language": {},
+    "by_type": {},
+    "cases": [],
+    "date": "2026-12-12",
+    "commit": "1168c5a",
+    "model": "code checks only"
+   }
+  }
+ },
+ "runs": [
+  {
+   "date": "2026-12-08",
+   "commit": "",
+   "mode": "ai",
+   "set": "holdout",
+   "round2": true,
+   "note": "As reported in the Round 2 submission. Totals only: the case-by-case record was not kept.",
+   "totals": {
+    "requests": 15,
+    "replies": 0,
+    "missing": 65,
+    "missing_caught": 58,
+    "present": 60,
+    "false_missing": 2,
+    "vague": 19,
+    "vague_caught": 17,
+    "type_ok": null,
+    "bad_quotes": 0
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "commit": "1168c5a",
+   "mode": "code",
+   "set": "holdout",
+   "totals": {
+    "requests": 15,
+    "replies": 0,
+    "ai_used": 0,
+    "missing": 65,
+    "missing_caught": 61,
+    "present": 60,
+    "false_missing": 6,
+    "vague": 19,
+    "vague_caught": 3,
+    "type_ok": 15,
+    "bad_quotes": 0,
+    "reply_answered": 0,
+    "reply_settled_ok": 0,
+    "reply_not_answered": 0,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 0,
+    "reply_asked_back": 0,
+    "reply_bad_quotes": 0
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "commit": "1168c5a",
+   "mode": "code",
+   "set": "tuning",
+   "totals": {
+    "requests": 20,
+    "replies": 0,
+    "ai_used": 0,
+    "missing": 78,
+    "missing_caught": 78,
+    "present": 65,
+    "false_missing": 0,
+    "vague": 26,
+    "vague_caught": 26,
+    "type_ok": 20,
+    "bad_quotes": 0,
+    "reply_answered": 0,
+    "reply_settled_ok": 0,
+    "reply_not_answered": 0,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 0,
+    "reply_asked_back": 0,
+    "reply_bad_quotes": 0
+   }
+  }
+ ],
+ "updated": "2026-12-12",
+ "checklists": {
+  "website": [
+   [
+    "deliverable",
+    "What is being made",
+    "What exactly do you need made?"
+   ],
+   [
+    "pages",
+    "Pages",
+    "Which pages do you need (for example home, about, services, contact)?"
+   ],
+   [
+    "features",
+    "What it must do",
+    "What should people be able to do on it (contact form, booking, payments, login)?"
+   ],
+   [
+    "style",
+    "Look and feel",
+    "Could you share two or three sites or designs you like?"
+   ],
+   [
+    "hosting",
+    "Domain and hosting",
+    "Do you already have a domain name and hosting, or should we arrange them?"
+   ],
+   [
+    "deadline",
+    "Deadline",
+    "By what date do you need it finished?"
+   ],
+   [
+    "budget",
+    "Budget",
+    "What budget do you have in mind for this?"
+   ],
+   [
+    "content",
+    "Who provides the content",
+    "Who will provide the text, photos and logo, and when?"
+   ],
+   [
+    "done",
+    "What counts as done",
+    "How will we both know the work is finished and accepted?"
+   ],
+   [
+    "revisions",
+    "Rounds of changes",
+    "I usually include two rounds of changes. Does that work for you?"
+   ]
+  ],
+  "app": [
+   [
+    "deliverable",
+    "What is being made",
+    "What exactly do you need made?"
+   ],
+   [
+    "platforms",
+    "Platforms",
+    "Do you need it on Android, iPhone, or both?"
+   ],
+   [
+    "features",
+    "What it must do",
+    "What should people be able to do on it (contact form, booking, payments, login)?"
+   ],
+   [
+    "accounts",
+    "Accounts and data",
+    "Will users need accounts, and what data will the app store?"
+   ],
+   [
+    "style",
+    "Look and feel",
+    "Could you share two or three sites or designs you like?"
+   ],
+   [
+    "deadline",
+    "Deadline",
+    "By what date do you need it finished?"
+   ],
+   [
+    "budget",
+    "Budget",
+    "What budget do you have in mind for this?"
+   ],
+   [
+    "content",
+    "Who provides the content",
+    "Who will provide the text, photos and logo, and when?"
+   ],
+   [
+    "done",
+    "What counts as done",
+    "How will we both know the work is finished and accepted?"
+   ],
+   [
+    "revisions",
+    "Rounds of changes",
+    "I usually include two rounds of changes. Does that work for you?"
+   ]
+  ],
+  "logo": [
+   [
+    "deliverable",
+    "What is being made",
+    "What exactly do you need made?"
+   ],
+   [
+    "brand",
+    "Brand name and use",
+    "What is the exact brand name, and where will it be used?"
+   ],
+   [
+    "style",
+    "Look and feel",
+    "Could you share two or three sites or designs you like?"
+   ],
+   [
+    "concepts",
+    "Number of concepts",
+    "How many first concepts would you like to choose from?"
+   ],
+   [
+    "formats",
+    "Files to hand over",
+    "Which files do you need at the end (for example PNG, SVG, print-ready PDF)?"
+   ],
+   [
+    "deadline",
+    "Deadline",
+    "By what date do you need it finished?"
+   ],
+   [
+    "budget",
+    "Budget",
+    "What budget do you have in mind for this?"
+   ],
+   [
+    "done",
+    "What counts as done",
+    "How will we both know the work is finished and accepted?"
+   ],
+   [
+    "revisions",
+    "Rounds of changes",
+    "I usually include two rounds of changes. Does that work for you?"
+   ]
+  ],
+  "video": [
+   [
+    "deliverable",
+    "What is being made",
+    "What exactly do you need made?"
+   ],
+   [
+    "length",
+    "Length",
+    "How long should the final piece be?"
+   ],
+   [
+    "footage",
+    "Raw material",
+    "Who provides the footage, music and any brand assets?"
+   ],
+   [
+    "platform",
+    "Where it will be posted",
+    "Where will it be posted (Instagram Reels, YouTube, LinkedIn)?"
+   ],
+   [
+    "style",
+    "Look and feel",
+    "Could you share two or three sites or designs you like?"
+   ],
+   [
+    "deadline",
+    "Deadline",
+    "By what date do you need it finished?"
+   ],
+   [
+    "budget",
+    "Budget",
+    "What budget do you have in mind for this?"
+   ],
+   [
+    "done",
+    "What counts as done",
+    "How will we both know the work is finished and accepted?"
+   ],
+   [
+    "revisions",
+    "Rounds of changes",
+    "I usually include two rounds of changes. Does that work for you?"
+   ]
+  ],
+  "content": [
+   [
+    "deliverable",
+    "What is being made",
+    "What exactly do you need made?"
+   ],
+   [
+    "volume",
+    "How many pieces",
+    "How many pieces do you need, and how often?"
+   ],
+   [
+    "topics",
+    "Topics",
+    "Which topics or keywords should it cover?"
+   ],
+   [
+    "tone",
+    "Tone of voice",
+    "What tone should it have (formal, friendly, playful)?"
+   ],
+   [
+    "platform",
+    "Where it will be posted",
+    "Where will it be posted (Instagram Reels, YouTube, LinkedIn)?"
+   ],
+   [
+    "deadline",
+    "Deadline",
+    "By what date do you need it finished?"
+   ],
+   [
+    "budget",
+    "Budget",
+    "What budget do you have in mind for this?"
+   ],
+   [
+    "done",
+    "What counts as done",
+    "How will we both know the work is finished and accepted?"
+   ],
+   [
+    "revisions",
+    "Rounds of changes",
+    "I usually include two rounds of changes. Does that work for you?"
+   ]
+  ],
+  "generic": [
+   [
+    "deliverable",
+    "What is being made",
+    "What exactly do you need made?"
+   ],
+   [
+    "features",
+    "What it must do",
+    "What should people be able to do on it (contact form, booking, payments, login)?"
+   ],
+   [
+    "style",
+    "Look and feel",
+    "Could you share two or three sites or designs you like?"
+   ],
+   [
+    "deadline",
+    "Deadline",
+    "By what date do you need it finished?"
+   ],
+   [
+    "budget",
+    "Budget",
+    "What budget do you have in mind for this?"
+   ],
+   [
+    "content",
+    "Who provides the content",
+    "Who will provide the text, photos and logo, and when?"
+   ],
+   [
+    "done",
+    "What counts as done",
+    "How will we both know the work is finished and accepted?"
+   ],
+   [
+    "revisions",
+    "Rounds of changes",
+    "I usually include two rounds of changes. Does that work for you?"
+   ]
+  ]
+ }
+}

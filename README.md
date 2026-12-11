@@ -105,8 +105,9 @@ npm run dev                                        # http://localhost:5173 (forw
 
 ```bash
 cd backend
-.venv/bin/python -m pytest          # 62 tests, including the reliability gate
-.venv/bin/python -m evals.run       # the score on the sample requests
+.venv/bin/python -m pytest          # the API, the pipeline, the reliability gate and the reliability page's data
+.venv/bin/python -m evals.run       # the score on the sample requests (--set holdout, --set independent)
+.venv/bin/python -m evals.report    # all sets, case by case, written for the reliability page
 
 cd ../frontend
 npm test                            # the quote: counts, budgets, prices, terms and sources
@@ -117,8 +118,8 @@ marked by hand: which decisions it settles, which it leaves missing, and which v
 every push and fails if ScopeLock quotes something that is not in a request or its scores drop.
 
 **Two sets, kept apart.** `cases.json` (20 requests) is the *tuning* set: the word lists were fixed on it, so it
-scores 100% in both modes (78/78 missing decisions, 0 wrongly missing, 28/28 vague words, 20/20 types, 0 quotes
-not in the request). That proves nothing about new requests. `holdout.json` (15 requests) was written and
+scores 100% with the code checks (78/78 missing decisions, 0 wrongly missing, 26/26 vague words, 20/20 types, 0
+quotes not in the request). That proves nothing about new requests. `holdout.json` (15 requests) was written and
 committed before it was ever run, and nothing is tuned to it:
 
 | Held-out set (15 requests never tuned on) | Code checks only | With the AI reading |
@@ -136,6 +137,29 @@ a decision Unclear, not Missing), and they are left as written; the AI column co
 ("subjective words about look, feel, quality, speed or price are unclear"), made after seeing the first held-out run,
 so it is not fully blind. Reproduce with `python -m evals.run --set holdout --mode ai` (needs `GROQ_API_KEY`; it
 paces requests for the free plan and reports how many reviews actually used the AI).
+
+### The reliability page
+
+[`#/reliability`](https://scope-lock-beta.vercel.app/#/reliability) shows how often ScopeLock is right, from the
+scorer's own records: every set, with or without the AI, the scores with their sample sizes, split by language and by
+project type, every miss and false alarm case by case, and a dated history of runs. Nothing on it is typed by hand:
+`python -m evals.report` writes `frontend/src/reliability.json`, and a test fails the build if the code-checks numbers
+on the page differ from what the code scores today. Run it again after any rule change, and with `--mode ai` (needs
+`GROQ_API_KEY`) to record a case-by-case run with the AI.
+
+**The independent set.** The tuning and held-out sets were written by our own team, who also wrote the rules. The
+third set, `backend/evals/independent.json`, is for 50 or more requests and replies written by people who have not
+seen the rules, with the case-writing tool at [`#/reliability/write`](https://scope-lock-beta.vercel.app/#/reliability/write):
+
+1. The writer writes a client request (or a reply), picks the kind of project and the language, marks every decision
+   that kind of project needs as said or not mentioned (for a reply: answered clearly, vaguely, or not at all), and
+   adds the vague words. Nothing in the tool runs ScopeLock, so they never see its output on their cases.
+2. They download the cases as a file and send it to the team.
+3. `python -m evals.add <file>` checks each case (every decision marked once, every vague word really in the text)
+   and adds it with the next id. Then `python -m evals.report` puts it on the page.
+
+The page shows how many independent cases there are so far, out of 50, and says plainly that until then the scores
+come from cases our own team wrote.
 
 ## Privacy
 
