@@ -24,7 +24,7 @@ const LOOP = [
   ['Paste the request', 'Every phrase is marked confirmed or unclear, and every decision the project needs but the client never mentioned is listed as missing.'],
   ['Send the questions', 'One per open decision, most important first, as a message or as a link the client fills in on their phone.'],
   ['Paste the reply', 'Each answer lands in the brief in the client’s words. Answers that are still vague are asked back, quoting them.'],
-  ['Quote with confidence', 'When every decision is settled the brief says Ready, and every line in it points to where the client said it.'],
+  ['Quote with confidence', 'When every decision is settled the brief says Ready and becomes a quote: add your prices, and every line points to where the client said it. A later change of mind shows what it does to the price.'],
 ]
 
 // Moving between the paste screen and the review is one movement, where the browser supports view transitions.
