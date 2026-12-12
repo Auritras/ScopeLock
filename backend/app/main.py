@@ -105,6 +105,8 @@ class ReplyIn(BaseModel):
     open: list[str] = Field(default_factory=list, max_length=40)   # the decisions still open in the brief
     about: dict[str, str] = Field(default_factory=dict, max_length=40)   # the question last asked for each
     settled: dict[str, str] = Field(default_factory=dict, max_length=40)   # what is agreed so far, so a change is seen
+    kind: str = Field(default="", max_length=20)   # the project type, so examples in questions fit it
+    said: dict[str, str] = Field(default_factory=dict, max_length=40)   # the client's last words on each open decision
 
 
 @app.post("/api/reply")
@@ -118,7 +120,8 @@ def post_reply(body: ReplyIn, request: Request):
     settled = {k: v[:200] for k, v in body.settled.items()}
     if not samples.ready(text, body.open, about):
         _limit(_visitor(request))
-    return samples.reply_dict(text, body.open, about, settled)
+    said = {k: v[:300] for k, v in body.said.items()}
+    return samples.reply_dict(text, body.open, about, settled, body.kind, said)
 
 
 class HinglishIn(BaseModel):

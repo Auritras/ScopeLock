@@ -52,7 +52,7 @@ def test_the_brief_only_uses_confirmed_points():
         {"status": "confirmed", "decision": "features", "title": "Online ordering", "quote": "online orders"},
     ]))
     brief = {b["decision"]: b for b in r.brief}
-    assert brief["features"]["value"] == "Online ordering" and brief["features"]["sources"] == ["online orders"]
+    assert brief["features"]["value"] == "Online ordering" and brief["features"]["sources"] == ["with online orders for pickup"]   # widened from "online orders"
     assert brief["pages"]["value"] == TBC and brief["budget"]["value"] == TBC
     assert brief["deadline"]["value"] == TBC       # "ASAP" is unclear, so it is not filled in
     assert "Online ordering" in r.checklist

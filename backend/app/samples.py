@@ -43,13 +43,14 @@ def review_dict(text: str) -> dict:
     return _kept.get(("review", text)) or _keep(("review", text), review(text).to_dict())
 
 
-def reply_dict(reply: str, open_decisions: list[str], about: dict | None = None, settled: dict | None = None) -> dict:
+def reply_dict(reply: str, open_decisions: list[str], about: dict | None = None, settled: dict | None = None,
+               kind: str = "", said: dict | None = None) -> dict:
     """A sample reply changes nothing already agreed, so what is settled is not part of its key."""
     about = about or {}
     if reply not in _REPLIES:
-        return read_reply(reply, open_decisions, about=about, settled=settled).to_dict()
+        return read_reply(reply, open_decisions, about=about, settled=settled, kind=kind, said=said).to_dict()
     key = _reply_key(reply, open_decisions, about)
-    return _kept.get(key) or _keep(key, read_reply(reply, open_decisions, about=about, settled=settled).to_dict())
+    return _kept.get(key) or _keep(key, read_reply(reply, open_decisions, about=about, settled=settled, kind=kind, said=said).to_dict())
 
 
 def warm() -> None:

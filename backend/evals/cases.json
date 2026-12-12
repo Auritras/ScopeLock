@@ -67,5 +67,6 @@
   {"id": "RT04", "language": "hinglish", "type": "website", "reply": "Text main likhunga, photos aur logo aap le lo.", "expect": {"content": "answered"}},
   {"id": "RT05", "language": "english", "type": "website", "reply": "It is done when I approve the final pages on my phone.", "expect": {"done": "answered"}},
   {"id": "RT06", "language": "hinglish", "type": "website", "reply": "Kaam done tab jab site live ho aur main ek order test kar lun.", "expect": {"done": "answered"}},
-  {"id": "RT07", "language": "english", "type": "website", "reply": "Budget is 50k. Actually make it 60k.", "expect": {"budget": "unclear"}}
+  {"id": "RT07", "language": "english", "type": "website", "reply": "Budget is 50k. Actually make it 60k.", "expect": {"budget": "unclear"}},
+  {"id": "RT08", "language": "hinglish", "type": "app", "reply": "15 jan tak chahiye. budget max 60k, thoda flexible. login chahiye customers ke liye. photos main dunga. jab sab kaam kare tab done. changes jitne lagein utne", "expect": {"deadline": "answered", "budget": "unclear", "accounts": "answered", "content": "unclear", "done": "unclear", "revisions": "unclear", "style": "open"}}
  ]}

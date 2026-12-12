@@ -13,7 +13,7 @@ const KIND = {
 
 // The client answered. Paste the reply: each open decision is settled in the client's exact words, stays unclear
 // with a sharper follow-up, or stays open. The brief, the meter and the questions all move on from here.
-export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, onReread, samples = [], media = null, auto = null }) {
+export function ReplyPanel({ kind = '', said = {}, open, about = {}, settled = {}, rounds, onResult, onReread, samples = [], media = null, auto = null }) {
   // The sample client's next reply is offered only while every reply so far was the sample's own: after a reply
   // you wrote yourself, "the sample client's second reply" would make no sense.
   const onSample = rounds.every((r, i) => r.reply === samples[i]?.trim())
@@ -88,7 +88,7 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
     running.current?.abort()
     running.current = new AbortController()
     try {
-      const ask = () => readReply(t, open.map((f) => f.decision), about, settled, running.current.signal, setWaiting)
+      const ask = () => readReply(t, open.map((f) => f.decision), about, settled, running.current.signal, setWaiting, kind, said)
       let result = await ask()
       // The AI's free plan is often busy for a moment: wait a little and try once more before settling for the code checks.
       if (!result.ai?.used && !/allowance/i.test(result.ai?.note || '')) {

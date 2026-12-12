@@ -89,8 +89,9 @@ export function swapItems(checklist, decision, from = '', to = '') {
 export function whereSaid(item, fields, fromRequest = {}) {
   if (fromRequest[item]) return { from: 'request', quote: fromRequest[item] }
   const key = item.trim().toLowerCase()
-  const split = (x) => itemsOf('features', x.client)
-  const f = fields.find((x) => x.client && x.replies?.length && split(x).some((v) => v.toLowerCase() === key))
+  // a settled answer, or the settled half of a partly settled one
+  const split = (x) => itemsOf('features', x.client || x.partial?.said || '')
+  const f = fields.find((x) => x.replies?.length && split(x).some((v) => v.toLowerCase() === key))
   return f ? sourcesFor(item, split(f), sourcesOf(f))[0] : null
 }
 

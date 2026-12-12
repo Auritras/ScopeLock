@@ -52,6 +52,10 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [checklist, setChecklist] = useState(saved?.checklist ?? data.checklist)
   const listedFrom = Object.fromEntries(data.checklist.map((c, i) => [c, data.checklist_quotes?.[i]]).filter(([, q]) => q))
   const saidAt = (item) => whereSaid(item, fields, listedFrom)
+  // The client's last words on each open decision ("budget around 50k"), so a reply that answers differently is shown
+  // beside them.
+  const saidSoFar = (fs) => Object.fromEntries(fs.filter((f) => !f.value.trim()).map((f) => [f.decision,
+    f.replies?.at(-1) || data.points.filter((p) => p.decision === f.decision && p.quote).at(-1)?.quote || '']).filter(([, v]) => v))
   const [questions, setQuestions] = useState(saved?.questions ?? data.questions)
   const [asked, setAsked] = useState(() => new Set(saved?.asked ?? data.questions.map((_, i) => i)))
   const [rounds, setRounds] = useState(saved?.rounds ?? []) // [{ reply, result }]: each reply the client sent
@@ -116,17 +120,19 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
       // The rest of a partly settled answer ("Text main likhunga, logo hai") completes it: both halves are kept.
       const full = f.partial && a.status === 'answered' ? `${f.partial.said}; ${a.value}` : a.value
       const sources = f.partial?.quotes && a.status === 'answered' ? [...f.sources, ...f.partial.quotes] : f.sources
-      if (a.status === 'answered' || a.status === 'changed') return { ...f, value: full, client: full, status: 'confirmed', replies, vias, was, sources, partial: undefined }
+      if (a.status === 'answered' || a.status === 'changed') return { ...f, value: full, client: full, status: 'confirmed', replies, vias, was, sources, partial: undefined, earlier: a.earlier || f.earlier }
       const partial = a.open_parts?.length ? { said: a.value, open: a.open_parts } : f.partial
-      return { ...f, value: '', client: '', status: 'unclear', replies, vias, was, partial }
+      return { ...f, value: '', client: '', status: 'unclear', replies, vias, was, partial, earlier: a.earlier || f.earlier }
     }))
     // What a reply settles to build or hand over goes on the checklist too, one line per item; a changed answer
     // takes off the items it drops.
     setChecklist(() => result.answers.reduce((cl, a) => {
-      if (a.status !== 'answered' && a.status !== 'changed') return cl
       const f = base.fields.find((x) => x.decision === a.decision)
+      // half an answer ("photos main dunga") lists the half that is settled
+      if (a.status === 'unclear' && a.open_parts?.length) return swapItems(cl, a.decision, f?.partial?.said || '', a.value)
+      if (a.status !== 'answered' && a.status !== 'changed') return cl
       const value = f?.partial && a.status === 'answered' ? `${f.partial.said}; ${a.value}` : a.value
-      return swapItems(cl, a.decision, a.was || f?.value || '', value)
+      return swapItems(cl, a.decision, a.was || f?.value || f?.partial?.said || '', value)
     }, base.checklist))
     setQuestions(result.followups)
     setAsked(new Set(result.followups.map((_, i) => i)))
@@ -148,7 +154,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     const base = last.before.fields.filter((f) => f.decision !== 'other')
     const result = await readReply(last.reply, base.filter((f) => !f.value.trim()).map((f) => f.decision),
       Object.fromEntries(last.before.questions.map((q) => [q.decision, q.text])),
-      Object.fromEntries(base.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()])))
+      Object.fromEntries(base.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()])), undefined, undefined, data.project_type,
+      saidSoFar(last.before.fields))
     result.answers = toJs(last.reply, result.answers)
     applyReply(last.reply, result, last.via, true)
   }
@@ -299,7 +306,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     `# Project brief: ${data.project_label}`,
     `Drafted with ScopeLock from the client's request. "${TBC}" means the client has not said yet.`,
     ...fields.map((f) => `\n## ${f.label}\n${f.value.trim() || TBC}${{ added: '\n_Added by the freelancer: not in the client’s messages._',
-      edited: `\n_Worded by the freelancer. The client’s answer: ${clientValue(f)}_` }[byYou(f)] || ''}${!f.value.trim() && f.partial ? `\n_${partlyText(f.partial)}_` : ''}`),
+      edited: `\n_Worded by the freelancer. The client’s answer: ${clientValue(f)}_` }[byYou(f)] || ''}${!f.value.trim() && f.partial ? `\n_${partlyText(f.partial)}_` : ''}${f.earlier ? `\n_Earlier the client said: ${f.earlier}_` : ''}`),
     checklist.length ? `\n## Deliverables checklist\n${checklist.map((c) => `- [ ] ${c}${saidAt(c) ? ` (client’s ${saidAt(c).from}: “${saidAt(c).quote}”)` : ''}`).join('\n')}` : '',
     message ? `\n## Questions for the client\n${sending.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}` : '',
     `\n## The client's request\n${text.split('\n').map((l) => `> ${l}`).join('\n')}`,
@@ -372,7 +379,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
                 }}
                 onCopy={() => copied(copyText(message))} />
             )}
-            {tab === 'reply' && <ReplyPanel open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))}
+            {tab === 'reply' && <ReplyPanel kind={data.project_type} said={saidSoFar(fields)} open={open} about={Object.fromEntries(questions.map((q) => [q.decision, q.text]))}
               settled={Object.fromEntries(needed.filter((f) => f.value.trim()).map((f) => [f.decision, f.value.trim()]))} rounds={rounds} onResult={applyReply} onReread={rereadLast} samples={SAMPLES.find((s) => s.text === text)?.replies} media={SAMPLES.find((s) => s.text === text)?.media} auto={autoReply} />}
             {tab === 'quote' && <Quote changes={changes} onChange={callChange} title={title} quote={quote} q={q} setQ={setQ} open={needed.length - decided} openLabels={open.map((f) => f.label)}
               name={name} say={say} onAsk={() => setTab(rounds.length ? 'reply' : 'questions')} />}
@@ -454,11 +461,12 @@ function PrintBrief({ on, title, label, fields, checklist, questions, text, roun
               <td className="py-2">
                 {f.value.trim() ? <span className="font-medium">{f.value.trim()}</span> : <span className="font-mono text-pen-deep">To be confirmed</span>}
                 {!f.value.trim() && f.partial && <span className="block text-xs">{partlyText(f.partial)}</span>}
+                {f.earlier && <span className="block text-xs text-muted">Earlier the client said: {f.earlier}</span>}
                 {f.was && f.was !== f.value.trim() && <span className="block text-xs text-muted">Changed by the client. Before: <s>{f.was}</s></span>}
                 {byYou(f) === 'added' && <span className="block text-xs text-muted">Added by the freelancer: not in the client’s messages</span>}
                 {byYou(f) === 'edited' && <span className="block text-xs text-muted">Worded by the freelancer. The client’s answer: {clientValue(f)}</span>}
                 {byYou(f) !== 'added' && [...f.sources.map((s) => ['request', s]), ...f.replies.map((s, j) => [f.vias?.[j] || 'reply', s])].map(([from, s], i) => (
-                  <span key={i} className="block font-mono text-xs text-muted">Client’s {from}: “{s}”{f.value.trim() ? '' : ', not settled yet'}</span>
+                  <span key={i} className="block font-mono text-xs text-muted">Client’s {from}: “{s}”{f.value.trim() || f.partial ? '' : ', not settled yet'}</span>
                 ))}
               </td>
             </tr>
@@ -755,9 +763,10 @@ function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checkli
               {partly && <p className="mt-1 text-xs"><span className="font-semibold">The client said:</span> {f.partial.said}. <span className="font-semibold">Still to confirm:</span> {partsLeft(f.partial)}.</p>}
               {partly && f.partial.quotes && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.partial.quotes.map((s) => `“${s}”`).join(', ')}</p>}
               {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
-              {f.replies.length > 0 && (f.value.trim()
-                ? f.replies.map((s, j) => <p key={j} className="mt-1 font-mono text-xs text-green">From the client’s {f.vias?.[j] || 'reply'}: “{s}”</p>)
+              {f.replies.length > 0 && (f.value.trim() || partly
+                ? f.replies.map((s, j) => <p key={j} className={`mt-1 font-mono text-xs ${partly ? 'text-muted' : 'text-green'}`}>From the client’s {f.vias?.[j] || 'reply'}: “{s}”</p>)
                 : <p className="mt-1 font-mono text-xs text-ochre">The client replied {f.replies.map((s) => `“${s}”`).join(', ')}: not settled yet</p>)}
+              {f.earlier && <p className="mt-1 text-xs">The client gave a different answer earlier: <Was>{f.earlier}</Was></p>}
             </div>
           )
         })}

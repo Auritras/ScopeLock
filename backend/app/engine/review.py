@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from . import ai, features
 from .checks import run_checks
 from .knowledge import DECISIONS, PROJECT_TYPES
-from .reply import (content_parts, parts_question, DELEGATE, EXAMPLE, EXTRA_ROUNDS, INSTRUCTION, ONE_ANSWER, WEAK_DONE_ASK, _CURRENCY as CURRENCY,
+from .reply import (content_parts, parts_question, DELEGATE, EXAMPLE, EXTRA_ROUNDS, INSTRUCTION, ONE_ANSWER, no_limit, weak_done_ask, _CURRENCY as CURRENCY,
                     _HEDGE as HEDGE, _sentence_span, _sharper as sharper, conflicting, said_about, short, vague_date, weak_done,
                     which_one)
 from .text import find_quote, mask_contacts, sentence_around
@@ -200,7 +200,11 @@ def review(text: str, *, post=None) -> Review:
         # --- "Done when I can see it on my phone": a feeling, not a check both sides can make
         if p.decision == "done" and p.status == "confirmed" and weak_done(p.quote):
             p.status = "unclear"
-            p.question = f"You wrote “{short(p.quote)}”. {WEAK_DONE_ASK}"
+            p.question = f"You wrote “{short(p.quote)}”. {weak_done_ask(key)}"
+        # --- "unlimited changes": no limit is not a number of rounds to quote on
+        if p.decision == "revisions" and p.status == "confirmed" and no_limit(p.quote):
+            p.status = "unclear"
+            p.question = f"You wrote “{short(p.quote)}”. {DECISIONS['revisions'][2]}"
         # --- a festival, a relative date or "flexible" is not a date to quote against ("Diwali se pehle chahiye")
         if p.decision == "deadline" and p.status in ("confirmed", "unclear") and vague_date(sentence_around(text, p.start, p.end)):
             p.status = "unclear"
@@ -287,6 +291,28 @@ def review(text: str, *, post=None) -> Review:
         else:
             add(status="missing", decision=d, title=_label(d), question=DECISIONS[d][2], why=DECISIONS[d][1])
 
+    # --- a quote of one or two words ("reminders") is weak evidence: a confirmed point quotes the whole phrase it sits in
+    # ("customers ko reminders bhi jaane chahiye"), between commas, when that phrase is short and holds no other point.
+    for p in points:
+        if p.status != "confirmed" or p.start < 0 or len(p.quote.split()) > 2:
+            continue
+        a, b = _sentence_span(text, p.start, p.end)
+        piece = next(((a + m.start(), a + m.end()) for m in re.finditer(r"[^,;:.!?\n]+", text[a:b])
+                      if a + m.start() <= p.start and p.end <= a + m.end()), None)
+        if not piece:
+            continue
+        s, e = piece
+        s += len(text[s:e]) - len(text[s:e].lstrip())
+        e = s + len(text[s:e].strip())
+        if e - s > 90 or e - s <= p.end - p.start or re.search(r"@|\d{6,}", text[s:e]):
+            continue
+        # another point in the phrase: fine only when it is the same decision, settled, and inside it ("android" and
+        # "iphone" both quote "android aur iphone dono pe")
+        if any(o is not p and o.start >= 0 and o.start < e and s < o.end
+               and not (o.decision == p.decision and o.status == "confirmed" and s <= o.start and o.end <= e) for o in points):
+            continue
+        p.quote, p.start, p.end = text[s:e], s, e
+
     # --- "My nephew will send photos": the photos are settled, the text and the logo are not. Partly settled: shown as
     # what was said plus what is still to confirm, and asked, never shown as settled.
     partial = {}
@@ -317,6 +343,8 @@ def review(text: str, *, post=None) -> Review:
         })
     # Every confirmed thing to build or hand over, and who provides what, each with the client's words beside it.
     listed = [p for p in points if p.status == "confirmed" and p.decision in CHECKLIST]
+    # the settled half of a partly settled answer is listed too ("Photos from nephew"); the rest stays open in the brief
+    listed += [p for p in points if p.decision in partial and p.status == "unclear" and p.quote in partial[p.decision]["quotes"]]
     checklist = [p.title for p in listed]
     checklist_quotes = [p.quote for p in listed]
 

@@ -29,6 +29,7 @@ class Answer:
     question: str = ""     # what to ask next (unclear and open)
     source: str = "code"   # code | ai
     was: str = ""          # what had been agreed, when the reply changes a settled decision
+    earlier: str = ""      # the client's earlier words for a decision still open, when this answer differs ("around 50k")
     open_parts: list = field(default_factory=list)   # partly settled: the parts still to confirm ("text", "logo")
 
 
@@ -148,6 +149,27 @@ _FIRM_DONE = re.compile(r"(?i)\b(approv\w*|sign(?:ed)?[ -]?off|accept\w*|checkli
                         r"|launch\w*|handover|hand over|deliver\w*|files?)\b")
 WEAK_DONE_ASK = ("What should I check before you accept it? For example: every page live on your domain, working on "
                  "phones, and your OK in writing.")
+# The same question, with an example that fits the kind of project.
+_DONE_EXAMPLE = {
+    "app": "published on the Play Store and the App Store, the main features tested on a real phone, and your OK in writing",
+    "logo": "one final concept you approve in writing, and all the files delivered",
+    "video": "the final cut you approve in writing, exported in the sizes you need",
+    "content": "the agreed number of pieces delivered, and your OK in writing",
+}
+
+
+def weak_done_ask(kind: str = "") -> str:
+    ex = _DONE_EXAMPLE.get(kind)
+    return f"What should I check before you accept it? For example: {ex}." if ex else WEAK_DONE_ASK
+
+
+# "Changes jitne lagein utne", "unlimited revisions", "till I'm happy": no limit is not a number of rounds to quote on.
+_NO_LIMIT = re.compile(r"(?i)\b(?:unlimited|as many as (?:needed|required|it takes|i want)|jitne (?:bhi )?(?:lag\w*|chahiye|ho)"
+                       r"|kitne bhi|jab tak|till i(?:'m| am) happy|until i(?:'m| am) happy|as needed|no limit)\b")
+
+
+def no_limit(quote: str) -> bool:
+    return bool(_NO_LIMIT.search(quote))
 
 
 def weak_done(quote: str) -> bool:
@@ -324,7 +346,7 @@ def _same(a: str, b: str) -> bool:
 
 
 def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict | None = None,
-               settled: dict | None = None) -> ReplyResult:
+               settled: dict | None = None, kind: str = "", said: dict | None = None) -> ReplyResult:
     reply = reply.replace("\r\n", "\n")
     asked = [d for d in dict.fromkeys(open_decisions) if d in DECISIONS]
     agreed = {d: str(v)[:200] for d, v in (settled or {}).items() if d in DECISIONS and d not in asked and str(v).strip()}
@@ -419,14 +441,18 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
     # "when I can see it on my phone" is a feeling, not a finish line both sides can check
     dn = found.get("done")
     if dn and dn.status in ("answered", "changed") and weak_done(dn.quote):
-        dn.status, dn.question = "unclear", WEAK_DONE_ASK
+        dn.status, dn.question = "unclear", weak_done_ask(kind)
+    # "changes jitne lagein utne": no limit on changes is asked back as a number of rounds
+    rv0 = found.get("revisions")
+    if rv0 and rv0.status in ("answered", "changed") and no_limit(rv0.quote):
+        rv0.status, rv0.question = "unclear", DECISIONS["revisions"][2]
     # "photos main dunga" settles the photos, not the text or the logo: partly settled, the rest asked
     ct = found.get("content")
     if ct and ct.status in ("answered", "changed"):
         sa, sb = _sentence_span(reply, ct.start, ct.end)
-        said, missing = content_parts(reply[sa:sb], (about or {}).get("content", ""))
-        if said and missing:
-            ct.status, ct.question, ct.open_parts = "unclear", parts_question(said, missing), missing
+        got, missing = content_parts(reply[sa:sb], (about or {}).get("content", ""))
+        if got and missing:
+            ct.status, ct.question, ct.open_parts = "unclear", parts_question(got, missing), missing
     # "you decide" about the look settles it, as the freelancer's call, rather than asking for examples again
     st = found.get("style")
     if st and st.status == "unclear":
@@ -456,8 +482,22 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
     b = found.get("budget")
     if b:
         sa, sb = _sentence_span(reply, b.start, b.end)
-        if b.status in ("answered", "changed") and _HEDGE.search(reply[min(sa, b.start):max(sb, b.end)]):
+        sentence = reply[min(sa, b.start):max(sb, b.end)].strip().rstrip(".")
+        if b.status in ("answered", "changed") and _HEDGE.search(sentence):
             b.status = "unclear"
+            # the hedge may sit outside the quoted words ("budget max 60k, thoda flexible"): ask with all of it
+            b.question = f"You wrote “{short(sentence, 80)}”. {_sharper('budget', b.quote) or DECISIONS['budget'][2]}"
+        # "budget around 50k" in the request, "max 60k" now: a new amount for a budget still open is shown beside the
+        # earlier one, and while it is still hedged, both are put to the client.
+        # the client's last words on it (`said`), else the words the last question quoted
+        m = re.search(r"“([^”]+)”", (about or {}).get("budget", ""))
+        earlier = (said or {}).get("budget", "").strip() or (m.group(1) if m else "")
+        if b.status in ("answered", "unclear") and earlier and numbers(earlier) and numbers(b.quote) \
+                and not (numbers(earlier) & numbers(b.quote)):
+            b.earlier = earlier
+            if b.status == "unclear":
+                b.question = (f"Earlier you wrote “{short(earlier, 60)}”, and now “{short(sentence, 80)}”. "
+                              "What is the most you can spend?")
         if _CURRENCY.search(b.value) and not _CURRENCY.search(reply):
             b.value = b.quote
     # a named feature asked about in parts ("For “online orders”: pay online or on delivery, delivery or pickup, and
@@ -466,7 +506,7 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
     _feature_parts(reply, asked, found, (about or {}).get("features", ""))
     # an unclear answer is asked back with the client's own words, so they see what was not enough
     for ans in found.values():
-        if ans.status == "unclear" and ans.quote and not ans.question.startswith("You wrote"):
+        if ans.status == "unclear" and ans.quote and not ans.question.startswith(("You wrote", "Earlier you wrote")):
             ans.question = _sharper(ans.decision, ans.quote) or ans.question
             q = ans.quote if len(ans.quote) <= 60 else ans.quote[:57].rstrip() + "…"
             # no second full stop after a quote that already ends a sentence ("before Diwali." -> no ".”.")

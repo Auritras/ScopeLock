@@ -206,3 +206,63 @@ def test_the_checklist_has_platforms_and_responsibilities_with_the_clients_words
     assert len(r.checklist) == len(r.checklist_quotes)
     for item, quote in zip(r.checklist, r.checklist_quotes):
         assert quote in text, item
+
+
+SALON = ("hey bhai, mujhe apne salon ke liye ek booking app chahiye, android aur iphone dono pe. thoda premium feel ho, "
+         "budget around 50k. next month launch karna hai. customers ko reminders bhi jaane chahiye")
+SALON_REPLY = ("15 jan tak chahiye. budget max 60k, thoda flexible. login chahiye customers ke liye. photos main dunga. "
+               "jab sab kaam kare tab done. changes jitne lagein utne")
+
+
+def test_a_new_budget_is_put_beside_the_earlier_one_with_its_hedge(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    asked = {"budget": "You wrote “budget around 50k”. Is 50k your upper limit?"}
+    b = by(read_reply(SALON_REPLY, ["budget", "done", "content"], about=asked, kind="app"))["budget"]
+    assert b.status == "unclear" and b.earlier == "budget around 50k"
+    assert b.question == ("Earlier you wrote “budget around 50k”, and now “budget max 60k, thoda flexible”. "
+                          "What is the most you can spend?")
+    # firm this time: settled, still shown beside the earlier amount
+    firm = by(read_reply("Budget max 60k.", ["budget"], about=asked))["budget"]
+    assert firm.status == "answered" and firm.earlier == "budget around 50k"
+    # the same amount again is not a different answer
+    assert by(read_reply("Budget 50k fixed.", ["budget"], about=asked))["budget"].earlier == ""
+
+
+def test_the_finish_line_example_fits_the_project(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    app_q = by(read_reply("jab sab kaam kare tab done", ["done"], kind="app"))["done"].question
+    assert "Play Store" in app_q and "page live on your domain" not in app_q
+    assert "page live on your domain" in by(read_reply("jab sab kaam kare tab done", ["done"], kind="website"))["done"].question
+
+
+def test_a_one_word_quote_is_widened_to_its_phrase():
+    r = review(SALON, post=fake([pt("features", "reminders", "Reminders for customers"),
+                                 pt("platforms", "android", "Android and iPhone")]))
+    quotes = {p.title: p.quote for p in r.points if p.status == "confirmed"}
+    assert quotes["Reminders for customers"] == "customers ko reminders bhi jaane chahiye"
+    assert quotes["Android and iPhone"] == "android aur iphone dono pe"
+    for p in r.points:
+        assert p.start < 0 or SALON[p.start:p.end] == p.quote
+
+
+def test_no_limit_on_changes_is_asked_as_rounds(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    for reply in ["changes jitne lagein utne", "Unlimited revisions please.", "Changes till I'm happy."]:
+        rv = by(read_reply(reply, ["revisions"]))["revisions"]
+        assert rv.status == "unclear" and "two rounds" in rv.question, reply
+    assert by(read_reply("Two rounds of changes is fine.", ["revisions"]))["revisions"].status == "answered"
+
+
+def test_the_earlier_words_can_come_with_the_reply(monkeypatch):
+    # the question asked may not quote the client ("What budget do you have in mind?"): the page sends their words
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    b = by(read_reply(SALON_REPLY, ["budget"], about={"budget": "What budget do you have in mind for this?"},
+                      said={"budget": "budget around 50k"}))["budget"]
+    assert b.earlier == "budget around 50k" and b.question.startswith("Earlier you wrote “budget around 50k”")
+
+
+def test_two_platforms_quoted_one_word_each_both_get_the_phrase():
+    r = review(SALON, post=fake([pt("platforms", "android", "Android platform"), pt("platforms", "iphone", "iPhone platform"),
+                                 pt("style", "premium", "Premium feel", status="unclear")]))
+    quotes = {p.title: p.quote for p in r.points if p.decision == "platforms"}
+    assert quotes == {"Android platform": "android aur iphone dono pe", "iPhone platform": "android aur iphone dono pe"}

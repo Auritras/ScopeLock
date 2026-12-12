@@ -170,6 +170,8 @@ test('a checklist line shows where the client said it, and a line you typed show
   assert.deepEqual(whereSaid('Customer login', fields, { 'Customer login': 'Customers should log in' }), { from: 'request', quote: 'Customers should log in' })
   assert.deepEqual(whereSaid('android and iphone', fields), { from: 'voice note', quote: 'Android aur iPhone dono' })
   assert.equal(whereSaid('Admin panel', fields), null)
+  const half = [{ decision: 'content', client: '', partial: { said: 'Client will provide photos', open: ['text', 'logo'] }, replies: ['photos main dunga'] }]
+  assert.deepEqual(whereSaid('Client will provide photos', half), { from: 'reply', quote: 'photos main dunga' })
   const listed = [{ decision: 'features', client: 'Features: User login; Reminders; admin panel', replies: ['admin panel bhi chahiye'] }]
   assert.deepEqual(whereSaid('admin panel', listed), { from: 'reply', quote: 'admin panel bhi chahiye' })
   assert.deepEqual(whereSaid('User login', listed), { from: 'reply', quote: 'admin panel bhi chahiye' })
