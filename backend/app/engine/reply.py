@@ -29,6 +29,7 @@ class Answer:
     question: str = ""     # what to ask next (unclear and open)
     source: str = "code"   # code | ai
     was: str = ""          # what had been agreed, when the reply changes a settled decision
+    open_parts: list = field(default_factory=list)   # partly settled: the parts still to confirm ("text", "logo")
 
 
 @dataclass
@@ -97,6 +98,40 @@ _HALF_HOSTING = {
 }
 
 
+# "Who provides the content" has three parts: the text, the photos and the logo. "Photos main dunga" settles one of
+# them; the brief must not show the other two as settled. A follow-up names the parts still open, so the next answer
+# needs to cover only those.
+_PARTS = {
+    "text": re.compile(r"(?i)\b(?:text|texts|copy|wording|words|writing|likh\w*|matter|descriptions?|schedules?)\b"),
+    "photos": re.compile(r"(?i)\b(?:photos?|photographs?|pics?|pictures?|images?|tasveer\w*|videos?)\b"),
+    "logo": re.compile(r"(?i)\blogos?\b"),
+}
+_WHOLE_CONTENT = re.compile(r"(?i)\b(?:all (?:the |of the )?(?:content|material)|everything|sab kuch|saara\b|sara content"
+                            r"|poora content|pura content|all of it)\b")
+_ANY_CONTENT = re.compile(r"(?i)\b(?:content|material|samagri)\b")
+PART_NAMES = {"text": "the text", "photos": "the photos", "logo": "the logo"}
+
+
+def _and(xs: list[str]) -> str:
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def content_parts(said_text: str, asked: str = "") -> tuple[list[str], list[str]]:
+    """The content parts an answer covers, and those it leaves open. Only the parts the last question named count
+    (all three when it named none). "We'll send all the content" covers everything."""
+    asked = (asked or "").rsplit("provide", 1)[-1]   # "Thanks, that covers the photos. Who will provide the text..."
+    needed = [k for k, rx in _PARTS.items() if rx.search(asked)] or list(_PARTS)
+    said = [k for k, rx in _PARTS.items() if rx.search(said_text)]
+    if _WHOLE_CONTENT.search(said_text) or (not said and _ANY_CONTENT.search(said_text)):
+        return needed, []
+    return said, [k for k in needed if k not in said]
+
+
+def parts_question(said: list[str], missing: list[str]) -> str:
+    return (f"Thanks, that covers {_and([PART_NAMES[k] for k in said])}. Who will provide "
+            f"{_and([PART_NAMES[k] for k in missing])}, and when?")
+
+
 def vague_date(quote: str) -> bool:
     """"Diwali se pehle", "next month": a deadline that is not yet a date to plan or quote against."""
     return bool((_FESTIVAL.search(quote) or _RELATIVE.search(quote) or _OPEN_DATE.search(quote)) and not _EXACT.search(quote))
@@ -105,8 +140,11 @@ def vague_date(quote: str) -> bool:
 # "Done when I can see it on my phone", "when I'm happy with it": the client's mood, not a check both sides can make.
 # Accepting named work ("when I approve the final pages") is a real finish line; these are asked back.
 _WEAK_DONE = re.compile(r"(?i)\b(?:see it|seen it|check it|like it|love it|happy|satisfied|it looks (?:good|nice|right)"
-                        r"|i feel|pasand aa|pasand aaye|theek lage|thik lage)\b")
-_FIRM_DONE = re.compile(r"(?i)\b(approv\w*|sign(?:ed)?[ -]?off|accept\w*|checklist|all (?:the )?pages|live on|tested|test"
+                        r"|i feel|pasand aa|pasand aaye|theek lage|thik lage|achha lage|acha lage|badhiya lage"
+                        # "when everything works", "jab sab kaam kare", "sab sahi chale": works how, checked how?
+                        r"|(?:everything|all|it|sab|sab kuch)\s+(?:\w+\s+){0,2}(?:works?|working|kaam kare|kaam karne lage|chal(?:e|ne lage|ta hai)|sahi chale)"
+                        r"|kaam kare|sab theek|sab sahi|ready ho ja\w*|ho jaye|ho jaaye|when (?:it(?:'s| is)|everything is) (?:ready|done|finished|complete))\b")
+_FIRM_DONE = re.compile(r"(?i)\b(approv\w*|sign(?:ed)?[ -]?off|accept\w*|checklist|all (?:the )?pages|live|tested|test"
                         r"|launch\w*|handover|hand over|deliver\w*|files?)\b")
 WEAK_DONE_ASK = ("What should I check before you accept it? For example: every page live on your domain, working on "
                  "phones, and your OK in writing.")
@@ -382,6 +420,13 @@ def read_reply(reply: str, open_decisions: list[str], *, post=None, about: dict 
     dn = found.get("done")
     if dn and dn.status in ("answered", "changed") and weak_done(dn.quote):
         dn.status, dn.question = "unclear", WEAK_DONE_ASK
+    # "photos main dunga" settles the photos, not the text or the logo: partly settled, the rest asked
+    ct = found.get("content")
+    if ct and ct.status in ("answered", "changed"):
+        sa, sb = _sentence_span(reply, ct.start, ct.end)
+        said, missing = content_parts(reply[sa:sb], (about or {}).get("content", ""))
+        if said and missing:
+            ct.status, ct.question, ct.open_parts = "unclear", parts_question(said, missing), missing
     # "you decide" about the look settles it, as the freelancer's call, rather than asking for examples again
     st = found.get("style")
     if st and st.status == "unclear":

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { changesOf, effectOf, keepEarlier, takeChange } from './changes.js'
+import { swapItems } from './quote.js'
 
 const answer = (decision, status, value, was, quote = value) => ({ decision, label: decision, status, value, was, quote })
 const rounds = [
@@ -38,4 +39,15 @@ test('keeping the earlier answer, and taking the change back', () => {
   assert.deepEqual(keepEarlier(kept, change)[0].replies, ['two rounds is fine'])
   const back = takeChange(kept, change)
   assert.deepEqual([back[0].value, back[0].status, 'kept' in back[0], back[0].replies], ['', 'unclear', false, ['two rounds is fine', 'as many as needed']])
+})
+
+test('a change that adds a feature adds its line, and keeping the earlier answer takes it off the checklist', () => {
+  const fields = [{ decision: 'features', label: 'What it must do', value: 'User login; Reminders; admin panel', client: 'User login; Reminders; admin panel',
+    sources: ['log in'], replies: ['admin panel bhi chahiye'], vias: ['reply'] }]
+  const checklist = ['User login', 'Reminders', 'admin panel']
+  const change = { decision: 'features', before: 'User login; Reminders', after: 'Features: User login; Reminders; admin panel', quote: 'admin panel bhi chahiye' }
+  assert.deepEqual(effectOf(change, fields, checklist).added, ['admin panel'])
+  assert.deepEqual(swapItems(checklist, 'features', change.after, change.before), ['User login', 'Reminders'])
+  assert.deepEqual(swapItems(['User login', 'My own line'], 'features', 'User login', 'User login; Payments'), ['User login', 'My own line', 'Payments'])
+  assert.deepEqual(swapItems(['Budget line'], 'budget', '20k', '30k'), ['Budget line'])
 })

@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's own test runner, nothing to install).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { byYou, countOf, linesOf, termsOf, parseMoney, money, priced, totals, quoteText, TBC } from './quote.js'
+import { byYou, countOf, linesOf, termsOf, parseMoney, money, priced, totals, quoteText, TBC, partlyText, partsLeft, whereSaid, itemsOf, sourcesFor } from './quote.js'
 
 const field = (decision, value, sources = [], replies = []) => ({ decision, label: decision, value, sources, replies })
 const bakery = [
@@ -158,3 +158,35 @@ test('a page list is labelled once, and an old answer in the checklist is not a 
   assert.deepEqual(lines.map((l) => [l.text, l.qty, !!l.mine]), [['Pages: home, classes, about, contact', 4, false], ['Logo files', 1, true]])
 })
 
+
+test('a partly settled answer says what was said and what is left', () => {
+  assert.equal(partlyText({ said: 'Client will provide photos', open: ['text', 'logo'] }),
+    'Partly settled. The client said: Client will provide photos. Still to confirm: the text and the logo.')
+  assert.equal(partsLeft({ open: ['text', 'photos', 'logo'] }), 'the text, the photos and the logo')
+})
+
+test('a checklist line shows where the client said it, and a line you typed shows nothing', () => {
+  const fields = [{ decision: 'platforms', value: 'Android and iPhone', client: 'Android and iPhone', replies: ['Android aur iPhone dono'], vias: ['voice note'] }]
+  assert.deepEqual(whereSaid('Customer login', fields, { 'Customer login': 'Customers should log in' }), { from: 'request', quote: 'Customers should log in' })
+  assert.deepEqual(whereSaid('android and iphone', fields), { from: 'voice note', quote: 'Android aur iPhone dono' })
+  assert.equal(whereSaid('Admin panel', fields), null)
+  const listed = [{ decision: 'features', client: 'Features: User login; Reminders; admin panel', replies: ['admin panel bhi chahiye'] }]
+  assert.deepEqual(whereSaid('admin panel', listed), { from: 'reply', quote: 'admin panel bhi chahiye' })
+  assert.deepEqual(whereSaid('User login', listed), { from: 'reply', quote: 'admin panel bhi chahiye' })
+  assert.deepEqual(itemsOf('features', 'Features: User login; Reminders'), ['User login', 'Reminders'])
+  assert.deepEqual(itemsOf('budget', 'Budget: 20k'), ['Budget: 20k'])
+})
+
+test('an answer the user kept is not priced again as a line of their own', () => {
+  const fields = [{ decision: 'pages', value: 'Home, menu', client: 'Home, menu', replies: [], sources: ['home and menu'], kept: { value: 'Home, menu, gallery', quote: 'add gallery', via: 'reply' } }]
+  assert.equal(linesOf(fields, ['Home, menu, gallery']).filter((l) => l.mine).length, 0)
+})
+
+test('each item of a list answer cites only the words about it', () => {
+  const src = ['admin panel bhi chahiye', 'log in', 'get reminders'].map((quote) => ({ from: 'x', quote }))
+  const items = ['User login', 'Reminders', 'admin panel']
+  assert.deepEqual(sourcesFor('User login', items, src).map((x) => x.quote), ['log in'])
+  assert.deepEqual(sourcesFor('Reminders', items, src).map((x) => x.quote), ['get reminders'])
+  assert.deepEqual(sourcesFor('admin panel', items, src).map((x) => x.quote), ['admin panel bhi chahiye'])
+  assert.equal(sourcesFor('Home page', ['Home page'], src).length, 3)
+})

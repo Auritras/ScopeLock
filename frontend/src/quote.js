@@ -54,6 +54,58 @@ const keyOf = (decision, text) => `${decision}:${text.toLowerCase().replace(/\s+
 // Where the client said it, the latest first: the reply that settled an answer, before the request that only raised it.
 const sourcesOf = (f) => (byYou(f) === 'added' ? [] : [...(f.replies || []).map((q, i) => ({ from: f.vias?.[i] || 'reply', quote: q })).reverse(), ...(f.sources || []).map((q) => ({ from: 'request', quote: q }))])
 
+// "Who provides the content" answered only in part: what was said, and the parts still to confirm.
+const PART = { text: 'the text', photos: 'the photos', logo: 'the logo' }
+export const partsLeft = (p) => p.open.map((k) => PART[k] || k).join(', ').replace(/, ([^,]*)$/, ' and $1')
+export const partlyText = (p) => `Partly settled. The client said: ${p.said}. Still to confirm: ${partsLeft(p)}.`
+
+// What goes on the deliverables checklist from a reply: what is built or handed over, and who provides what.
+export const LISTED = new Set(['deliverable', 'pages', 'features', 'platforms', 'accounts', 'formats', 'concepts', 'volume',
+  'length', 'platform', 'content', 'hosting', 'footage', 'other'])
+
+// Answers that are lists, one item per checklist line and quote line.
+export const LIST_ANSWER = new Set(['features', 'other', 'formats'])
+// The items of an answer: a list is split at ";", and a label the answer may start with ("Features: login") goes.
+export const itemsOf = (decision, value = '') =>
+  (LIST_ANSWER.has(decision) ? value.split(/\s*;\s*/) : [value])
+    .map((x) => x.replace(/^(features|pages|platforms|formats|deliverables?)\s*:\s*/i, '').trim()).filter(Boolean)
+
+// The checklist once an answer goes from `from` to `to`: items the new answer drops come off, new ones go on (one
+// line per item), and lines the user typed stay. Used when a reply settles or changes an answer, and when the user
+// keeps the earlier answer or takes the change after all.
+export function swapItems(checklist, decision, from = '', to = '') {
+  if (!LISTED.has(decision)) return checklist
+  const key = (x) => x.trim().toLowerCase()
+  const split = (v) => itemsOf('features', v)
+  const now = split(to)
+  const gone = split(from).filter((x) => !now.some((y) => key(y) === key(x))).map(key)
+  const next = checklist.filter((c) => !gone.includes(key(c)))
+  for (const x of now) if (!next.some((c) => key(c) === key(x))) next.push(x)
+  return next
+}
+
+// Where the client said a checklist item: in the request (`fromRequest`, item → quote), or in a reply that settled a
+// field with that value, citing the words about that item. An item typed by the user has none.
+export function whereSaid(item, fields, fromRequest = {}) {
+  if (fromRequest[item]) return { from: 'request', quote: fromRequest[item] }
+  const key = item.trim().toLowerCase()
+  const split = (x) => itemsOf('features', x.client)
+  const f = fields.find((x) => x.client && x.replies?.length && split(x).some((v) => v.toLowerCase() === key))
+  return f ? sourcesFor(item, split(f), sourcesOf(f))[0] : null
+}
+
+// A list answer's sources, per item: the words about that item ("get reminders" for Reminders), else those about no
+// other item ("log in" for User login), else all of them. Words match on their first four letters.
+const stems = (t) => new Set((t.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).map((w) => w.slice(0, 4)))
+const meets = (a, b) => { const B = stems(b); return [...stems(a)].some((w) => B.has(w)) }
+export function sourcesFor(item, items, sources) {
+  if (items.length < 2) return sources
+  const own = sources.filter((x) => meets(x.quote, item))
+  if (own.length) return own
+  const free = sources.filter((x) => !items.some((y) => y !== item && meets(x.quote, y)))
+  return free.length ? free : sources
+}
+
 // The priced lines: one per settled scope decision (a list of features is one line per feature), then any checklist
 // item that is not already a line (one the user added). Pages and platforms are one line with a count.
 export function linesOf(fields, checklist = []) {
@@ -62,17 +114,16 @@ export function linesOf(fields, checklist = []) {
     const f = fields.find((x) => x.decision === d)
     const value = f?.value?.trim()
     if (!value) continue
-    const parts = d === 'features' || d === 'other' || d === 'formats' ? value.split(/\s*;\s*/).filter(Boolean) : [value]
-    for (const raw of parts) {
-      // The brief may already say "Pages: home, menu": the label is written once.
-      const part = d === 'pages' || d === 'platforms' ? raw.replace(/^(pages|platforms)\s*:\s*/i, '') : raw
+    // The brief may already say "Pages: home, menu": the label is written once.
+    const parts = itemsOf(d, value)
+    for (const part of parts) {
       const text = d === 'pages' ? `Pages: ${part}` : d === 'platforms' ? `Platforms: ${part}` : part
-      lines.push({ key: keyOf(d, part), decision: d, text, qty: countOf(d, part), unit: UNIT[d] || '', sources: sourcesOf(f),
+      lines.push({ key: keyOf(d, part), decision: d, text, qty: countOf(d, part), unit: UNIT[d] || '', sources: sourcesFor(part, parts, sourcesOf(f)),
         ...(byYou(f) === 'added' && { mine: true }) })
     }
   }
   // A checklist item that repeats an answer, now or before the client changed it, is not a line of the user's own.
-  const said = fields.flatMap((f) => [f.value, f.was || '', f.kept || '']).join(' | ').toLowerCase()
+  const said = fields.flatMap((f) => [f.value, f.was || '', f.kept?.value || '']).join(' | ').toLowerCase()
   for (const item of checklist) {
     if (said.includes(item.toLowerCase().trim())) continue
     lines.push({ key: keyOf('mine', item), decision: 'mine', text: item, qty: 1, unit: '', sources: [], mine: true })

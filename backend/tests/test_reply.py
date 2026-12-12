@@ -240,7 +240,9 @@ def test_a_look_word_inside_the_content_answer_opens_the_look(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "")
     r = read_reply("Photos main khud dunga, kuch acha sa design bana do.", ["content", "style"])
     a = by(r)
-    assert a["content"].status == "answered" and "design" not in a["content"].quote
+    # the photos are settled, the text and the logo are not: partly settled, and the rest asked
+    assert a["content"].status == "unclear" and "design" not in a["content"].quote
+    assert a["content"].open_parts == ["text", "logo"] and "the text and the logo" in a["content"].question
     assert a["style"].status == "unclear" and "acha sa" in a["style"].quote and "Photos" not in a["style"].quote
 
 

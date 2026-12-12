@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from . import ai, features
 from .checks import run_checks
 from .knowledge import DECISIONS, PROJECT_TYPES
-from .reply import (DELEGATE, EXAMPLE, EXTRA_ROUNDS, INSTRUCTION, ONE_ANSWER, WEAK_DONE_ASK, _CURRENCY as CURRENCY,
+from .reply import (content_parts, parts_question, DELEGATE, EXAMPLE, EXTRA_ROUNDS, INSTRUCTION, ONE_ANSWER, WEAK_DONE_ASK, _CURRENCY as CURRENCY,
                     _HEDGE as HEDGE, _sentence_span, _sharper as sharper, conflicting, said_about, short, vague_date, weak_done,
                     which_one)
 from .text import find_quote, mask_contacts, sentence_around
@@ -43,6 +43,7 @@ class Review:
     points: list[Point] = field(default_factory=list)
     brief: list[dict] = field(default_factory=list)
     checklist: list[str] = field(default_factory=list)
+    checklist_quotes: list[str] = field(default_factory=list)   # the client's words for each checklist line
     questions: list[dict] = field(default_factory=list)
     decided: int = 0
     needed: int = 0
@@ -51,6 +52,10 @@ class Review:
     def to_dict(self) -> dict:
         return asdict(self)
 
+
+# What goes on the deliverables checklist: what is built or handed over, and who provides what.
+CHECKLIST = ("deliverable", "pages", "features", "platforms", "accounts", "formats", "concepts", "volume", "length",
+             "platform", "content", "hosting", "footage", "other")
 
 ONE_PAGE = re.compile(r"(?i)\b(?:landing page|single[- ]page|one[- ]page(?:r)?)\b")
 SITE = re.compile(r"(?i)\b[\w-]+\.(?:com|in|co\.uk|co\.in|org|net|io|co|app|store|shop)\b")
@@ -282,6 +287,19 @@ def review(text: str, *, post=None) -> Review:
         else:
             add(status="missing", decision=d, title=_label(d), question=DECISIONS[d][2], why=DECISIONS[d][1])
 
+    # --- "My nephew will send photos": the photos are settled, the text and the logo are not. Partly settled: shown as
+    # what was said plus what is still to confirm, and asked, never shown as settled.
+    partial = {}
+    said_parts = [p for p in points if p.decision == "content" and p.status == "confirmed"]
+    if said_parts:
+        said, missing = content_parts(" ".join(sentence_around(text, p.start, p.end) for p in said_parts))
+        if said and missing:
+            partial["content"] = {"said": "; ".join(p.title for p in said_parts), "quotes": [p.quote for p in said_parts],
+                                  "open": missing}
+            for i, p in enumerate(said_parts):
+                p.status = "unclear"
+                p.question = parts_question(said, missing) if i == 0 else ""
+
     # --- 5: the brief, built only from confirmed points
     order = {d: i for i, d in enumerate(needed)}
     points.sort(key=lambda p: ({"confirmed": 0, "unclear": 1, "missing": 2}[p.status], order.get(p.decision, 99), p.start))
@@ -295,9 +313,12 @@ def review(text: str, *, post=None) -> Review:
             "value": "; ".join(p.title for p in conf) if conf else TBC,
             "status": "confirmed" if conf else ("unclear" if unclear else "missing"),
             "sources": [p.quote for p in conf],
+            **({"partial": partial[d]} if d in partial else {}),
         })
-    checklist = [p.title for p in points
-                 if p.status == "confirmed" and p.decision in ("deliverable", "pages", "features", "formats", "volume", "other")]
+    # Every confirmed thing to build or hand over, and who provides what, each with the client's words beside it.
+    listed = [p for p in points if p.status == "confirmed" and p.decision in CHECKLIST]
+    checklist = [p.title for p in listed]
+    checklist_quotes = [p.quote for p in listed]
 
     # --- questions: one per open decision, most important first
     questions, asked = [], set()
@@ -321,6 +342,7 @@ def review(text: str, *, post=None) -> Review:
 
     decided = sum(1 for b in brief if b["decision"] in needed and b["status"] == "confirmed")
     return Review(project_type=key, project_label=label, points=points, brief=brief, checklist=checklist,
+                  checklist_quotes=checklist_quotes,
                   questions=questions, decided=decided, needed=len(needed), ai=ai_info)
 
 

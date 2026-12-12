@@ -39,6 +39,8 @@ Return JSON: {"points": [{"status": "confirmed" | "unclear", "decision": "<key>"
 Rules:
 - Only list what the request states. Never guess, never add details the client did not write.
 - "quote" must be copied character for character from the request: a short phrase, not a whole paragraph.
+- One point per feature, page set or platform list: "log in, book a slot and get reminders" is three feature points,
+  each quoting its own words ("log in", "book a slot", "get reminders"), never one point for the list.
 - "confirmed": stated clearly enough to act on (for example "5 pages", "by 20 March", "with online orders").
 - "unclear": stated, but vague or open to more than one reading (for example "modern look", "ASAP", "some pages").
   Any subjective word about look, feel, quality, speed, ease or price is unclear unless the request gives a measurable

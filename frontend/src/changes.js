@@ -1,6 +1,6 @@
 // The scope change radar: every answer the client changed after it was agreed, across all their replies, with what
 // each change does to the quote. The freelancer accepts a change or keeps the earlier answer.
-import { linesOf, priced, termsOf, totals } from './quote.js'
+import { linesOf, priced, swapItems, termsOf, totals } from './quote.js'
 
 // Each change, oldest first. `after` is '' when the client reopened a settled answer by saying something vague.
 // `calls` holds the freelancer's choices ({ [id]: 'accepted' | 'kept' }). A change a later reply changed again is
@@ -27,12 +27,13 @@ export function changesOf(rounds = [], calls = {}) {
 export function effectOf(change, fields, checklist = [], q = {}, usual = {}) {
   const now = fields
   const was = fields.map((f) => (f.decision === change.decision ? { ...f, value: change.before, client: change.before } : f))
-  const quoteOf = (fs) => {
-    const lines = priced(linesOf(fs, checklist), q, usual)
+  const quoteOf = (fs, list) => {
+    const lines = priced(linesOf(fs, list), q, usual)
     return { lines, terms: termsOf(fs), total: totals(lines).total }
   }
-  const a = quoteOf(was)
-  const b = quoteOf(now)
+  // the checklist as it would be had the earlier answer stood: the change's items off, the earlier ones back
+  const a = quoteOf(was, swapItems(checklist, change.decision, change.after, change.before))
+  const b = quoteOf(now, checklist)
   const texts = (x) => x.lines.map((l) => l.text)
   const added = texts(b).filter((t) => !texts(a).includes(t))
   const removed = texts(a).filter((t) => !texts(b).includes(t))

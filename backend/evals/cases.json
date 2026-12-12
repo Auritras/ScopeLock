@@ -1,4 +1,4 @@
-[
+{"requests": [
   {"id": "W01", "language": "english", "type": "website", "text": "Build a modern website quickly.",
    "present": ["deliverable"], "missing": ["pages", "features", "hosting", "budget", "content", "done", "revisions"],
    "vague": ["modern", "quickly"]},
@@ -59,4 +59,13 @@
   {"id": "G01", "language": "english", "type": "generic", "text": "Can you help me with my project? It needs to be done fast and cheap. Let me know.",
    "present": ["budget"], "missing": ["content", "done", "revisions"],
    "vague": ["fast", "cheap"]}
-]
+],
+ "replies": [
+  {"id": "RT01", "language": "hinglish", "type": "website", "reply": "jab sab kaam kare tab done. photos main dunga.", "expect": {"done": "unclear", "content": "unclear", "deadline": "open"}},
+  {"id": "RT02", "language": "english", "type": "website", "reply": "Done when everything works. We will send all the content by Monday.", "expect": {"done": "unclear", "content": "answered"}},
+  {"id": "RT03", "language": "english", "type": "app", "reply": "We will send the photos. Budget is 2 lakh.", "expect": {"content": "unclear", "budget": "answered", "platforms": "open"}},
+  {"id": "RT04", "language": "hinglish", "type": "website", "reply": "Text main likhunga, photos aur logo aap le lo.", "expect": {"content": "answered"}},
+  {"id": "RT05", "language": "english", "type": "website", "reply": "It is done when I approve the final pages on my phone.", "expect": {"done": "answered"}},
+  {"id": "RT06", "language": "hinglish", "type": "website", "reply": "Kaam done tab jab site live ho aur main ek order test kar lun.", "expect": {"done": "answered"}},
+  {"id": "RT07", "language": "english", "type": "website", "reply": "Budget is 50k. Actually make it 60k.", "expect": {"budget": "unclear"}}
+ ]}
