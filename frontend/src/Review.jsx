@@ -119,8 +119,13 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     const round = { reply, result, via, before: { fields: base.fields, questions: base.questions } }
     setRounds((rs) => (replace ? [...rs.slice(0, -1), round] : [...rs, round]))
     setAutoReply(null) // a tour's reply is read once, never again on the next visit to the tab
-    const left = result.answers.length - result.settled
-    say(`${via ? `The ${via.kind} read` : 'Reply read'}${result.ai?.used ? '' : ' with the code checks only'}: ${result.settled} settled${left ? `, ${left} still open` : ', nothing left open'}`)
+    // Count what the brief now shows: a change to something agreed is neither newly settled nor open.
+    const changed = result.answers.filter((a) => a.was && a.status !== 'open').length
+    const left = base.fields.filter((f) => f.decision !== 'other' && !(by[f.decision] ? (by[f.decision].status === 'answered' || by[f.decision].status === 'changed') : f.value.trim())).length
+    const settled = result.settled
+    say(`${via ? `The ${via.kind} read` : 'Reply read'}${result.ai?.used ? '' : ' with the code checks only'}: ${
+      [settled > 0 && `${settled} settled`, changed > 0 && `${changed} ${changed === 1 ? 'change' : 'changes'} to look at in the quote`].filter(Boolean).join(', ') || 'nothing new'}${
+      left ? `, ${left} still open` : ', nothing left open'}`)
   }
   // Read the last reply again, against the brief as it was before it.
   const rereadLast = async () => {
