@@ -56,7 +56,11 @@ export default function App() {
     else { sessionStorage.removeItem('sl_result'); sessionStorage.removeItem('sl_state') }
   }, [result])
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  // A review's address opened where that review was never saved (a link from someone else, another browser): say
+  // why the home page opened instead, once, until they start typing.
+  const [error, setError] = useState(() => (reviewId() && !result
+    ? 'That review is not in this browser. Reviews are kept only in the browser they were made in, so paste the client’s request here to review it.'
+    : ''))
   const [waiting, setWaiting] = useState(0) // seconds spent waiting for a sleeping server
   const running = useRef(null)
   const typing = useRef(0)
@@ -200,12 +204,15 @@ export default function App() {
 
   // "New request" (or N, or Back) leaves the review for an empty box, but the review can be brought back for a few
   // seconds, edits and replies included. "Edit the request" keeps its text in the box.
-  const leave = (msg = 'Started a new request.', keepText = false) => {
+  // `now`: Back or Forward, which switch at once. An animated switch waits for the page to paint, so a page that is not
+  // painting at that moment could be left on the old screen under the new address.
+  const leave = (msg = 'Started a new request.', keepText = false, now = false) => {
     if (!keepText) { setText(''); pending.current = null; setPicked(null) }
     setUndo({ result, state: sessionStorage.getItem('sl_state'), msg })
     setRecent(loadRecent()) // the review's latest edits and replies are in the list now
     setDemo(false)
-    swap(() => setResult(null))
+    if (now) setResult(null)
+    else swap(() => setResult(null))
   }
   // "Edit the request" goes back to the box with the request in it; the review can still be brought back.
   const edit = () => {
@@ -237,11 +244,15 @@ export default function App() {
       const id = reviewId()
       const r = id && loadRecent().find((x) => x.id === id)
       const showing = JSON.parse(sessionStorage.getItem('sl_result') || 'null')
-      if (r) { if (showing?.id !== id) openRef.current(r); return }
-      if (showing) leaveRef.current('Back at the request box.')
+      if (r) { if (showing?.id !== id) openRef.current(r, true); return }
+      if (showing) leaveRef.current('Back at the request box.', false, true)
     }
+    // A page brought back from the browser's back-forward cache (Back after a refresh) shows the screen it was left on,
+    // whatever its address says now: check the address again.
+    const shown = (e) => { if (e.persisted) pop() }
     addEventListener('popstate', pop)
-    return () => removeEventListener('popstate', pop)
+    addEventListener('pageshow', shown)
+    return () => { removeEventListener('popstate', pop); removeEventListener('pageshow', shown) }
   }, [])
 
   const back = () => {
@@ -249,11 +260,13 @@ export default function App() {
     setUndo(null)
     swap(() => setResult(undo.result))
   }
-  const open = (r) => {
+  const open = (r, now = false) => {
     if (r.state) sessionStorage.setItem('sl_state', JSON.stringify(r.state))
     else sessionStorage.removeItem('sl_state')
     setUndo(null)
-    swap(() => setResult({ text: r.text, review: r.review, id: r.id }))
+    const show = () => setResult({ text: r.text, review: r.review, id: r.id })
+    if (now) show()
+    else swap(show)
     window.scrollTo({ top: 0 })
   }
 
@@ -302,7 +315,7 @@ export default function App() {
             {flash > 0 && <span key={flash} aria-hidden="true" className="sheet-fill pointer-events-none absolute inset-0 rounded-xl" />}
             {busy && <span aria-hidden="true" className="scan pointer-events-none absolute inset-0 overflow-hidden rounded-xl"><i /></span>}
           </div>
-          {busy ? <Reading key="reading" waiting={waiting} /> : (
+          {busy ? <Reading key="reading" waiting={waiting} onStop={() => { running.current?.abort(); setWaiting(0) }} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
               <PenButton type="submit" className="text-base">Review request</PenButton>
               <span className="hidden text-sm text-muted pointer-fine:inline"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden lg:inline"> · or drop a .txt file on the box</span></span>
@@ -418,7 +431,7 @@ const STEPS = [
   'Writing the questions, most important first',
 ]
 
-function Reading({ waiting }) {
+function Reading({ waiting, onStop }) {
   const [step, setStep] = useState(0)
   const here = useRef(null)
   // On a short screen the steps sit below the box: bring them up, so the wait shows what is happening.
@@ -438,8 +451,9 @@ function Reading({ waiting }) {
   return (
     <div ref={here} className="mt-5 scroll-mb-6" role="status" aria-live="polite">
       {waiting > 0 && (
-        <p className="mb-3 font-medium text-green">
-          Waking the server (free hosting sleeps when idle): {waiting}s. This happens once, then it is quick.
+        <p className="mb-3 flex flex-wrap items-baseline gap-x-3 font-medium text-green">
+          <span>Waking the server (free hosting sleeps when idle): {waiting}s. This happens once, then it is quick.</span>
+          <button type="button" onClick={onStop} className="text-sm text-muted underline underline-offset-2 hover:text-ink">Stop</button>
         </p>
       )}
       <ol className="grid gap-2 text-sm">

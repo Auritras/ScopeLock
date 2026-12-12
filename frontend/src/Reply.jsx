@@ -38,6 +38,9 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
     const image = file.type.startsWith('image/')
     const audio = /^(audio|video)\//.test(file.type) || /\.(opus|ogg|oga|m4a|mp3|mp4|wav|webm|flac)$/i.test(file.name)
     if (!image && !audio) return setError('That file is not a voice note or a picture. Add an audio file or a screenshot.')
+    // Checked here too, so a long recording is not uploaded only to be refused.
+    if (audio && file.size > 8 * 1024 * 1024) return setError('That voice note is too long to read here (over 8 MB). Send a shorter one.')
+    if (!file.size) return setError('That file is empty.')
     const url = URL.createObjectURL(file)
     try {
       if (audio) {
@@ -49,6 +52,7 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
         setConverting('Reading the screenshot on this device…')
         const r = await readScreenshot(file, { hindi, onProgress: (pc) => setConverting(pc == null
           ? 'Getting the reader ready (the first time takes a few seconds)…' : `Reading the screenshot on this device: ${pc}%`) })
+          .catch((e) => { throw /decod|image|load/i.test(e?.message || '') ? new Error('That picture could not be opened. It may be damaged; take the screenshot again.') : e })
         if (!r.client.length) {
           throw new Error(r.mine.length
             ? 'Only your own messages (on the right) were found in this screenshot. ScopeLock quotes only the client, so there is nothing to read.'
@@ -75,7 +79,7 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
     const t = value.trim()
     if (busy || reading.current) return   // a ref as well as the state: quick double clicks read it once
     if (t.length < 2) return setError('Paste the client’s reply first.')
-    if (!open.length) return setError('Every decision in the brief is already settled.')
+    if (!open.length && !Object.keys(settled || {}).length) return setError('There is nothing in the brief to read this reply against yet.')
     if ([...t].length > 8000) return setError(`This reply is ${([...t].length - 8000).toLocaleString()} characters over the 8,000 limit. Remove older quoted messages and signatures, then read it.`)
     setError('')
     setWaiting(0)
@@ -134,7 +138,12 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
         are still vague, and rewrites the questions for the next round.
       </p>
 
-      {open.length > 0 ? (
+      {/* Once everything is settled the box stays: a client who changes their mind later is the case that matters. */}
+      {open.length === 0 && (
+        <p className="mt-5 rounded-lg border border-green/30 bg-green-soft px-4 py-3 text-sm"><span className="font-semibold text-green">Every decision is settled. The brief is ready to start.</span>{' '}
+          If the client writes again with a change (“actually make it 40k”), paste it here: the change shows in the brief and the quote, for you to accept or not.</p>
+      )}
+      {open.length > 0 || Object.keys(settled || {}).length > 0 ? (
         <form className="mt-5" onSubmit={(e) => { e.preventDefault(); run() }}>
           {/* Hidden, not removed, once there is text in the box: its space stays, so nothing below jumps under the
               pointer on the way to "Read the reply". */}
@@ -180,15 +189,14 @@ export function ReplyPanel({ open, about = {}, settled = {}, rounds, onResult, o
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <PenButton disabled={busy || Boolean(converting)} className="px-5 py-2.5 text-sm">{busy ? 'Reading the reply…' : 'Read the reply'}</PenButton>
-            <span className="text-sm text-muted">Checks it against the {open.length} open {open.length === 1 ? 'decision' : 'decisions'}, and notices a changed answer</span>
+            <span className="text-sm text-muted">{open.length ? `Checks it against the ${open.length} open ${open.length === 1 ? 'decision' : 'decisions'}, and notices a changed answer` : 'Checks it for a change to anything agreed'}</span>
           </div>
-          {busy && waiting > 0 && !retry && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…</p>}
+          {busy && waiting > 0 && !retry && <p className="mt-2 text-sm text-green" role="status">Waking the server: {waiting}s…{' '}
+            <button type="button" onClick={() => running.current?.abort()} className="text-muted underline underline-offset-2 hover:text-ink">Stop</button></p>}
           {busy && retry && <p className="mt-2 text-sm text-green" role="status">The AI is busy. Trying once more in a few seconds…</p>}
           {error && <p role="alert" className="mt-2 font-medium text-pen-deep">{error}</p>}
         </form>
-      ) : (
-        <p className="mt-5 rounded-lg border border-green/30 bg-green-soft px-4 py-3 font-semibold text-green">Every decision is settled. The brief is ready to start.</p>
-      )}
+      ) : null}
 
       {rounds.length === 0 && (
         <ol className="mt-8 grid gap-3 text-sm text-muted sm:grid-cols-3">

@@ -17,9 +17,10 @@ export function Quote({ changes = [], onChange, title, quote, q, setQ, open, ope
     set('rate', l.key, rate)
     if (rate && !l.mine) localStorage.setItem('sl_rates', JSON.stringify({ ...usualRates(), [l.decision]: rate }))
   }
+  // A count past 999 is a typo, not a job.
   const setQty = (l, v) => (l.key.startsWith('x-')
-    ? setQ((x) => ({ ...x, extra: x.extra.map((e) => (e.key === l.key ? { ...e, qty: num(v) } : e)) }))
-    : set('qty', l.key, num(v)))
+    ? setQ((x) => ({ ...x, extra: x.extra.map((e) => (e.key === l.key ? { ...e, qty: Math.min(999, num(v)) } : e)) }))
+    : set('qty', l.key, Math.min(999, num(v))))
   const remove = (l) => {
     const before = q
     setQ((x) => (l.key.startsWith('x-') ? { ...x, extra: x.extra.filter((e) => e.key !== l.key) } : { ...x, removed: [...x.removed, l.key] }))
@@ -127,7 +128,7 @@ export function Quote({ changes = [], onChange, title, quote, q, setQ, open, ope
             <input inputMode="numeric" value={q.advance} onChange={(e) => setQ((x) => ({ ...x, advance: Math.min(100, num(e.target.value)) }))} className={`${field} w-14 text-right tabular`} />
             <span className="text-muted">%{sums.advance ? ` = ${money(sums.advance, currency)}` : ''}</span></label>
           <label className="flex items-center gap-2"><span className="text-muted">Valid for</span>
-            <input inputMode="numeric" value={q.days} onChange={(e) => setQ((x) => ({ ...x, days: Math.max(1, num(e.target.value)) }))} className={`${field} w-14 text-right tabular`} />
+            <input inputMode="numeric" value={q.days} onChange={(e) => setQ((x) => ({ ...x, days: Math.min(365, Math.max(1, num(e.target.value))) }))} className={`${field} w-14 text-right tabular`} />
             <span className="text-muted">days</span></label>
         </div>
         <p className="mt-3 text-xs text-muted">Your prices for each kind of line are remembered in this browser, for the next quote. Nothing is sent to a server.</p>

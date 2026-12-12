@@ -1,7 +1,6 @@
 // Small helpers: the API call, positions, copying.
 
 const API = import.meta.env.VITE_API_URL || ''
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // The free server sleeps when nobody has used it for a while and takes up to a minute to wake.
 // Start waking it as soon as the page opens, so it is usually ready by the time someone pastes.
@@ -38,7 +37,11 @@ async function post(path, payload, signal, onWaiting = () => {}, raw = null) {
       throw new Error('The ScopeLock server did not answer. Check your connection and try again.')
     }
     onWaiting(Math.round((Date.now() - started) / 1000))
-    await sleep(attempt < 3 ? 2000 : 4000)
+    // Stop (an abort) ends the pause at once, not after it.
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(resolve, attempt < 3 ? 2000 : 4000)
+      signal?.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Stopped', 'AbortError')) }, { once: true })
+    })
   }
   const body = await r.json().catch(() => ({}))
   if (!r.ok) {

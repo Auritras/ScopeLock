@@ -118,7 +118,7 @@ def test_reply_api(monkeypatch):
     r = client.post("/api/reply", json={"reply": REPLY, "open": OPEN})
     assert r.status_code == 200 and r.json()["settled"] >= 3
     assert client.post("/api/reply", json={"reply": "", "open": OPEN}).status_code == 422
-    assert client.post("/api/reply", json={"reply": "x", "open": []}).status_code == 422
+    assert client.post("/api/reply", json={"reply": "xy", "open": []}).status_code == 422   # nothing open, nothing agreed
     assert client.post("/api/reply", json={"reply": "fine", "open": ["nonsense"]}).json()["answers"] == []
 
 
@@ -242,3 +242,16 @@ def test_a_look_word_inside_the_content_answer_opens_the_look(monkeypatch):
     a = by(r)
     assert a["content"].status == "answered" and "design" not in a["content"].quote
     assert a["style"].status == "unclear" and "acha sa" in a["style"].quote and "Photos" not in a["style"].quote
+
+
+def test_a_reply_after_everything_is_settled_is_read_for_changes():
+    # A Ready brief has nothing open; a client who changes their mind later must still be read.
+    c = TestClient(app)
+    settled = {"budget": "Budget: 25k", "deadline": "Deadline: 20 January"}
+    r = c.post("/api/reply", json={"reply": "Hi, all good, see you soon.", "open": [], "settled": settled})
+    assert r.status_code == 200 and r.json()["answers"] == []
+    changed = read_reply("Actually we can do 35k now.", [], settled=settled, post=fake_ai([
+        {"decision": "budget", "status": "changed", "value": "Budget: 35k", "quote": "we can do 35k"},
+    ]))
+    assert by(changed)["budget"].was == "Budget: 25k"
+

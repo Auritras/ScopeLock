@@ -102,7 +102,7 @@ def post_review(body: ReviewIn, request: Request):
 
 class ReplyIn(BaseModel):
     reply: str = Field(min_length=1, max_length=MAX_CHARS)
-    open: list[str] = Field(min_length=1, max_length=40)   # the decisions still open in the brief
+    open: list[str] = Field(default_factory=list, max_length=40)   # the decisions still open in the brief
     about: dict[str, str] = Field(default_factory=dict, max_length=40)   # the question last asked for each
     settled: dict[str, str] = Field(default_factory=dict, max_length=40)   # what is agreed so far, so a change is seen
 
@@ -112,6 +112,8 @@ def post_reply(body: ReplyIn, request: Request):
     text = body.reply.strip()
     if len(text) < 2:
         raise HTTPException(422, "Paste the client's reply: there is nothing here to read.")
+    if not body.open and not any(v.strip() for v in body.settled.values()):
+        raise HTTPException(422, "There is nothing in the brief to read this reply against yet.")
     about = {k: v[:600] for k, v in body.about.items()}
     settled = {k: v[:200] for k, v in body.settled.items()}
     if not samples.ready(text, body.open, about):
