@@ -52,11 +52,16 @@ export function byYou(f) {
 
 const keyOf = (decision, text) => `${decision}:${text.toLowerCase().replace(/\s+/g, ' ').trim()}`
 // Where the client said it, the latest first: the reply that settled an answer, before the request that only raised it.
-const sourcesOf = (f) => (byYou(f) === 'added' ? [] : [...(f.replies || []).map((q, i) => ({ from: f.vias?.[i] || 'reply', quote: q })).reverse(), ...(f.sources || []).map((q) => ({ from: 'request', quote: q }))])
+// The same words once: two points may quote one phrase ("android aur iphone dono pe" for Android and for iPhone).
+export const once = (xs = []) => [...new Set(xs)]
+const sourcesOf = (f) => (byYou(f) === 'added' ? [] : [...(f.replies || []).map((q, i) => ({ from: f.vias?.[i] || 'reply', quote: q })).reverse(),
+  ...once(f.sources).map((q) => ({ from: 'request', quote: q }))].filter((x, i, all) => all.findIndex((y) => y.quote === x.quote) === i))
 
 // "Who provides the content" answered only in part: what was said, and the parts still to confirm.
 const PART = { text: 'the text', photos: 'the photos', logo: 'the logo' }
 export const partsLeft = (p) => p.open.map((k) => PART[k] || k).join(', ').replace(/, ([^,]*)$/, ' and $1')
+// The open half as a checklist line: "The text and the logo: to be confirmed". Shown, never priced or removable.
+export const openPartLine = (p) => { const t = partsLeft(p); return `${t[0].toUpperCase()}${t.slice(1)}: to be confirmed` }
 export const partlyText = (p) => `Partly settled. The client said: ${p.said}. Still to confirm: ${partsLeft(p)}.`
 
 // What goes on the deliverables checklist from a reply: what is built or handed over, and who provides what.

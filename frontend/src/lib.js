@@ -4,8 +4,11 @@ const API = import.meta.env.VITE_API_URL || ''
 
 // The free server sleeps when nobody has used it for a while and takes up to a minute to wake.
 // Start waking it as soon as the page opens, so it is usually ready by the time someone pastes.
+// `awake`: the server has answered since the page opened. Until it has, a slow answer is the server waking (the host
+// holds the request open while it starts, with no error to see), so the page says so instead of blaming the AI.
+let awake = false
 export function wakeServer() {
-  fetch(`${API}/api/health`).catch(() => {})
+  fetch(`${API}/api/health`).then((r) => { if (r.ok) awake = true }).catch(() => {})
 }
 
 // One review. While the server is waking (no answer, or 502/503/504 from the host), keep trying for about
@@ -24,6 +27,16 @@ export const transcribe = (file, signal, onWaiting) => post('/api/transcribe', f
 
 async function post(path, payload, signal, onWaiting = () => {}, raw = null) {
   const started = Date.now()
+  const since = () => Math.round((Date.now() - started) / 1000)
+  const ticker = setInterval(() => { if (!awake && Date.now() - started > 3000) onWaiting(since()) }, 1000)
+  try {
+    return await send(path, payload, signal, onWaiting, raw, started, since)
+  } finally {
+    clearInterval(ticker)
+  }
+}
+
+async function send(path, payload, signal, onWaiting, raw, started, since) {
   let r
   for (let attempt = 0; ; attempt++) {
     r = await fetch(`${API}${path}`, {
@@ -33,11 +46,11 @@ async function post(path, payload, signal, onWaiting = () => {}, raw = null) {
       signal,
     }).catch((e) => (e.name === 'AbortError' ? Promise.reject(e) : null))
     const waking = !r || [502, 503, 504].includes(r.status)
-    if (!waking) break
+    if (!waking) { awake = true; break }
     if (Date.now() - started > 75000) {
       throw new Error('The ScopeLock server did not answer. Check your connection and try again.')
     }
-    onWaiting(Math.round((Date.now() - started) / 1000))
+    onWaiting(since())
     // Stop (an abort) ends the pause at once, not after it.
     await new Promise((resolve, reject) => {
       const t = setTimeout(resolve, attempt < 3 ? 2000 : 4000)

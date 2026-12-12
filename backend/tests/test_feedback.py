@@ -266,3 +266,5 @@ def test_two_platforms_quoted_one_word_each_both_get_the_phrase():
                                  pt("style", "premium", "Premium feel", status="unclear")]))
     quotes = {p.title: p.quote for p in r.points if p.decision == "platforms"}
     assert quotes == {"Android platform": "android aur iphone dono pe", "iPhone platform": "android aur iphone dono pe"}
+    platforms = next(b for b in r.brief if b["decision"] == "platforms")
+    assert platforms["sources"] == ["android aur iphone dono pe"]   # the shared phrase is cited once

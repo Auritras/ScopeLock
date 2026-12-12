@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's own test runner, nothing to install).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { byYou, countOf, linesOf, termsOf, parseMoney, money, priced, totals, quoteText, TBC, partlyText, partsLeft, whereSaid, itemsOf, sourcesFor } from './quote.js'
+import { byYou, countOf, linesOf, termsOf, parseMoney, money, priced, totals, quoteText, TBC, partlyText, partsLeft, whereSaid, itemsOf, sourcesFor, openPartLine, once } from './quote.js'
 
 const field = (decision, value, sources = [], replies = []) => ({ decision, label: decision, value, sources, replies })
 const bakery = [
@@ -191,4 +191,12 @@ test('each item of a list answer cites only the words about it', () => {
   assert.deepEqual(sourcesFor('Reminders', items, src).map((x) => x.quote), ['get reminders'])
   assert.deepEqual(sourcesFor('admin panel', items, src).map((x) => x.quote), ['admin panel bhi chahiye'])
   assert.equal(sourcesFor('Home page', ['Home page'], src).length, 3)
+})
+
+test('the open half of an answer is a checklist line, and a phrase quoted twice is cited once', () => {
+  assert.equal(openPartLine({ open: ['text', 'logo'] }), 'The text and the logo: to be confirmed')
+  const f = { decision: 'platforms', value: 'Android platform; iPhone platform', client: 'Android platform; iPhone platform',
+    sources: ['android aur iphone dono pe', 'android aur iphone dono pe'], replies: [] }
+  assert.deepEqual(linesOf([f])[0].sources, [{ from: 'request', quote: 'android aur iphone dono pe' }])
+  assert.deepEqual(once(['a', 'b', 'a']), ['a', 'b'])
 })

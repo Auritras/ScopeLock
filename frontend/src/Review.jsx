@@ -9,7 +9,7 @@ import { saveRecentState } from './recent.js'
 import { clientLink } from './share.js'
 import { Chip, RequestSheet } from './Sheet.jsx'
 import { PrintQuote, Quote } from './Quote.jsx'
-import { NEW_QUOTE, swapItems, byYou, clientValue, partlyText, partsLeft, quoteOf, usualRates, whereSaid } from './quote.js'
+import { NEW_QUOTE, once, openPartLine, swapItems, byYou, clientValue, partlyText, partsLeft, quoteOf, usualRates, whereSaid } from './quote.js'
 import { changesOf, effectOf, keepEarlier, takeChange } from './changes.js'
 
 const TBC = 'To be confirmed'
@@ -52,6 +52,8 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [checklist, setChecklist] = useState(saved?.checklist ?? data.checklist)
   const listedFrom = Object.fromEntries(data.checklist.map((c, i) => [c, data.checklist_quotes?.[i]]).filter(([, q]) => q))
   const saidAt = (item) => whereSaid(item, fields, listedFrom)
+  // what a partly settled answer still leaves open, shown on the checklist beside the half that is settled
+  const openLines = fields.filter((f) => !f.value.trim() && f.partial?.open?.length).map((f) => openPartLine(f.partial))
   // The client's last words on each open decision ("budget around 50k"), so a reply that answers differently is shown
   // beside them.
   const saidSoFar = (fs) => Object.fromEntries(fs.filter((f) => !f.value.trim()).map((f) => [f.decision,
@@ -119,7 +121,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
       const was = a.was ? f.value.trim() || a.was : f.was
       // The rest of a partly settled answer ("Text main likhunga, logo hai") completes it: both halves are kept.
       const full = f.partial && a.status === 'answered' ? `${f.partial.said}; ${a.value}` : a.value
-      const sources = f.partial?.quotes && a.status === 'answered' ? [...f.sources, ...f.partial.quotes] : f.sources
+      const sources = f.partial?.quotes && a.status === 'answered' ? once([...f.sources, ...f.partial.quotes]) : f.sources
       if (a.status === 'answered' || a.status === 'changed') return { ...f, value: full, client: full, status: 'confirmed', replies, vias, was, sources, partial: undefined, earlier: a.earlier || f.earlier }
       const partial = a.open_parts?.length ? { said: a.value, open: a.open_parts } : f.partial
       return { ...f, value: '', client: '', status: 'unclear', replies, vias, was, partial, earlier: a.earlier || f.earlier }
@@ -307,7 +309,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
     `Drafted with ScopeLock from the client's request. "${TBC}" means the client has not said yet.`,
     ...fields.map((f) => `\n## ${f.label}\n${f.value.trim() || TBC}${{ added: '\n_Added by the freelancer: not in the client’s messages._',
       edited: `\n_Worded by the freelancer. The client’s answer: ${clientValue(f)}_` }[byYou(f)] || ''}${!f.value.trim() && f.partial ? `\n_${partlyText(f.partial)}_` : ''}${f.earlier ? `\n_Earlier the client said: ${f.earlier}_` : ''}`),
-    checklist.length ? `\n## Deliverables checklist\n${checklist.map((c) => `- [ ] ${c}${saidAt(c) ? ` (client’s ${saidAt(c).from}: “${saidAt(c).quote}”)` : ''}`).join('\n')}` : '',
+    checklist.length || openLines.length ? `\n## Deliverables checklist\n${[...checklist.map((c) => `- [ ] ${c}${saidAt(c) ? ` (client’s ${saidAt(c).from}: “${saidAt(c).quote}”)` : ''}`), ...openLines.map((c) => `- [ ] _${c}_`)].join('\n')}` : '',
     message ? `\n## Questions for the client\n${sending.map((q, i) => `${i + 1}. ${q.text}`).join('\n')}` : '',
     `\n## The client's request\n${text.split('\n').map((l) => `> ${l}`).join('\n')}`,
     ...rounds.map((r, i) => `\n## The client's reply ${i + 1}\n${r.reply.split('\n').map((l) => `> ${l}`).join('\n')}`),
@@ -360,7 +362,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
-              <Brief changes={changes.filter((c) => c.call === 'pending').length} onChanges={() => setTab('quote')} fresh={fresh} fields={fields} setFields={setFields} onReopen={reopen} checklist={checklist} setChecklist={setChecklist} saidAt={saidAt} open={needed.length - decided} say={say}
+              <Brief changes={changes.filter((c) => c.call === 'pending').length} onChanges={() => setTab('quote')} fresh={fresh} fields={fields} setFields={setFields} onReopen={reopen} checklist={checklist} setChecklist={setChecklist} saidAt={saidAt} openLines={openLines} open={needed.length - decided} say={say}
                 onCopy={() => copied(copyText(markdown()))}
                 onDownload={() => { download('brief.md', markdown()); return true }} />
             )}
@@ -391,7 +393,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
         </section>
       </main>
       <PrintBrief on={tab !== 'quote'} title={title} label={data.project_label}
-        fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} saidAt={saidAt} />
+        fields={fields} checklist={checklist} questions={sending} text={text} rounds={rounds} saidAt={saidAt} openLines={openLines} />
       <PrintQuote on={tab === 'quote'} title={title} label={data.project_label} quote={quote} q={q} open={needed.length - decided} name={name} />
       {tour && <Tour tour={tour} onStop={() => { setTour(null); setAutoReply(null); onDemoEnd?.() }} />}
       {toast && (
@@ -435,7 +437,7 @@ function Count({ to }) {
 
 // The brief as a document to hand over: only shown when printing (or saving as PDF). Every agreed line says where
 // the client said it; everything else says "To be confirmed".
-function PrintBrief({ on, title, label, fields, checklist, questions, text, rounds, saidAt }) {
+function PrintBrief({ on, title, label, fields, checklist, questions, text, rounds, saidAt, openLines = [] }) {
   const needed = fields.filter((f) => f.decision !== 'other')
   const left = needed.filter((f) => !f.value.trim()).length
   const [today] = useState(() => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }))
@@ -465,7 +467,7 @@ function PrintBrief({ on, title, label, fields, checklist, questions, text, roun
                 {f.was && f.was !== f.value.trim() && <span className="block text-xs text-muted">Changed by the client. Before: <s>{f.was}</s></span>}
                 {byYou(f) === 'added' && <span className="block text-xs text-muted">Added by the freelancer: not in the client’s messages</span>}
                 {byYou(f) === 'edited' && <span className="block text-xs text-muted">Worded by the freelancer. The client’s answer: {clientValue(f)}</span>}
-                {byYou(f) !== 'added' && [...f.sources.map((s) => ['request', s]), ...f.replies.map((s, j) => [f.vias?.[j] || 'reply', s])].map(([from, s], i) => (
+                {byYou(f) !== 'added' && [...once(f.sources).map((s) => ['request', s]), ...f.replies.map((s, j) => [f.vias?.[j] || 'reply', s])].map(([from, s], i) => (
                   <span key={i} className="block font-mono text-xs text-muted">Client’s {from}: “{s}”{f.value.trim() || f.partial ? '' : ', not settled yet'}</span>
                 ))}
               </td>
@@ -473,10 +475,11 @@ function PrintBrief({ on, title, label, fields, checklist, questions, text, roun
           ))}
         </tbody>
       </table>
-      {checklist.length > 0 && (
+      {(checklist.length > 0 || openLines.length > 0) && (
         <section className="mt-5">
           <h2 className="font-display text-lg text-green">Deliverables</h2>
-          <ul className="mt-1 text-sm">{checklist.map((c, i) => <li key={i}>☐ {c}{saidAt(c) && <span className="block pl-5 font-mono text-xs text-muted">Client’s {saidAt(c).from}: “{saidAt(c).quote}”</span>}</li>)}</ul>
+          <ul className="mt-1 text-sm">{checklist.map((c, i) => <li key={i}>☐ {c}{saidAt(c) && <span className="block pl-5 font-mono text-xs text-muted">Client’s {saidAt(c).from}: “{saidAt(c).quote}”</span>}</li>)}
+            {openLines.map((c) => <li key={c} className="font-mono text-pen-deep">☐ {c}</li>)}</ul>
         </section>
       )}
       {questions.length > 0 && left > 0 && (
@@ -701,7 +704,7 @@ function Points({ points, lit, setLit }) {
   )
 }
 
-function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checklist, setChecklist, saidAt, open, onCopy, onDownload, say }) {
+function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checklist, setChecklist, saidAt, openLines, open, onCopy, onDownload, say }) {
   const [shake, setShake] = useState(0)
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setShake((n) => n + 1) }, [open])
@@ -761,8 +764,8 @@ function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checkli
               {mine === 'added' && <p className="mt-1 text-xs">Added by you: not in the client’s messages. It counts as decided, and the brief and quote say it came from you.</p>}
               {mine === 'edited' && <p className="mt-1 text-xs">Your wording. The client’s answer was: <span className="font-mono">{clientValue(f)}</span></p>}
               {partly && <p className="mt-1 text-xs"><span className="font-semibold">The client said:</span> {f.partial.said}. <span className="font-semibold">Still to confirm:</span> {partsLeft(f.partial)}.</p>}
-              {partly && f.partial.quotes && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.partial.quotes.map((s) => `“${s}”`).join(', ')}</p>}
-              {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {f.sources.map((s) => `“${s}”`).join(', ')}</p>}
+              {partly && f.partial.quotes && <p className="mt-1 font-mono text-xs text-muted">From the request: {once(f.partial.quotes).map((s) => `“${s}”`).join(', ')}</p>}
+              {f.sources.length > 0 && <p className="mt-1 font-mono text-xs text-muted">From the request: {once(f.sources).map((s) => `“${s}”`).join(', ')}</p>}
               {f.replies.length > 0 && (f.value.trim() || partly
                 ? f.replies.map((s, j) => <p key={j} className={`mt-1 font-mono text-xs ${partly ? 'text-muted' : 'text-green'}`}>From the client’s {f.vias?.[j] || 'reply'}: “{s}”</p>)
                 : <p className="mt-1 font-mono text-xs text-ochre">The client replied {f.replies.map((s) => `“${s}”`).join(', ')}: not settled yet</p>)}
@@ -771,23 +774,29 @@ function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checkli
           )
         })}
       </div>
-      <Checklist items={checklist} setItems={setChecklist} say={say} saidAt={saidAt} />
+      <Checklist items={checklist} setItems={setChecklist} say={say} saidAt={saidAt} openLines={openLines} />
     </div>
   )
 }
 
-function Checklist({ items, setItems, say, saidAt }) {
+function Checklist({ items, setItems, say, saidAt, openLines = [] }) {
   const [draft, setDraft] = useState('')
   return (
     <section className="mt-10" aria-labelledby="cl">
       <h3 id="cl" className="font-display text-xl text-green">Deliverables checklist</h3>
       <ul className="mt-3 grid gap-2">
-        {items.length === 0 && <li className="text-sm text-muted">No deliverables are confirmed yet. Add them as the client confirms.</li>}
+        {items.length === 0 && !openLines.length && <li className="text-sm text-muted">No deliverables are confirmed yet. Add them as the client confirms.</li>}
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-3 rounded-lg border border-line bg-paper px-3 py-2">
             <span aria-hidden="true" className="h-4 w-4 rounded border-2 border-green" />
             <span className="flex-1">{it}{saidAt(it) && <span className="mt-0.5 block font-mono text-xs text-muted">From the client’s {saidAt(it).from}: “{saidAt(it).quote}”</span>}</span>
             <button onClick={() => { const before = items; setItems(items.filter((_, j) => j !== i)); say(`Removed “${it}”`, () => setItems(before)) }} className="text-sm font-semibold text-muted hover:text-pen-deep" aria-label={`Remove ${it}`}>Remove</button>
+          </li>
+        ))}
+        {openLines.map((c) => (
+          <li key={c} className="flex items-center gap-3 rounded-lg border border-dashed border-pen/50 px-3 py-2">
+            <span aria-hidden="true" className="h-4 w-4 rounded border-2 border-dashed border-pen/60" />
+            <span className="flex-1 font-mono text-sm text-pen-deep">{c}<span className="mt-0.5 block font-sans text-xs text-muted">Not settled yet: it is in the questions for the client.</span></span>
           </li>
         ))}
       </ul>

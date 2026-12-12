@@ -452,7 +452,7 @@ function Reading({ waiting, onStop }) {
     <div ref={here} className="mt-5 scroll-mb-6" role="status" aria-live="polite">
       {waiting > 0 && (
         <p className="mb-3 flex flex-wrap items-baseline gap-x-3 font-medium text-green">
-          <span>Waking the server (free hosting sleeps when idle): {waiting}s. This happens once, then it is quick.</span>
+          <span>Waking the server (free hosting sleeps when idle): {waiting}s. The first request can take 30 to 50 seconds; after that it is quick.</span>
           <button type="button" onClick={onStop} className="text-sm text-muted underline underline-offset-2 hover:text-ink">Stop</button>
         </p>
       )}

@@ -338,7 +338,7 @@ def review(text: str, *, post=None) -> Review:
             "question": DECISIONS[d][2],   # asked if the decision is reopened later (a field cleared in the brief)
             "value": "; ".join(p.title for p in conf) if conf else TBC,
             "status": "confirmed" if conf else ("unclear" if unclear else "missing"),
-            "sources": [p.quote for p in conf],
+            "sources": list(dict.fromkeys(p.quote for p in conf)),   # two points may quote one phrase
             **({"partial": partial[d]} if d in partial else {}),
         })
     # Every confirmed thing to build or hand over, and who provides what, each with the client's words beside it.
