@@ -44,6 +44,11 @@ The model reads; code decides.
   "Flexible", a festival or "next month" is not a date. "Done when I can see it on my phone" is a feeling, not a
   finish line, and is asked back. "You decide" settles the look as the freelancer's call. "Extra rounds billed
   separately" stays on the line about changes. The same rules apply to the client's replies.
+- **Vague words never hide inside a confirmed point:** in "a simple website", the website stays confirmed and "simple"
+  becomes its own Unclear point, with a question to ask.
+- **Contradictions are asked about:** "cheap" next to "budget 5 lakh" asks "Is 5 lakh the budget to plan for, or are
+  you hoping to spend less?", and an app, or anything with logins, wanted "by next week" or in a few days is asked
+  about ("Is the date fixed, and what must be ready by then?") rather than quoted on.
 - **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
 - **A first look while typing:** the red pen underlines vague words in the box as they are typed, and ticks off a budget figure, a date and an example to follow. It runs in the browser from a copy of the server's word list, and a test keeps the two lists the same. A `.txt` file can be dropped on the box, and `?` lists the keyboard shortcuts.
 - **Comes back to you:** your last six reviews are kept in this browser (local storage, never the server) and listed on the first screen; "New request" can be undone for a few seconds, edits and replies included, and "Edit the request" puts it back in the box to review again.
@@ -264,8 +269,8 @@ Not yet done: a test with a real screen reader and a full contrast audit.
 - **Free AI allowance:** when Groq's daily allowance runs out, the smaller model reads, then code checks only; the
   page always says which.
 - **The free server sleeps** after 15 idle minutes, so the first request can take 30 to 50 seconds.
-- **Conflicts inside one request are not all caught:** "cheap" next to "budget 5 lakh" is asked as "What budget do
-  you have in mind?", as if no figure had been given. Two different budgets or dates are caught.
+- **Only some contradictions are caught:** two budgets or dates, a budget word next to a figure, and an app wanted
+  in days. Others, such as "premium" next to a very small budget, are not.
 - **A few rush words are read as deadlines** when they are about something else ("quick context", "meet as soon as
   possible").
 - Reviews live in one browser: no accounts or syncing; the client cannot sign off inside ScopeLock yet.
@@ -274,8 +279,8 @@ Not yet done: a test with a real screen reader and a full contrast audit.
 
 1. **A fully independent test:** real requests marked from scratch by people outside the team, with Hindi and
    Hinglish client messages, more apps and videos.
-2. **Better on vague words and conflicts:** fix what the real posts showed, and flag a vague word that contradicts a
-   figure ("cheap" next to "5 lakh"), then check it on posts we have not seen.
+2. **Better on vague words and contradictions:** fix what the real posts showed (adjectives about the look, such as
+   "vintage" or "timeless"), catch more contradictions, then check it on posts we have not seen.
 3. **Steadier AI reading:** a second key or a paid plan, and caching the reviews of the sample requests so demos do
    not spend the allowance.
 4. **Client sign-off and quote to invoice:** the client approves the brief and the quote on their own page, and

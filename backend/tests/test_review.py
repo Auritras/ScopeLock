@@ -272,3 +272,32 @@ def test_a_deadline_needs_a_time_not_just_by_before_or_may():
              "Starting in 2027.", "Due 12th Jan.", "Launch 12/10.", "Ready by the end of the month."]
     for text in dates:
         assert find_mentions(text, ["deadline"]).get("deadline"), text
+
+
+def test_a_vague_word_inside_a_confirmed_point_is_split_off():
+    """“a simple website”: the website stays confirmed, “simple” becomes its own Unclear point, even when the
+    features are confirmed elsewhere in the request."""
+    r = review("I need a simple website for my cafe with online orders.", post=fake_ai([
+        {"status": "confirmed", "decision": "deliverable", "title": "Simple website for a cafe", "quote": "a simple website for my cafe"},
+        {"status": "confirmed", "decision": "features", "title": "Online orders", "quote": "with online orders"}]))
+    deliverable = next(p for p in r.points if p.decision == "deliverable")
+    assert deliverable.status == "confirmed" and deliverable.title == "Website for a cafe"
+    assert any(p.status == "unclear" and p.quote == "simple" for p in r.points)
+
+
+def test_a_budget_word_next_to_a_figure_asks_which():
+    r = review("Need a cheap app for my gym, budget 5 lakh, by March.", post=fake_ai([
+        {"status": "confirmed", "decision": "budget", "title": "Rs 5 lakh", "quote": "budget 5 lakh"}]))
+    budget = [p for p in r.points if p.decision == "budget"]
+    assert budget and all(p.status == "unclear" for p in budget)
+    assert budget[0].question.startswith("You wrote “cheap” and “budget 5 lakh”. Is 5 lakh the budget")
+
+
+def test_an_app_with_logins_wanted_in_days_is_asked_about():
+    r = review("Android and iOS app with a backend and user logins, needed by next week. Budget 2 lakh.", post=fake_ai([
+        {"status": "confirmed", "decision": "deadline", "title": "Next week", "quote": "needed by next week"}]))
+    deadline = next(p for p in r.points if p.decision == "deadline")
+    assert deadline.status == "unclear" and "needed by next week" in deadline.question and "usually takes longer" in deadline.question
+    calm = review("Website for my bakery, ready in 10 days.", post=fake_ai([
+        {"status": "confirmed", "decision": "deadline", "title": "10 days", "quote": "ready in 10 days"}]))
+    assert next(p for p in calm.points if p.decision == "deadline").status == "confirmed"   # a small site in 10 days is fine

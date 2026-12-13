@@ -116,6 +116,24 @@ def _label(decision: str) -> str:
     return DECISIONS[decision][0] if decision in DECISIONS else "Other requirement"
 
 
+LOGINS = re.compile(r"(?i)\b(log ?in|sign ?(?:in|up)|accounts?|backend|back-end|admin panel|dashboard|users? profiles?)\b")
+SHORT_DATE = re.compile(r"(?i)\b(?:today|tonight|tomorrow|this week|next week|kal|(?:in|within)\s+(?:a|one)\s+week"
+                        r"|(?:in|within)\s+(?P<n>\d{1,2})\s+days?|(?:in|within)\s+(?:a few|two|three|four|five)\s+days)\b")
+
+
+def _clause(text: str, start: int, end: int) -> str:
+    """The words around a span, between commas or sentence ends ("budget 5 lakh", "needed by next week")."""
+    a = max(text.rfind(c, 0, start) for c in ",;.!?\n") + 1
+    ends = [i for i in (text.find(c, end) for c in ",;.!?\n") if i != -1]
+    return text[a:min(ends) if ends else len(text)].strip()
+
+
+def _without(title: str, word: str) -> str:
+    """The title with a vague word taken out ("Simple website for a cafe" -> "Website for a cafe")."""
+    out = re.sub(r"(?i)(?<![\w])" + re.escape(word) + r"(?![\w])\s*(?:and\s+|,\s*)?", "", title).strip(" ,")
+    return (out[:1].upper() + out[1:]) if out else title
+
+
 def review(text: str, *, post=None) -> Review:
     text = text.replace("\r\n", "\n")
     masked = mask_contacts(text)
@@ -176,11 +194,15 @@ def review(text: str, *, post=None) -> Review:
             covered.status = "unclear"     # a vague word inside a "confirmed" phrase makes it unclear
             covered.question = question
             continue
-        # ...but not when that decision is settled elsewhere and the word belongs to another point: "simple" in
-        # "something simple and clean" is about the look, and does not reopen features the client listed.
-        inside = any(p.start <= hit.start and hit.end <= p.end for p in points)
-        if inside and any(p.decision == decision and p.status == "confirmed" for p in points):
+        # ...but not when that decision is settled elsewhere and the word sits in a point about the look: "simple" in
+        # "something simple and clean" describes the look, and does not reopen features the client listed.
+        holder = next((p for p in points if p.start <= hit.start and hit.end <= p.end), None)
+        if holder and holder.decision == "style" and any(p.decision == decision and p.status == "confirmed" for p in points):
             continue
+        # A vague word inside a confirmed point about something else is split off: in "a simple website", the website
+        # stays confirmed, "simple" becomes its own Unclear point, and it leaves the confirmed point's title.
+        if holder and holder.status == "confirmed":
+            holder.title = _without(holder.title, hit.word)
         add(status="unclear", decision=decision, title=f"“{hit.word}” is open to interpretation",
             quote=hit.word, start=hit.start, end=hit.end, question=question)
 
@@ -228,6 +250,31 @@ def review(text: str, *, post=None) -> Review:
         if clash:
             for p in conf:
                 p.status, p.question = "unclear", which_one(*clash)
+
+    # --- a budget word next to a figure ("cheap", then "budget 5 lakh"): the client gave two kinds of answer, so the
+    # question names both instead of asking for a budget as if none was given, and the figure is not quoted on yet.
+    figures = [h for h in code.mentions.get("budget", []) if any(c.isdigit() for c in h.word)]
+    soft = [h for h, d, _q in code.vague if d == "budget"]
+    if figures and soft:
+        fig = _clause(text, figures[0].start, figures[0].end)
+        ask = f"You wrote “{soft[0].word}” and “{short(fig, 50)}”. Is {figures[0].word.strip()} the budget to plan for, or are you hoping to spend less?"
+        for p in points:
+            if p.decision == "budget":
+                p.status, p.question = "unclear", ask
+
+    # --- an app, or anything with logins, wanted in days ("Android and iOS app with a backend by next week"): the date
+    # may be real, but it is far shorter than such work takes, so it is asked about rather than quoted on.
+    if key == "app" or LOGINS.search(text):
+        for p in points:
+            if p.decision != "deadline" or p.status == "missing":
+                continue
+            around = sentence_around(text, p.start, p.end)
+            rush = SHORT_DATE.search(around)
+            said = _clause(text, p.start, p.end) if rush and rush.group(0).lower() in _clause(text, p.start, p.end).lower() else around.strip()
+            if rush and not (rush.group("n") and int(rush.group("n")) >= 14):
+                p.status = "unclear"
+                p.question = (f"You wrote “{short(said, 50)}”. Work with apps or logins usually takes longer than "
+                              "that. Is the date fixed, and what must be ready by then?")
 
     # --- "Modern like clean, you decide": the client has left the look to the freelancer. That settles it: asking
     # for reference sites would ignore what they said.

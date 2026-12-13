@@ -7,7 +7,7 @@ const WORDS = {
   'beautiful': 'style', 'user-friendly': 'features', 'user friendly': 'features', 'responsive': 'features',
   'quickly': 'deadline', 'quick': 'deadline', 'asap': 'deadline', 'urgent': 'deadline', 'soon': 'deadline',
   'fast': 'deadline', 'jaldi': 'deadline', 'जल्दी': 'deadline', 'cheap': 'budget', 'affordable': 'budget', 'low budget': 'budget',
-  'sasta': 'budget', 'सस्ता': 'budget', 'reasonable': 'budget', 'some pages': 'pages', 'a few pages': 'pages', 'few pages': 'pages',
+  'sasta': 'budget', 'सस्ता': 'budget', 'reasonable': 'budget', 'not too expensive': 'budget', 'inexpensive': 'budget', 'budget-friendly': 'budget', 'some pages': 'pages', 'a few pages': 'pages', 'few pages': 'pages',
   'basic': 'features', 'etc': 'features', 'and so on': 'features', 'something like': 'style', 'best': 'done',
   'perfect': 'done', 'high quality': 'done', 'badhiya': 'style', 'badiya': 'style', 'acha sa': 'style', 'achha sa': 'style', 'accha sa': 'style', 'acha design': 'style', 'achha design': 'style', 'accha design': 'style', 'acha look': 'style', 'achha look': 'style', 'sundar': 'style', 'अच्छा': 'style', 'बढ़िया': 'style',
 }
