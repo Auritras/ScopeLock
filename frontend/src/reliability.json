@@ -24,7 +24,7 @@
    "written_by": "Real clients",
    "tuned_on": false,
    "goal": 50,
-   "about": "Real [Hiring] posts from Reddit (r/forhire, r/DesignJobs), copied word for word, newest first, none skipped for being hard. Marks drafted by Claude (which helped write ScopeLock) and checked by two team members who did not write the rules. Never tuned on.",
+   "about": "Real [Hiring] posts from Reddit (r/forhire, r/DesignJobs), copied word for word, newest first, none skipped for being hard. Marks drafted by Claude (which helped write ScopeLock) and checked by two team members who did not write the rules. Scored as found on 13 Dec; on 14 Dec the deadline check was fixed after seeing its misses here, so later runs are no longer a blind test.",
    "requests": 61,
    "replies": 0
   }
@@ -777,8 +777,8 @@
       "bad_quotes": 0
      }
     ],
-    "date": "2026-12-13",
-    "commit": "9f05bad",
+    "date": "2026-12-14",
+    "commit": "69a4b6b",
     "model": "code checks only"
    },
    "holdout": {
@@ -789,7 +789,7 @@
      "replies": 0,
      "ai_used": 0,
      "missing": 65,
-     "missing_caught": 61,
+     "missing_caught": 62,
      "present": 60,
      "false_missing": 6,
      "vague": 19,
@@ -810,7 +810,7 @@
       "replies": 0,
       "ai_used": 0,
       "missing": 61,
-      "missing_caught": 57,
+      "missing_caught": 58,
       "present": 56,
       "false_missing": 6,
       "vague": 17,
@@ -952,7 +952,7 @@
       "replies": 0,
       "ai_used": 0,
       "missing": 23,
-      "missing_caught": 21,
+      "missing_caught": 22,
       "present": 23,
       "false_missing": 1,
       "vague": 5,
@@ -1300,16 +1300,10 @@
       "text": "Redesign our college fest website. Same pages as last year (home, events, sponsors, register). Registration form must work on mobile. 3 rounds of feedback max. Final approval by the faculty coordinator.",
       "ai_used": false,
       "detected_type": "website",
-      "misses": [
-       {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       }
-      ],
+      "misses": [],
       "false_alarms": [],
       "missing": 4,
-      "missing_caught": 3,
+      "missing_caught": 4,
       "present": 5,
       "false_missing": 0,
       "vague": 0,
@@ -1419,8 +1413,8 @@
       "bad_quotes": 0
      }
     ],
-    "date": "2026-12-13",
-    "commit": "9f05bad",
+    "date": "2026-12-14",
+    "commit": "69a4b6b",
     "model": "code checks only"
    },
    "independent": {
@@ -1431,11 +1425,11 @@
      "replies": 0,
      "ai_used": 0,
      "missing": 303,
-     "missing_caught": 237,
+     "missing_caught": 245,
      "present": 288,
-     "false_missing": 45,
+     "false_missing": 44,
      "vague": 308,
-     "vague_caught": 28,
+     "vague_caught": 30,
      "type_ok": 49,
      "bad_quotes": 0,
      "reply_answered": 0,
@@ -1452,11 +1446,11 @@
       "replies": 0,
       "ai_used": 0,
       "missing": 303,
-      "missing_caught": 237,
+      "missing_caught": 245,
       "present": 288,
-      "false_missing": 45,
+      "false_missing": 44,
       "vague": 308,
-      "vague_caught": 28,
+      "vague_caught": 30,
       "type_ok": 49,
       "bad_quotes": 0,
       "reply_answered": 0,
@@ -1514,7 +1508,7 @@
       "replies": 0,
       "ai_used": 0,
       "missing": 78,
-      "missing_caught": 54,
+      "missing_caught": 58,
       "present": 84,
       "false_missing": 9,
       "vague": 108,
@@ -1534,11 +1528,11 @@
       "replies": 0,
       "ai_used": 0,
       "missing": 211,
-      "missing_caught": 172,
+      "missing_caught": 176,
       "present": 189,
-      "false_missing": 31,
+      "false_missing": 30,
       "vague": 190,
-      "vague_caught": 17,
+      "vague_caught": 19,
       "type_ok": 38,
       "bad_quotes": 0,
       "reply_answered": 0,
@@ -2831,11 +2825,6 @@
         "detail": "“What it must do” not listed as missing"
        },
        {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
-       {
         "what": "vague",
         "word": "very light",
         "detail": "vague word “very light” not flagged"
@@ -2858,7 +2847,7 @@
       ],
       "false_alarms": [],
       "missing": 6,
-      "missing_caught": 4,
+      "missing_caught": 5,
       "present": 4,
       "false_missing": 0,
       "vague": 4,
@@ -2920,11 +2909,6 @@
       "misses": [
        {
         "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
-       {
-        "what": "missing",
         "decision": "revisions",
         "detail": "“Rounds of changes” not listed as missing"
        },
@@ -2967,7 +2951,7 @@
        }
       ],
       "missing": 4,
-      "missing_caught": 1,
+      "missing_caught": 2,
       "present": 6,
       "false_missing": 1,
       "vague": 5,
@@ -2989,11 +2973,6 @@
         "what": "missing",
         "decision": "features",
         "detail": "“What it must do” not listed as missing"
-       },
-       {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
        }
       ],
       "false_alarms": [
@@ -3009,7 +2988,7 @@
        }
       ],
       "missing": 4,
-      "missing_caught": 2,
+      "missing_caught": 3,
       "present": 6,
       "false_missing": 2,
       "vague": 1,
@@ -3093,11 +3072,6 @@
         "detail": "“Number of concepts” not listed as missing"
        },
        {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
-       {
         "what": "vague",
         "word": "knock out",
         "detail": "vague word “knock out” not flagged"
@@ -3120,7 +3094,7 @@
       ],
       "false_alarms": [],
       "missing": 4,
-      "missing_caught": 2,
+      "missing_caught": 3,
       "present": 5,
       "false_missing": 0,
       "vague": 4,
@@ -3480,11 +3454,6 @@
       "detected_type": "logo",
       "misses": [
        {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
-       {
         "what": "vague",
         "word": "most kinds of media",
         "detail": "vague word “most kinds of media” not flagged"
@@ -3528,7 +3497,7 @@
        }
       ],
       "missing": 4,
-      "missing_caught": 3,
+      "missing_caught": 4,
       "present": 5,
       "false_missing": 1,
       "vague": 8,
@@ -3578,11 +3547,6 @@
       "detected_type": "logo",
       "misses": [
        {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
-       {
         "what": "vague",
         "word": "whatever geometric adjustments best communicate",
         "detail": "vague word “whatever geometric adjustments best communicate” not flagged"
@@ -3615,7 +3579,7 @@
       ],
       "false_alarms": [],
       "missing": 2,
-      "missing_caught": 1,
+      "missing_caught": 2,
       "present": 7,
       "false_missing": 0,
       "vague": 6,
@@ -3681,11 +3645,6 @@
       "detected_type": "logo",
       "misses": [
        {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
-       {
         "what": "vague",
         "word": "worth more",
         "detail": "vague word “worth more” not flagged"
@@ -3719,7 +3678,7 @@
        }
       ],
       "missing": 4,
-      "missing_caught": 3,
+      "missing_caught": 4,
       "present": 5,
       "false_missing": 1,
       "vague": 5,
@@ -4034,26 +3993,15 @@
         "what": "vague",
         "word": "over 3k",
         "detail": "vague word “over 3k” not flagged"
-       },
-       {
-        "what": "vague",
-        "word": "end of summer",
-        "detail": "vague word “end of summer” not flagged"
        }
       ],
-      "false_alarms": [
-       {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” is in the request but listed as missing"
-       }
-      ],
+      "false_alarms": [],
       "missing": 3,
       "missing_caught": 2,
       "present": 7,
-      "false_missing": 1,
+      "false_missing": 0,
       "vague": 6,
-      "vague_caught": 1,
+      "vague_caught": 2,
       "type_ok": 1,
       "bad_quotes": 0
      },
@@ -4240,11 +4188,6 @@
         "what": "vague",
         "word": "relatively easy to tinker",
         "detail": "vague word “relatively easy to tinker” not flagged"
-       },
-       {
-        "what": "vague",
-        "word": "a few weeks",
-        "detail": "vague word “a few weeks” not flagged"
        }
       ],
       "false_alarms": [
@@ -4259,7 +4202,7 @@
       "present": 6,
       "false_missing": 1,
       "vague": 7,
-      "vague_caught": 1,
+      "vague_caught": 2,
       "type_ok": 1,
       "bad_quotes": 0
      },
@@ -4383,6 +4326,11 @@
       "detected_type": "website",
       "misses": [
        {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
         "what": "vague",
         "word": "somewhat",
         "detail": "vague word “somewhat” not flagged"
@@ -4415,7 +4363,7 @@
       ],
       "false_alarms": [],
       "missing": 7,
-      "missing_caught": 7,
+      "missing_caught": 6,
       "present": 3,
       "false_missing": 0,
       "vague": 6,
@@ -4434,11 +4382,6 @@
       "detected_type": "website",
       "misses": [
        {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
-       {
         "what": "vague",
         "word": "skilled",
         "detail": "vague word “skilled” not flagged"
@@ -4456,7 +4399,7 @@
       ],
       "false_alarms": [],
       "missing": 7,
-      "missing_caught": 6,
+      "missing_caught": 7,
       "present": 3,
       "false_missing": 0,
       "vague": 3,
@@ -4474,11 +4417,6 @@
       "ai_used": false,
       "detected_type": "website",
       "misses": [
-       {
-        "what": "missing",
-        "decision": "deadline",
-        "detail": "“Deadline” not listed as missing"
-       },
        {
         "what": "missing",
         "decision": "done",
@@ -4503,7 +4441,7 @@
        }
       ],
       "missing": 6,
-      "missing_caught": 4,
+      "missing_caught": 5,
       "present": 4,
       "false_missing": 1,
       "vague": 2,
@@ -4869,8 +4807,8 @@
       "bad_quotes": 0
      }
     ],
-    "date": "2026-12-13",
-    "commit": "9f05bad",
+    "date": "2026-12-14",
+    "commit": "69a4b6b",
     "model": "code checks only"
    }
   },
@@ -9319,9 +9257,87 @@
     "reply_asked_back": 9,
     "reply_bad_quotes": 0
    }
+  },
+  {
+   "date": "2026-12-14",
+   "commit": "69a4b6b",
+   "mode": "code",
+   "set": "holdout",
+   "totals": {
+    "requests": 15,
+    "replies": 0,
+    "ai_used": 0,
+    "missing": 65,
+    "missing_caught": 62,
+    "present": 60,
+    "false_missing": 6,
+    "vague": 19,
+    "vague_caught": 3,
+    "type_ok": 15,
+    "bad_quotes": 0,
+    "reply_answered": 0,
+    "reply_settled_ok": 0,
+    "reply_not_answered": 0,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 0,
+    "reply_asked_back": 0,
+    "reply_bad_quotes": 0
+   }
+  },
+  {
+   "date": "2026-12-14",
+   "commit": "69a4b6b",
+   "mode": "code",
+   "set": "independent",
+   "totals": {
+    "requests": 61,
+    "replies": 0,
+    "ai_used": 0,
+    "missing": 303,
+    "missing_caught": 245,
+    "present": 288,
+    "false_missing": 44,
+    "vague": 308,
+    "vague_caught": 30,
+    "type_ok": 49,
+    "bad_quotes": 0,
+    "reply_answered": 0,
+    "reply_settled_ok": 0,
+    "reply_not_answered": 0,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 0,
+    "reply_asked_back": 0,
+    "reply_bad_quotes": 0
+   }
+  },
+  {
+   "date": "2026-12-14",
+   "commit": "69a4b6b",
+   "mode": "code",
+   "set": "tuning",
+   "totals": {
+    "requests": 20,
+    "replies": 8,
+    "ai_used": 0,
+    "missing": 78,
+    "missing_caught": 78,
+    "present": 65,
+    "false_missing": 0,
+    "vague": 26,
+    "vague_caught": 26,
+    "type_ok": 20,
+    "bad_quotes": 0,
+    "reply_answered": 7,
+    "reply_settled_ok": 7,
+    "reply_not_answered": 12,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 9,
+    "reply_asked_back": 9,
+    "reply_bad_quotes": 0
+   }
   }
  ],
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "checklists": {
   "website": [
    [

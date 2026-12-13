@@ -45,7 +45,8 @@ SETS = {
                     "tuned_on": False, "goal": 50,
                     "about": "Real [Hiring] posts from Reddit (r/forhire, r/DesignJobs), copied word for word, newest first, "
                              "none skipped for being hard. Marks drafted by Claude (which helped write ScopeLock) and checked "
-                             "by two team members who did not write the rules. Never tuned on."},
+                             "by two team members who did not write the rules. Scored as found on 13 Dec; on 14 Dec the deadline check was "
+                             "fixed after seeing its misses here, so later runs are no longer a blind test."},
 }
 LANGUAGES = {"english": "English", "hindi": "Hindi (Devanagari)", "hinglish": "Hinglish"}
 TYPES = {"website": "Website", "app": "App", "logo": "Logo or branding", "video": "Video", "content": "Content", "generic": "Other"}

@@ -259,3 +259,16 @@ def test_a_festival_only_mentioned_is_asked_as_a_date(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "")
     r = review("Bakery ki website chahiye. Diwali se pehle chahiye.")
     assert "exact date before Diwali" in next(q for q in r.questions if q["decision"] == "deadline")["text"]
+
+
+def test_a_deadline_needs_a_time_not_just_by_before_or_may():
+    """“by”, “before”, “within”, “due” and “may” are everyday words; only with a time after them are they a deadline."""
+    from app.engine.checks import find_mentions
+    not_dates = ["Built by a volunteer, maybe with plugins.", "Show work you've done before for a chat.",
+                 "Budget is $1k due to the site being small, within $100 if possible.", "Pay $15-30/hr, explore 3-5 options."]
+    for text in not_dates:
+        assert not find_mentions(text, ["deadline"]).get("deadline"), text
+    dates = ["Needed by Friday.", "Live before Diwali.", "Done within a few weeks.", "Shop for end of summer.",
+             "Starting in 2027.", "Due 12th Jan.", "Launch 12/10.", "Ready by the end of the month."]
+    for text in dates:
+        assert find_mentions(text, ["deadline"]).get("deadline"), text

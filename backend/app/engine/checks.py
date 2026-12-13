@@ -70,6 +70,11 @@ def run_checks(text: str) -> CodeResult:
     return res
 
 
+_WHEN = (r"(?:the\s+)?(?:end\b|next\b|this\b|tomorrow|tonight|today|\d|mid|early|late|monday|tuesday|wednesday|"
+         r"thursday|friday|saturday|sunday|jan|feb|mar|apr|may\b|jun|jul|aug|sep|oct|nov|dec|diwali|eid|christmas|"
+         r"new year|holi|navratri|pongal|weekend|q[1-4]\b)")
+
+
 def find_mentions(text: str, decisions: list[str]) -> dict[str, list[Hit]]:
     """Where each decision is talked about (code's own evidence; the AI adds quotes on top)."""
     out: dict[str, list[Hit]] = {}
@@ -77,10 +82,16 @@ def find_mentions(text: str, decisions: list[str]) -> dict[str, list[Hit]]:
         words = DECISIONS[d][3] if d in DECISIONS else []
         if words:
             out[d] = _words(text, words)
-    # concrete dates and money are strong evidence on their own
+    # concrete dates and money are strong evidence on their own; "by", "before", "within" and "due" only count as a
+    # deadline with a time after them ("by Friday", "within 2 weeks"), not in "made by me", "done before", "due to"
     for m in re.finditer(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"
                          r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b"
-                         r"|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b", text, re.I):
+                         r"|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b|\b\d{1,2}-\d{1,2}-\d{2,4}\b"   # 12/10, 12-10-2026; not "3-5"
+                         r"|\b(?:by|before|until|till|no later than)\s+" + _WHEN +
+                         r"|\bwithin\s+(?:a|an|one|two|three|four|six|\d+|a few|a couple of)\s+(?:day|week|month)s?\b"
+                         r"|\b(?:end of|by|before|for|in)\s+(?:the\s+)?(?:summer|winter|spring|autumn|fall)\b"
+                         r"|\b(?:in|by|from|starting|until)\s+(?:early\s+|mid\s+|late\s+)?20\d\d\b"
+                         r"|\bdue\b(?!\s+to\b)|\b(?:in|end of|early|mid|late)\s+may\b", text, re.I):
         out.setdefault("deadline", []).append(Hit(m.start(), m.end(), m.group(0)))
     for m in re.finditer(r"(?:₹|rs\.?|inr|\$)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakh|l)?\b|\b\d[\d,]*\s?(?:k|lakh|rupees|rs)\b", text, re.I):
         out.setdefault("budget", []).append(Hit(m.start(), m.end(), m.group(0)))

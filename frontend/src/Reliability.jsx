@@ -178,7 +178,7 @@ export function Lab() {
         </div>
         <p className="mt-3 max-w-[70ch] text-sm leading-relaxed">
           {indN
-            ? <>Real client requests: public [Hiring] posts, copied word for word and never tuned on. The marks were drafted by Claude, which helped write ScopeLock, and checked by two team members who did not write its rules, so they are not fully independent of us. {indN < ind.goal && <>{ind.goal - indN} more are being checked. </>}</>
+            ? <>Real client requests: public [Hiring] posts, copied word for word. The 13 Dec runs are a blind test; a deadline fix made after seeing them is in the later runs. The marks were drafted by Claude, which helped write ScopeLock, and checked by two team members who did not write its rules, so they are not fully independent of us. {indN < ind.goal && <>{ind.goal - indN} more are being checked. </>}</>
             : <>The cases scored below were written by our own team, who also wrote ScopeLock’s rules, so they are not an independent test. We are collecting {ind.goal} or more requests and replies written by people who have not seen the rules. </>}
           <a href="#/reliability/write" className="font-semibold text-green underline underline-offset-2">Write cases for the independent set</a>
         </p>
