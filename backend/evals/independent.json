@@ -1,5 +1,1757 @@
 {
  "about": "Cases written with the case-writing tool (scope-lock-beta.vercel.app/#/reliability/write) by people who did not write ScopeLock rules. Add them with: python -m evals.add <downloaded file>",
- "requests": [],
+ "requests": [
+  {
+   "id": "I001",
+   "language": "english",
+   "type": "website",
+   "text": "We're a very small nonprofit professional association in Colorado (US) with no paid staff. Everything is run by a few volunteers in their spare time, so we're looking for simple, low-maintenance solutions and someone patient with volunteer schedules.\n\nWe're looking for a freelance WordPress developer to host and look after our existing website starting in 2027.\n\nWhat the site does:\n\n- Memberships and recurring renewals (Paid Memberships Pro with Stripe)\n- Forms, a member directory and PDF exports (Formidable Forms Pro with Views)\n- Events and registrations (Events Manager Pro with Stripe)\n- Built with Elementor Pro and GeneratePress\n\nBudget: up to $1,500 per year for hosting, maintenance and plugin licenses. Extra work billed separately, up to $120/hour.",
+   "present": [
+    "deliverable",
+    "features",
+    "hosting",
+    "deadline",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "style",
+    "content",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "look after",
+    "simple",
+    "low-maintenance",
+    "patient"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1yiquej/hiring_freelance_wordpress_developer_for_hosting/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I002",
+   "language": "english",
+   "type": "logo",
+   "text": "Hey everyone! I’m an independent singer-songwriter based in Nashville looking for a graphic designer/photo editor to help finalize the cover art for my upcoming debut single, House of Stone.\nI already have the original photograph, so I’m primarily looking for someone who can help with:\nProfessional photo editing and color grading\nVintage, film-inspired aesthetic\nCreative typography that naturally blends with the photograph\nComposition and overall artistic direction\nFinal, high-resolution artwork suitable for streaming platforms\nThe song leans toward indie folk and Americana, and I want the artwork to feel authentic, nostalgic, emotionally vulnerable, and timeless rather than overly edited or commercial.\nI’m open to creative input and would love to collaborate with someone who has an eye for music-related artwork.\nThis is a paid opportunity. Please DM me with your portfolio, rates, and estimated turnaround time if you’re interested!\nThanks!",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "formats"
+   ],
+   "missing": [
+    "concepts",
+    "deadline",
+    "budget",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "Professional",
+    "Vintage",
+    "film-inspired",
+    "authentic",
+    "nostalgic",
+    "emotionally vulnerable",
+    "timeless",
+    "overly edited",
+    "naturally blends"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/s/mo8yje3PTa); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I003",
+   "language": "english",
+   "type": "website",
+   "text": "Need a website made for my personal articles similar to the one linked. It'll need a search function with filters and article tags. Also a way for me to upload new articles, citation generator, etc. I'm a student so if you're looking to make some big bucks, I can't help you. Otherwise, feel free to bid and message me and we should be able to reach a good price.\n\nLink Reference: https://pubmed.ncbi.nlm.nih.gov/",
+   "present": [
+    "deliverable",
+    "features",
+    "style",
+    "content",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "hosting",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "etc.",
+    "similar to",
+    "big bucks",
+    "a good price"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1be2zzt/hiring_need_a_website/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I004",
+   "language": "english",
+   "type": "website",
+   "text": "Hello, don’t judge I just needed to understand the looks of it. now that I like more or less the final result, I would like someone making it smoother in transiction, and just generallg less laggy and clean.\n\nI am not sure how much to pay for something like this, so name your price. I am not looking to invest hundreds into it. 15$/h.",
+   "present": [
+    "deliverable",
+    "features",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "smoother",
+    "less laggy",
+    "clean",
+    "more or less",
+    "name your price",
+    "hundreds"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1xp9pdj/hiring_i_vibecoded_a_website_on_chatgpt_now_i/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I005",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Junior Full-Stack Developer, $20-25/hr, build food truck website, 1 month contract\n\nJunior Full-Stack Developer, $20-25/hr, Miami food truck website, remote OK\nBudget: $20-25/hr, paid weekly via direct deposit or PayPal. One-month contract to build and launch our food truck website, roughly 15-25 hrs/week on a schedule we agree on.\nAbout us: Independent food truck based in Miami, FL. We rotate our menu and cuisine theme every few weeks, so the site needs to make menu updates easy and fast. See our brand and content style here: https://www.canva.com/design/DAHNzqmbp8c/gjHZNXccFWgh7HyXmrFs1A/view\nThe work (one project, you own it end to end):\n\n* Build a clean, modern site: homepage, menu pages, location and schedule, events, contact\n* A simple way for us to update the menu and weekly schedule ourselves (lightweight admin panel or a CMS like Sanity, Strapi, or Netlify CMS, your call)\n* Mobile-first, fast-loading, easy to maintain\n* Deployment plus a short handoff so our team can manage it after you're done",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "budget",
+    "deadline",
+    "done",
+    "hosting"
+   ],
+   "missing": [
+    "content",
+    "revisions"
+   ],
+   "vague": [
+    "clean",
+    "modern",
+    "easy and fast",
+    "simple",
+    "lightweight",
+    "fast-loading",
+    "easy to maintain",
+    "short handoff"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1vfstcg/hiring_junior_fullstack_developer_2025hr_build/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I006",
+   "language": "english",
+   "type": "website",
+   "text": "[hiring] I need someone to take my website to the absolute next level, seeking an expert.\n\nI have had the same website for a little over a year, I built it myself and then paid some freelancer developers a few hundred dollars here and there for updates, Our website is simply outdated and we want to add some new features like order tracking built into the user panel, a better product review system, better nav bar, at checkout pop ups and things to get people to buy more and a prettier more organized blog.\n\nI don't know if I need a whole new website or just some big updates, but something has to change\n\nThe current site is wordpress + woocommerce.\n\nBudget: $800",
+   "present": [
+    "deliverable",
+    "features",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "absolute next level",
+    "expert",
+    "outdated",
+    "better",
+    "things",
+    "prettier",
+    "more organized",
+    "big updates",
+    "something has to change"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/lf3q7r/hiring_i_need_someone_to_take_my_website_to_the/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I007",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Need websites made\n\nHey looking for a experienced web developer who can make me websites for my crypto coins and also some other graphic design work needed .\n\nBudget $500-1000\n\nRegards",
+   "present": [
+    "deliverable",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "style",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "experienced",
+    "some other graphic design work"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/n7i733/hiring_need_websites_made/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I008",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] (Online) Fairly Basic Website (I think) with a more advanced setup in the near future\n\nI am looking for someone to create a website for a transportation company. I think it would be pretty simple (as far as websites go, though I'm not a web developer so maybe I'm wrong).\nWhat the website would have:\n\n* A splash page, reviews/testimonials/who we work with, about us, and contact for services.\n* Knowledge in Graphic Design (or just know where to pull some good unique pictures to use) would be a plus as we might also want to update our business cards and the splash page to look more professional if you can do that.\n\nI know it is a cliche and probably annoying but I have no idea on price. This would be contract and just be built as something that we would be able to upkeep on our own. We are a small company right now so we don't have a ton of employees but would like it to be scalable. We would also like to work with the same person in the future if we do decide to make our website more fancy.\nFuture Additions:\n\n* I would like to have some portion be password protected where workers could sign in and see their schedule which we could update. This part might be a bit complicated as we would want each worker to only see their schedule and see a lot of details about the job they would be doing on whatever day. This wouldn't be day one but as we grow I see this being fairly important as it will become more and more difficult to manage each employee's time. (I've projected this to be a need within 3 months)\n* I have a vision of eventually letting vendors submit pricing, dates, and what the work is as well as some other things farther in the future.\n* We also have devices and an app that tracks employees and would like to start sending out automatic emails like \"Employee has started, estimated time: XX, Job is complete\" and \"Your start time is in x hours\". This is all data that is within the device would just need something to automatically take those triggers and send out the emails. This is something that would be 3-6 months down the road though as it can be done manually now.\n\nI know the future stuff is much more complicated and most likely much more expensive which is fine.\nThe basic website is what we need right now. The other stuff would be a bonus in the future as we don't want to go through (and research) 10 different companies/apps/people to have that done.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "content"
+   ],
+   "missing": [
+    "budget",
+    "deadline",
+    "hosting",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "pretty simple",
+    "Fairly Basic",
+    "more professional",
+    "good unique pictures",
+    "scalable",
+    "more fancy",
+    "some other things"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/do0x8k/hiring_online_fairly_basic_website_i_think_with_a/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I009",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Need a website\n\nLooking for someone that could develop and design a website. I am not looking for a generic WordPress template but would rather have something more bespoke. Please send me your portfolio if you're interested. Budget would be between 1000-3000 usd depending on experience and what you could offer. Many thanks!",
+   "present": [
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "generic",
+    "bespoke",
+    "depending on experience and what you could offer"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/cdfmv1/hiring_need_a_website/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I010",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Website design and development\n\nHi all,\n\nI'm looking for a freelancer to help me with building a website. I already have the domain. I'm a physician and I want to help primary care physicians around the world screen kids for a particular childhood illness. I'd the site to be a hub they can go to and select different options and based on those options you get a response (kinda like a flow chart with radio buttons). I want it to be similar in style to bilitool.org with tabs on the left with some information, the home page has radio buttons that take you to different prompts and then eventually go to \"what to do\", and the right side has some information about the disease. I want it super simple and nothing fancy at all. I'd like to be able to track where people are coming from on the website as well. No specific IDs just want to know what regions traffic is coming in from. And a contact page that lets doctors send me messages about questions they have about their patients.\n\nI don't have much background in website design so I'm probably going to ask a lot of questions. I'm looking for someone who I can partner with on this and who will be there for me when I have changes down the road as well. I plan to meet with a few different people and discuss the project and then, based on how I feel about them, and their portfolio, make a decision. This is a huge passion project of mine and will hopefully help screen a lot of babies for a terrible illness, so I want it done right and want to make sure I work with the right person who won't bail on me randomly. I do not want to waste anyone's time but am looking to work with the right person.\n\nThis is a really important project that will help a lot of kiddos out. This isn't my field so I just need some help.\n\nI don't know how much these things cost but my budget is around $2000.",
+   "present": [
+    "deliverable",
+    "features",
+    "pages",
+    "style",
+    "hosting",
+    "budget",
+    "revisions"
+   ],
+   "missing": [
+    "content",
+    "deadline",
+    "done"
+   ],
+   "vague": [
+    "kinda like",
+    "super simple",
+    "nothing fancy",
+    "done right",
+    "the right person",
+    "changes down the road",
+    "around"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/18xbj7r/hiring_website_design_and_development/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I011",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Need someone to make a website for my business\n\nI have a well-running car service business, and I think it's time to expand and get a website. I wish to hire a freelancer/agency for the same. I'll list as much info as I can below, please answer all of these via chat or PM or in the comments below.\nI'm not the best at tech, so feel free to advise me if anything below should be done a different way. Don't be shy, you most likely know your field better than I do.\nScope of the Project:\nThe project has two phases. Phase 1 is needed, phase 2 will be optional. I may hire two different people/agencies for the phases, or go ahead with the same one in case I'm satisfied. I might choose to never go with phase two altogether, it's just a far-sighted idea at the moment.\nPhase 1:\nDesign: I'm not very picky and not the kind to ask for 100s of revisions, I just want something pleasing to the eye and something that doesn't look like it was built in 2012. Anything not too old or fancy would work for me.\nAn example I like is: https://korsel.bold-themes.com/main-demo/home-9/\nWebsite Structure & Tech Stack: 4-5 page static website, coded in HTML, CSS, JS (Can sprinkle SASS/SCSS/Jquery/GSAP as needed but please no React or any of those kind of JS frameworks).Pages would be - Homepage, Services, About Us, Contact, Privacy Policy / Terms & Conditions. Mobile-first design preferred.\n\nLogos / Graphics: I'll supply the logo+favicon. Please do the icons/graphics/images. I would prefer graphics sourced from free image/graphic-libraries online (pexels, fontawesome, etc).\nText/Copy: I'll provide the copy. Will be hiring someone else for this most probably.\nNeedless to say, the website should be responsive and follow basic web accessibility guidelines.\nPhase 2:\nIn this phase, I'm hoping to add a booking system to the website.\nSo that'd mean, adding a 'book now' page - where on page there's a mini-app maybe?\nFunctionalities I'd like:\n- Login/signup feature\n- User should be able to book as guest or login and then book.\n- User should be able to select from some services and service-addons, and as the user is choosing this (using radio buttons), the total bill is reflected.\n- User should be able to place the booking by choosing from available timeslots.\n- User should go to his profile and be able to see his bookings, and choose to reschedule them or cancel them. After every booking/rescheduling/deleting action, an email or text message should be sent to the user confirming the action.\n- User should be able to reset password, change email associated with account, etc.\n- A super admin panel, where I can login and view all bookings and manage them.\n- A payment integration - stripe/paypal/etc for users to checkout and receive a receipt.\nI would prefer if all of this can be done with PHP.\nIf you choose to apply, please answer these questions:(1) Are you a freelancer or an agency? Where are you based? (This job is fully remote, don't worry)\n(2) What is your price quote for Phase 1? An estimate would be fine. Also, what is the expected time that Phase 1 would take?\n(3) What tech stack do you plan to use? (I've listed my preference above, but I'm doubtful about wordpress and if you think wordpress is better for this job, just send me over your estimates according to that -- Phase 1 would then be designing a custom theme and phase 2 would then be about designing a custom plugin, if I'm not wrong).\n(4) Please share some of your previous work. I don't require you to have worked for 10,000+ clients, just need to see 2-3 examples of what you can deliver. Won't mind if they're practice projects or previous client work, any would do.\n(5) Considering Phase 1, some add-ons that I might as well go for, please let me know your quotes separately for these services, i case you can offer these services as well:\n\n* SEO/copy: Basically well written copy for the homepage, about and services page. The contact page will only include a form, so won't be needed there I guess. I know it'd be impractical to expect to become the #1 on google search for 'car services', but anything that can draw in a little bit local traffic would be awesome.\n* Graphics: I'm unaware about this, would free images and svgs do? Or would there be a need for buying some? An estimate for this would be good.\n\n(6) What is your price quote for Phase 2? The scope might seem pretty broad there, but I'm just expecting an estimate. We'll be finalising the scope when we come down to the contract.\nBudget**:** I have a pretty flexible budget, but I'm not really expecting getting into 10k+ USD (for both phases combined) is what I'd say. I don't know if these are unrealistic expectations, but just feel free to give me your estimates, and I might even adjust if I feel like you're too good. Just don't want to hire the cheapest of devs, but don't plan on getting ripped off either.\n\nAny suggestions/feedback/reality-checks would be most welcome.\nEdit: I would like to spend $5000 - $10000 (including both phases), but feel free to quote whatever you feel is good.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "content",
+    "budget",
+    "revisions"
+   ],
+   "missing": [
+    "hosting",
+    "deadline",
+    "done"
+   ],
+   "vague": [
+    "pleasing to the eye",
+    "doesn't look like it was built in 2012",
+    "not too old or fancy",
+    "basic web accessibility guidelines",
+    "pretty flexible",
+    "a little bit local traffic"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/wmedaj/hiring_need_someone_to_make_a_website_for_my/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I012",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Shopify UX/UI Designer for One-Off Ecommerce Website Project | Remote | $800–$1,500\n\n[Closed]\n\nLooking for an experienced Shopify UX/UI designer for a one-off ecommerce website redesign and optimization project.\n\nThe goal is to improve the overall shopping experience and conversion rate, with a strong focus on:\n• Homepage UX/UI\n• Navigation and product discovery\n• Collection pages\n• Product detail pages\n• Mobile-first experience\n• CRO and conversion flow\n• Trust signals, upsells and bundles\n• Clean, premium ecommerce design\n\nRequirements:\n• Strong Shopify / DTC ecommerce portfolio\n• Excellent Figma skills\n• Experience designing high-converting ecommerce websites\n• Strong understanding of UX, CRO and customer journeys\n• Ability to recommend improvements, not just make the site look better\n\nBudget: $800–$1,500 USD depending on experience, portfolio and proposed scope.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "hosting",
+    "budget"
+   ],
+   "missing": [
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "improve",
+    "overall shopping experience",
+    "optimization",
+    "high-converting",
+    "Clean",
+    "premium",
+    "look better"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1wcrxb1/hiring_shopify_uxui_designer_for_oneoff_ecommerce/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I013",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING](Online) Website building\n\nHello,\n\nWe're a dance studio in Laguna Niguel, Calfornia. We need to get a nice looking website, our current one is [www.londance.com](https://www.londance.com).\n\nWe aren't looking for anything amazing, just something clean and modern looking with our basic information, sign-up form, and a few tabs for our calendar, etc.\n\nWith your PM please include links to websites you've built, costs, and time expectations. (looking to spend $500-$1500)\n\nThank you!",
+   "present": [
+    "deliverable",
+    "features",
+    "pages",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "nice looking",
+    "anything amazing",
+    "clean",
+    "modern",
+    "basic information",
+    "a few tabs",
+    "etc."
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/bj8tt6/hiringonline_website_building/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I014",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] (Online) Looking for a pretty basic website\n\nLooking for a competent website builder with an eye for design to help build up a new Wordpress site for an event company. At this point, the needs are pretty basic. I would like a site that includes about us, an event description page, and the ability to capture email addresses from both customers and interested vendors.\n\nI do need the site built up pretty quickly. After the basic site has been built, there will likely be additional needs to add more content or features to the site.\n\nI have a logo, photos, and some other elements to design the site around. I want the site to have a fairly modern feel. Maybe something built on top of Astra, but I'm open to suggestions.\n\nMy budget is around $500. Please send over portfolios and examples of your work via DM.\n\nThanks!",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "content",
+    "style",
+    "budget",
+    "deadline"
+   ],
+   "missing": [
+    "hosting",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "competent",
+    "an eye for design",
+    "pretty basic",
+    "pretty quickly",
+    "fairly modern",
+    "some other elements",
+    "around"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/md7qvb/hiring_online_looking_for_a_pretty_basic_website/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I015",
+   "language": "english",
+   "type": "app",
+   "text": "Programming language for the application can be of your choice and same for the database. You must have a Windows 10 or 11 Operating System as well as a Ubuntu operating system. I can provide a virtual machine you can use if you are missing either of these.",
+   "present": [
+    "deliverable",
+    "platforms",
+    "budget",
+    "done"
+   ],
+   "missing": [
+    "features",
+    "accounts",
+    "style",
+    "content",
+    "deadline",
+    "revisions"
+   ],
+   "vague": [],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1j26e71/hiring_paying_160_usd_for_someone_to_create_a_web/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I016",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] (Online) One Page Website ~ $40 USD\n\nI have created a mockup of what the page is going to look like.\n\nhttps://imgur.com/YJ9HejB\n\nPays $40 USD.\n\nStatic page with a place to submit comments to an email.\n\nIf possible, I would like the image at the bottom of the page to be pulled from a directory and switch to the next image in the directory after 20 seconds.\n\nWhen completed I will need the entire folder structure, as I plan on hosting this myself.\n\nI used to know to to do this, but I don't want to create it myself and have it look like crap. I want clean code, without all the garbage that comes from having Microsoft creating the webpage.\n\nI have the mock up available in MS Publisher for quick copy pasting.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "content",
+    "hosting",
+    "budget",
+    "done"
+   ],
+   "missing": [
+    "deadline",
+    "revisions"
+   ],
+   "vague": [
+    "If possible",
+    "clean code",
+    "look like crap",
+    "garbage"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/ax8ia8/hiring_online_one_page_website_40_usd/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I017",
+   "language": "english",
+   "type": "website",
+   "text": "Website near completion [Hiring]\n\nHi developers! I'm looking for someone to complete a website I have. 100% of backend is complete, I would say 60% of the frontend, i.e. the website, is complete. It is written in React with native CSS. I am open to any suggestions and adapting to your ways of working for the frontend. The backend is python flask and an existing iOS app and Android app uses that backend.\n\nYou can DM me or write in the thread, I am happy to have a conversation if something is unclear.\n\nThe budget is way above 15 $ of course.",
+   "present": [
+    "deliverable",
+    "features",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "style",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "I would say 60%",
+    "open to any suggestions",
+    "way above 15 $"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1ja8304/website_near_completion_hiring/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I018",
+   "language": "english",
+   "type": "content",
+   "text": "[Hiring] (Online) Website Content / Data Input ($100)\n\nHello!\n\nLooking for a virtual assistant that can fill out content for a already made website and flesh it out, making the website look more alive. I'll provide quick context and information for you to input.\n\nThis is for a recreational football league, and we need the team schedules put in.",
+   "present": [
+    "deliverable",
+    "topics",
+    "platform",
+    "budget",
+    "volume",
+    "tone"
+   ],
+   "missing": [
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "flesh it out",
+    "look more alive",
+    "quick context"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/tad88o/hiring_online_website_content_data_input_100/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I019",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Website Creator for Consulting Business\n\nI am seeking a skilled website developer/designer. I have a consulting business with a hosting platform already and now I want to build a professional website to compete to a market standard. I have a clear idea of what I want the website to more or less look like and specifications will be given upon acceptance of the job.\n\nBudget is £500, or equivalent value in other currency. However, I will take the best offer given to me.",
+   "present": [
+    "deliverable",
+    "hosting",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "skilled",
+    "professional",
+    "a market standard",
+    "a clear idea",
+    "more or less",
+    "the best offer"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/fu7ngu/hiring_website_creator_for_consulting_business/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I020",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] (Online) Website Rebranding $20 an hour\n\nHello, I have a website and I would like it to be re branded. The website is playvs.com I am talking about a logo, and different page coloring. As well as a few other things. I can go into more detail over PM. Thank you.",
+   "present": [
+    "brand",
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "formats",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "a few other things",
+    "different page coloring",
+    "more detail over PM"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/aemu9x/hiring_online_website_rebranding_20_an_hour/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I021",
+   "language": "english",
+   "type": "website",
+   "text": "I will provide pictures of listings and prices",
+   "present": [
+    "deliverable",
+    "content",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "style",
+    "hosting",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1lxngvv/hiring_can_someone_build_a_selling_website_for_30/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I022",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Freelance Web Designer — Marketing Website\n\nWe’re building BeOutlier, an after-school platform where teenagers build real brands, learn investing, and launch projects at a live flea market.\nWe’re looking for a freelance designer to design and publish a clean, modern marketing website for our upcoming summer fellowship launch.\nScope:\n\n* Define basic site structure and user flow\n* Design a sharp, conversion-focused website\n* Build/publish using Framer, Webflow, or similar no-code tools\n* Focus on clarity, strong visual design, and lead capture\n\nFigma is optional — what matters most is strong design thinking and clean execution.\nWhat’s Ready:\n\n* Brand identity\n* Media assets\n* Clear program details\n* Reference sites for direction\n\nDetails:\n\n* Timeline: 2 weeks\n* Scope: Focused marketing site (not a large platform build)",
+   "present": [
+    "deliverable",
+    "features",
+    "style",
+    "content",
+    "hosting",
+    "deadline",
+    "done"
+   ],
+   "missing": [
+    "pages",
+    "budget",
+    "revisions"
+   ],
+   "vague": [
+    "clean",
+    "modern",
+    "sharp",
+    "conversion-focused",
+    "strong",
+    "basic",
+    "Focused"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1r8t7oq/hiring_freelance_web_designer_marketing_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I023",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] Site design and branding package for my web agency\n\nHi, I am a web developer looking to revamp my agency and scale. I am looking for a designer to create a branding package (logo, color palette, typography, visual style) and a 3-page site design (homepage, blog index/posts, contact) that I will then develop. I would like this in Figma. One key requirement is that the Figma must be developer ready with a well defined style guide outlining any modules, typography and commonly used components such as cards and CTAs.\n\nMy budget is $800. Also if we work well together this would be a continued partnership where I would like to employ you for future designs of my clients.\n\nI would like to meet as soon as possible to discuss details. Please DM me with portfolio if interested.",
+   "present": [
+    "brand",
+    "deliverable",
+    "formats",
+    "budget",
+    "done"
+   ],
+   "missing": [
+    "style",
+    "concepts",
+    "deadline",
+    "revisions"
+   ],
+   "vague": [
+    "revamp",
+    "scale",
+    "well defined",
+    "commonly used components",
+    "as soon as possible"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1mpcali/hiring_site_design_and_branding_package_for_my/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I024",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Website for Blockchain Service\n\nDeveloper could be from anywhere as long as they can communicate in English but needs to have experience in knowing what a blockchain/crypto/NFT website design and development looks like\n\nThe budget is maximum $1k due to the website being very light and not too many pages (straight to the point website)\n\nPayment process will be in intervals of as the website comes together, not a one time payment\n\nIf any additional information is needed, please DM me so I can provide it. Thank you!",
+   "present": [
+    "deliverable",
+    "pages",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "very light",
+    "not too many pages",
+    "straight to the point",
+    "what a blockchain/crypto/NFT website design and development looks like"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/r7b0ux/hiring_website_for_blockchain_service/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I025",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Website creator for home business\n\nLooking for website creator to build a 6 page website for a mobile-friendly home-based quilting business. Budget is $500 to $750. Contact me for detailed information. You must ask specifically for \"the bid package\" or I will not respond. All wording for each page will be provided. Must be willing to work with me for at least 2 rounds of editing. Potential for on-going work for editing and maintenance.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "content",
+    "budget",
+    "revisions"
+   ],
+   "missing": [
+    "style",
+    "hosting",
+    "deadline",
+    "done"
+   ],
+   "vague": [
+    "at least",
+    "Potential"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/tcr5ip/hiring_website_creator_for_home_business/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I026",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] (Online) Design/usability work needed\n\nHi guys, I'm looking for some design help to streamline my site and improve usability. Basically the layout and text sizing needs to be adjusted based on importance of info etc. I'm not looking for a complete overhaul but rather some fine tuning. There's 2 pages I need help with and screenshots are attached- its the homepage and a company profile page, which is a template for the many companies listed on the site. https://imgur.com/a/lN4TsbG\n\nI think it's a few hours of work and the budget is $400 for the job. I need Photoshop or similar files and fyi I built the site in Webflow.\n\nPlease DM if you're interested and send a few examples of relevant work you've done - maybe a couple before/afters, or whatever will help me understand your style and skills. Please tell me how long you would need to do the job and how we'd handle revisions. And include the keyword \"astronomy\" in your reply. Thanks!",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "budget",
+    "done"
+   ],
+   "missing": [
+    "deadline",
+    "revisions",
+    "hosting",
+    "content"
+   ],
+   "vague": [
+    "streamline",
+    "improve usability",
+    "etc.",
+    "fine tuning",
+    "a few hours"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/17mgsdz/hiring_online_designusability_work_needed/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I027",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Website Maker\n\nHello, I am offering $30-40 for the making of a simple, 3 tab, informational website that is made on vscode and published online (I will pay for hosting the website, I just need the code). (I will provide all the information for the website since its informational). It is for a school project.",
+   "present": [
+    "deliverable",
+    "pages",
+    "content",
+    "hosting",
+    "budget",
+    "done"
+   ],
+   "missing": [
+    "features",
+    "style",
+    "deadline",
+    "revisions"
+   ],
+   "vague": [
+    "simple"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1d2rjpp/hiring_website_maker/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I028",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] Wedding Invite, Blade Runner-style - $200usd\n\nWe thought it'd be fun to have an original Blade Runner movie poster style for our wedding invites.\n\nWe made a rough draft on our own, and have some good photos of us to use, and we're looking for someone to make it work.\n\nNote that we're Canadian, so sending funds would probably be through PayPal, since we don't have CashApp or Venmo here. We're open to other methods of payment.",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "formats",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "fun",
+    "rough draft",
+    "make it work"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1wr0en6/hiring_wedding_invite_blade_runnerstyle_200usd/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I029",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] $15-30/hr Im looking for someone that can knock out a website banner for me in a pop/art- comic style\n\nSorry im not sure what this normally costs as im not to familiar with hiring people lol but i have been searching and i keep just getting AI crap sent at me and i just want someone real at this point-\n\nContext* i am starting a company in the pool Niche and want to finish my website with an eye catching banner at the top, ideally with a gentleman with his arms crossed over a pool with a pretty background that looks like your neighbors backyard. happy to send over the idea i came up with [with AI] but of course its just the concept",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "formats",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "knock out",
+    "eye catching",
+    "ideally",
+    "pretty background"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1hv547s/hiring_1530hr_im_looking_for_someone_that_can/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I030",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] Brand + Website Designer for Music Artist/Entertainment Company\n\nI’m building a multi-brand entertainment company centered around a music group, individual artists, and future creative projects (music, visual content, and IP development).\n\nI already have a strong visual direction and extensive reference material (moodboards, concepts, aesthetic direction), but I need help organizing and executing it into a cohesive, professional brand presence.\n\nScope of Work:\n- Develop a cohesive brand kit (colors, typography, visual identity system)\n\n-Design a logo for the company\n\n- Design a website (artist/company site — Framer, Wix, or similar preferred)\n\n- Translate existing Pinterest/moodboards into a polished, industry-ready brand\n\n- Optional: social media visual templates (IG, TikTok, etc.)\n\nBudget:\n$200-$950+ depending on services provided",
+   "present": [
+    "brand",
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "formats",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "strong",
+    "extensive",
+    "cohesive",
+    "professional",
+    "polished",
+    "industry-ready",
+    "Optional",
+    "depending on services provided"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1smb9zl/hiring_brand_website_designer_for_music/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I031",
+   "language": "english",
+   "type": "website",
+   "text": "[[Hiring]] Freelance Web Designer\n\n📣 Looking for a Website Designer!\n\nHey everyone — I’m launching a satirical news site and I’m looking for a freelancer to help me set up a clean, professional-looking homepage that will be easy for me to update each day\n\nGoal: • Make the homepage look like a real newspaper front page (with a featured article and a grid of smaller articles) • Set up basic blog functionality so I can easily post new satirical headlines and stories • Help connect a print-on-demand shop (shirts, stickers, etc.) • Bonus points if you can help with basic newsletter/email list setup!\n\nBudget: Open depending on experience and scope (please send me your rates and a few examples of your work!) MINIMUM OFFERED IS $20/hr",
+   "present": [
+    "deliverable",
+    "features",
+    "style",
+    "content",
+    "pages",
+    "budget"
+   ],
+   "missing": [
+    "hosting",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "clean",
+    "professional-looking",
+    "easy",
+    "basic",
+    "etc.",
+    "Bonus points",
+    "Open depending on experience and scope"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1k9pqth/hiring_freelance_web_designer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I032",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] Website Header Banner From Existing Logo ($50-$100/open to quotes)\n\nLooking for a graphic designer or Canva expert.\n\nI need a professional website header/banner created from my existing Sweet Jean's Candy Company logo.\n\nThis is NOT a rebrand. I want to keep the current denim, stitching, rivet, and leather patch aesthetic.\n\nThe original logo was created through VistaPrint, and I only have a flattened image. I need the logo adapted into a larger, cleaner website header that works well on desktop, tablet, and mobile.\n\nRequirements:\n• Preserve current branding and style\n• Larger leather patch for better readability\n• Website-ready banner\n• Fully editable in Canva for future updates",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "formats",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "professional",
+    "larger",
+    "cleaner",
+    "works well",
+    "Website-ready",
+    "open to quotes"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1tuv4hp/hiring_website_header_banner_from_existing_logo/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I033",
+   "language": "english",
+   "type": "logo",
+   "text": "[HIRING] Brand designer for a small theater company / cultural experience — logo, visual system, website direction\n\nThe brand should feel\nPremium, inviting, charming, and atmospheric. Mature not stuffy, theatrical not cliché, warm not cute. Think creative art poster meets a timeless, classy invitation. Intimate, editorial, and distinctive.\nI’m trying to avoid anything that feels too startup-y, too Broadway, too luxury-hotel, or too template-y. The goal is something cultured, intelligent, and visually ownable.\nInitial brand and marketing strategy work has already been developed, including positioning, audience, tone, and messaging. I can share that document with selected candidates during the next step.\nDream Scope:\n\n* Primary logo or wordmark\n* Secondary mark/ monogram / brand symbol\n* Brand Color palette\n* Website: landing page layout exploration\n* Typography recommendations/guide\n* Multi-page document layout\n* Exported assets ready for web/social/print use\n\nBudget:\nStarting at $800. Open to discussing scope and budget.\nIdeal designer:\n\n* Has experience creating full visual identity systems, not only standalone logos\n* Has strong typography, color, and layout instincts\n* Understands how to build a brand that feels distinctive without becoming overdesigned\n* Is comfortable working with feedback and refining direction quickly\n* Has taste that leans editorial, arts/culture, hospitality, publishing, or boutique cultural brands\n* Is available for a quick turnaround.\n\nExperience with theater is not required, but an interest in arts, culture, interiors, events, or live experiences would be a plus.",
+   "present": [
+    "brand",
+    "deliverable",
+    "style",
+    "formats",
+    "budget",
+    "deadline",
+    "revisions"
+   ],
+   "missing": [
+    "concepts",
+    "done"
+   ],
+   "vague": [
+    "Premium",
+    "inviting",
+    "charming",
+    "atmospheric",
+    "Mature not stuffy",
+    "theatrical not cliché",
+    "warm not cute",
+    "timeless",
+    "classy",
+    "Intimate",
+    "editorial",
+    "distinctive",
+    "too startup-y",
+    "too Broadway",
+    "too luxury-hotel",
+    "too template-y",
+    "cultured",
+    "intelligent",
+    "visually ownable",
+    "overdesigned",
+    "quick turnaround"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1uxcz27/hiring_brand_designer_for_a_small_theater_company/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I034",
+   "language": "english",
+   "type": "website",
+   "text": "[hiring] looking for web designer\n\nLooking for a web designer who can code my business webpage following a design i sketched. From scratch until the website is online I will need support. It’s a simple design, no shop and shouldn’t be too much work.\n\nWilling to pay 20€/h but prefer a fixed price. Please reach out with your price and if possible portfolio and reference projects you’ve done.",
+   "present": [
+    "deliverable",
+    "style",
+    "features",
+    "done",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "revisions"
+   ],
+   "vague": [
+    "simple",
+    "shouldn’t be too much work",
+    "I will need support"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1x11ua4/hiring_looking_for_web_designer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I035",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] (Online) Looking for a logo designer\n\nLooking for someone to create a logo fore that can work on most kinds of media fory brand new company. (Think on invoices, website, email signature and so on.)\n\nThe company name is \"DigiBytes\", doing IT-consultancy, and to be quite honest I'm not sure what type of logo I'm looking for. I suppose not something very complicated or extremely stylized. Something that can fit the theme of the business.\n\nSend me a PM or something with work you've done before for a chat or add me on Discord and we can take it from there. My username is <snip>\n\nPreferably I'd like to keep the budget within $100, but I realize designers and digital marketers are extremely undervalued so I'd like to work with you on pricing if it's within my means.\n\nI'll preferably pay you through PayPal or bank transfer as I'm not into crypto, and we don't have cash app/Venmo/Chime/etc. in Europe.\n\nTIA for your consideration!",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "formats",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "most kinds of media",
+    "and so on",
+    "not sure",
+    "not something very complicated",
+    "extremely stylized",
+    "fit the theme",
+    "Preferably",
+    "within my means"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1hzexaa/hiring_online_looking_for_a_logo_designer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I036",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] (Online) Logo for an Restaurant\n\nHello Everyone, I am in a need of logo designer who could create a logo design for an Restaurant. Attachment is included and I would like the logo to have the building in it.\n\nName: Neuwirt Should be kind of Medieval style / Austrian Restaurant\n\nImage: https://i.ibb.co/F3cmtcW/picture.jpg\n\nMy Budget is 120USD.",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "formats",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "kind of"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/zm2ql3/hiring_online_logo_for_an_restaurant/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I037",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] Logo refinement + vector finalization — $350.\n\n[Reference images.](https://imgur.com/a/4JeFI9e)\n\nThe core concept has been established. I'm looking for refinement rather than a ground-up redesign. I have a glyph: a gold omega formed into a gate/threshold with a stairway inside it, plus a wordmark lockup. I need a designer to refine and productionize it.\n\nThe mark:\n\nA brand symbol for a streaming/media project. It's an invitation: the \"end\" (omega) is a threshold through which a new beginning (stairs) is found. The message is \"you can always come back.\" It needs to work at every scale: social avatar, stream overlay, apparel, LED sign, eventually a ring.\n\nScope of work:\n\nOptical refinement of the staircase. They read as a pyramid silhouette or ziggurat rather than a staircase receding into a threshold. I'm looking for whatever geometric adjustments best communicate depth and ascent while preserving simplicity. The current prototype has 4 steps—explore 3-5 steps and recommend whichever version produces the best, most thematically accurate read at favicon size and larger applications.\n\nMaster vector files. Clean, hand-drawn paths (Al + SVG + EPS). Not auto-traced.\n\nOne-color versions. Black on white, white on black, gold on black.\n\nFinalized lockup. Glyph integrated into the \"ToR / TEMPLE OF RETURN\" wordmark, horizontal and stacked variants. Wordmark letterforms finalized as vectors, identify the closest matching licensed typeface for brand use, or recommend a companion serif.\n\nConsistent finish. One canonical gold texture applied across glyph and lockup (currently the avatar and lockup have different finishes), delivered as a layered file with the flat vector underneath. Think warm brass/champagne metal, engraved.\n\nOne-page usage/construction sheet. Minimum sizes, clearspace. I also want the geometry of the final glyph, circles, spacing, radii and proportions.\n\n32px test. Final glyph must survive favicon size.\n\nBudget: $350 fixed, half upfront, half on delivery.\n\nWhat I'm looking for: Portfolio with lettering, luxury, or editorial identity work. The aesthetic register is prestige title-card (A24/HBO), not esports. If your portfolio is gaming logos, this probably isn't the fit.\n\nPlease reply or DM with 2-3 relevant portfolio pieces and your turnaround estimate.\n\nAll rights to final deliverables transfer to me upon final payment (work-for-hire). The underlying glyph design is mine; you're being hired to refine and productionize it.",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "concepts",
+    "formats",
+    "budget",
+    "done"
+   ],
+   "missing": [
+    "deadline",
+    "revisions"
+   ],
+   "vague": [
+    "whatever geometric adjustments best communicate",
+    "the best, most thematically accurate read",
+    "Clean",
+    "luxury",
+    "prestige",
+    "warm"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1ul8fgj/hiring_logo_refinement_vector_finalization_350/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I038",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] (US) Need a logo designed for my company\n\nI am starting a company and I am looking for someone to design a logo, color scheme, and a favicon (or smaller versions of the logo).\n\nI am willing to pay 30 USD per hour, more if your portfolio demands it.\n\nPlease just link me and/or pm me your portfolio and I will look at them tonight and respond within a day.",
+   "present": [
+    "deliverable",
+    "formats",
+    "budget"
+   ],
+   "missing": [
+    "brand",
+    "style",
+    "concepts",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "more if your portfolio demands it"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/g54ds9/hiring_us_need_a_logo_designed_for_my_company/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I039",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] for buisness logo\n\nHey everyone looking for logo to be made for my company! Will pay one hour minimum of 15$ an hour will also pay more if the logo is worth more meaning the better your work is the more I’ll pay you. I believe someone should be paid there value honestly my top is around 100$-150$ I’m looking for\n-Hi res png with transparent background would like to be able to change the colors on my own after if this is possible if not I would like a pink version with a black background and clear background also.\n\n* my company is kawaii so would like it to be a girl wearing cat ears maybe sometime of illustration. I do have some examples.\n\nIn buying this logo and image I would expect to essentially own it and not see it being used anywhere else. Hope this is okay!",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "formats",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "worth more",
+    "around",
+    "if this is possible",
+    "maybe",
+    "sometime of illustration"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1il2kcz/hiring_for_buisness_logo/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I040",
+   "language": "english",
+   "type": "logo",
+   "text": "[hiring] Simple text logo needed\n\nI need a simple text logo created for a small business, I already have an example of what I need done, just need it tweaked slightly. Thanks!\n\nedit to add price range, $20-$50 should be fine? I think? haha it should be pretty simple but I know no one likes to work for too cheap!",
+   "present": [
+    "style",
+    "deliverable",
+    "budget"
+   ],
+   "missing": [
+    "brand",
+    "concepts",
+    "formats",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "simple",
+    "tweaked slightly",
+    "should be fine? I think?",
+    "pretty simple",
+    "too cheap"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/okud3v/hiring_simple_text_logo_needed/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I041",
+   "language": "english",
+   "type": "logo",
+   "text": "Hiring] Graphic Designer Needed for Company Logo\n\nHello, Forhire community,\n\nMy nonprofit organization and I are looking for a graphic designer who can design our organization's logo. We are willing to pay $100 for the job. If you are interested, please message, me and show previous work or portfolio.\n\nBeing that we are a nonprofit, we are looking for someone with experience with corporate professional logos. Feel free to message me with questions.\n\nTo give a timeline on the selection, my team and I will be reviewing all the portfolios and will choose one designer to work with by this Wednesday evening. Thank you all who are interested!",
+   "present": [
+    "deliverable",
+    "brand",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "deadline",
+    "concepts",
+    "formats",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "corporate professional"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/18ligxi/hiring_graphic_designer_needed_for_company_logo/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I042",
+   "language": "english",
+   "type": "logo",
+   "text": "[HIRING] Logo Design & basic branding - $300\n\nHi, I'm hiring a designer to help create a logo and associated branding stuff for a new project. The project is in the real estate space but will be a heavy text-content based site with real estate listings integrated where it makes sense.\n\n* Logo design with a basic but custom illustration\n* Branding: choose a color palette and typefaces for a content-heavy site\n* Landing Page wireframe to show how the above could be used (nothing fancy here at all, literally just rectangles are fine...more interested in how text colors would appear on background colors, etc.)",
+   "present": [
+    "brand",
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "concepts",
+    "formats",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "associated branding stuff",
+    "where it makes sense",
+    "basic but custom",
+    "nothing fancy",
+    "etc."
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1apu07x/hiring_logo_design_basic_branding_300/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I043",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] In need of a website\n\nI am in the process of starting a construction business (roof installation) and I am in need of a website. I am hoping to find someone who can help me create a custom theme wordpress website and around 15 pages. I am not very familiar with the technical aspects of this, so I would need someone who is able to guide me through the process. My budget is around 4000-6000$.\n\nIf you're interested, please pm me with your portfolio.\n\nThanks!",
+   "present": [
+    "deliverable",
+    "pages",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "style",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "around",
+    "custom",
+    "guide me through the process"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/z2hwh8/hiring_in_need_of_a_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I044",
+   "language": "english",
+   "type": "website",
+   "text": "[hiring] website Creator $50\n\nLooking for someone to create me either a Facebook page or a website for a dog walking business that I'm starting in my small community I'm giving you full range complete creativity is welcome and if you have any ideas on how I can get more traffic to my page please feel free to share we'll pay $50 upon completion of the site",
+   "present": [
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "either a Facebook page or a website",
+    "full range",
+    "complete creativity",
+    "more traffic"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1kugao3/hiring_website_creator_50/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I045",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Need a new website\n\nHello! I work as a designer. I have a website with Livebooks.\n\nYou can look on their website to see the types of designs they have.\n\nI would like someone to replicate my current website with some small changes and a few updates.\n\nSo I think it will simplify the process if you're able to see exactly how my website works and just make one that's the same or similar.\n\nThe website is strictly a portfolio website with three galleries. There are no commerce or subscription pages.\n\nIf you are interested in the project please send a link or links where I can view your work and let me know your rates. This project pays $20 per hour minimum but I would rather have someone agree on a fee for the whole project once the details are understood.\n\nPlease let me know if you are based in the US.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "some small changes",
+    "a few updates",
+    "the same or similar",
+    "minimum"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/gowa3b/hiring_need_a_new_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I046",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] website needed\n\nI paid an expensive firm to create a website for my bakery. Bad mistake! I’ve been open for 6 weeks now, and I can’t get them to even put me on the schedule. Customer complaints about not having a website are coming in daily!\n\nI currently have an A2 hosted site, with a landing page and a Mailchimp signup. Supposedly there is a wordpress site already created behind the landing page.\n\nI need a website that includes the following:\n\nAll normal expected web pages (contact info, descriptions, about us, FAQs, etc). I have text and photos.\n\nA menu where you can click on the item and see the nutritional info (I have the PDFs). I’d like to be able to add and subtract from this myself.\n\nLinks to Caviar, Facebook, Instagram.\n\nA web commerce site (for end of summer) for when we start shipping).\n\nDessertcrazy is the first keto, low carb, gluten-free bakery in Philadelphia. Help us get the word out.\n\nI understand the labor and costs associated with this, and I’m happy to pay. If possible, I’d hope to use what they’ve already done.\n\nPlease send me samples of other websites you’ve done along with timeframe, and a rough estimate (obviously we’ll need to talk more for you to give me a final estimate). I truly don’t know an exact cost, but I’m guessing it will be over 3k.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "hosting",
+    "content",
+    "budget",
+    "deadline"
+   ],
+   "missing": [
+    "style",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "normal expected",
+    "etc",
+    "If possible",
+    "a rough estimate",
+    "over 3k",
+    "end of summer"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/c9gy7d/hiring_website_needed/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I047",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] need someone to build website\n\nHi, I need to someone to build a simple website (I'll pay ofc) with some simple features such as a flashcard section (similar to quizlet where u can click and it shows question and answer). I also need it to accept payment for a premium version of my product. Feel free to dm, thanks!",
+   "present": [
+    "deliverable",
+    "features",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "style",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "simple",
+    "some simple features",
+    "such as",
+    "similar to quizlet"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1ek8y1h/hiring_need_someone_to_build_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I048",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Looking for someone or a couple people to help build a website.\n\nHey like the title suggest I am looking for someone or a couple people who can build a website. I have a clear vision of what I would like to website will look like and would love to work with someone who can bring the vision to life.\n\nFeel free to message me here on reddit and will provide other forms of communication.\n\nCompensation - range of $2,000-$4500 (VARIES) INCLUDED SO POST DOESN'T GET DELETED. Being generous so I can bring people onto the team.",
+   "present": [
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "a clear vision",
+    "bring the vision to life",
+    "VARIES",
+    "generous"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/16u4w0n/hiring_looking_for_someone_or_a_couple_people_to/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I049",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] I need someone to help me finish my website.\n\nI'm looking for an intermediate web developer to help me finish my personal blog. I was working on the site myself but ran into some issues. I would like someone with a bit of experience to help me finish this up. The languages used are CSS, HTML, and Javascript. Feel free to ask any questions. My Budget is $200 - 500.",
+   "present": [
+    "deliverable",
+    "features",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "style",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "intermediate",
+    "some issues",
+    "a bit of experience",
+    "finish this up"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/h7tjae/hiring_i_need_someone_to_help_me_finish_my_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I050",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Looking to get a website with a few requirements - 20/h\n\nThe requirements are:\n\n* fetch real-time data from another website to present in UI. Will stream at around 3 messages/sec.\n* allow the user to interact with sqlite data in a defined way. Page must not reload upon getting such a request, thus some sort of async js is likely required. Would settle for simpler alternatives;\n* must look professional. To not reinvent the wheel, likely some bootstrap theme will be necessary.\n* total pages: register, login, pretend-trade, template\n\nEssentially it would be bitcoin pretend-trade page, but without any of the logic or the underlying difficulties, just simple defined logic between the user and database. Other than websockets, and making it look good, there's nothing too difficult or demanding. Must be relatively easy to tinker, so no need for enterprise-grade anything.\nI've unfortunately been scammed by a dev (have half-built website to prove), so am looking to run a tighter ship. If upfront payment is required, do not apply.\nSince the scope is very limited I'd need it done within a few weeks.\nWe'd arrange a total sum, rather than a per hour amount. Would pay in crypto.",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "style",
+    "budget",
+    "deadline"
+   ],
+   "missing": [
+    "hosting",
+    "content",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "some sort of",
+    "simpler alternatives",
+    "professional",
+    "look good",
+    "nothing too difficult",
+    "relatively easy to tinker",
+    "a few weeks"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/ercmp9/hiring_looking_to_get_a_website_with_a_few/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I051",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] website developer\n\nI'm looking to make a website which is a bank of multiple choice questions that healthcare professionals subscribe to a small cost to access.\n\nThe website should track their work and provide evidence for their continuing professional development.\n\nThey should be able to filter what sort of questions they want to do, such as the specialty, the topic, and the resource.\n\nI'm expecting LearnDash to make facilitate some of these features. As a result my budget is around £3000.",
+   "present": [
+    "deliverable",
+    "features",
+    "budget"
+   ],
+   "missing": [
+    "content",
+    "pages",
+    "style",
+    "hosting",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "a small cost",
+    "what sort of",
+    "some of these features",
+    "around"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1hvaokr/hiring_website_developer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I052",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] (Online) Need someone to make a listings website\n\nPreferably on Wordpress, very basic, only for one industry, will not require many catergories only about 3, with option for companies to add and update their own listings, banner adverts and the ability to take online payments, many thanks, cost price in the region of about £500",
+   "present": [
+    "deliverable",
+    "features",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "Preferably",
+    "very basic",
+    "about 3",
+    "in the region of about"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/blehod/hiring_online_need_someone_to_make_a_listings/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I053",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Looking to hire some talent to revamp our website\n\nHey guys,\n\nI'm looking for an experienced freelancer to help revamp our website. Having done 8+ years of web design & development myself prior to starting this company in 2014, I'm looking to go for somewhat of a corporate feel with a clean and modern look according to the new standards.\n\nOur current website: http:/axxon.co\n\nPlease pm me your website with a portfolio of recent work that you've done. Preferably of websites that are currently live so I can take a look of the websites as well.\n\nBudget is around $2000",
+   "present": [
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "somewhat",
+    "corporate feel",
+    "clean",
+    "modern",
+    "the new standards",
+    "around"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/i1sqzg/hiring_looking_to_hire_some_talent_to_revamp_our/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I054",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] LOOKING FOR A DEVELOPER THAT CAN CREATE A WEBSITE BY USING OTHER WEBSITES AS REFERENCE\n\nI'm looking for a skilled developer who will be able to duplicate parts of websites and compile them together into one.\nI can provide you with more details in private messages.\nBudget: 200- 500$ DM me on reddit or comment below your discord ID so that i can reach out to you",
+   "present": [
+    "deliverable",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "skilled",
+    "parts of websites",
+    "more details in private messages"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/162rldf/hiring_looking_for_a_developer_that_can_create_a/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I055",
+   "language": "english",
+   "type": "website",
+   "text": "[HIRING] Need website created for online ad listings\n\nHello, I am in need of someone who can create a website for me. The website would be a place for people to submit listings of products for sale, with information 100% provided by the ad poster. The website would have to have a payment processor for \"sponsored\" ad listings that would be highlighted.\n\nAlso, a search function with category tags would also be necessary for the site.\n\nMust be an English speaker and able to accept payment via PayPal.\n\nBudget is anything less than 5K USD for total work, but am willing to negotiate. Thanks!",
+   "present": [
+    "deliverable",
+    "features",
+    "content",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "style",
+    "hosting",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "anything less than",
+    "willing to negotiate"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/gdl3t7/hiring_need_website_created_for_online_ad_listings/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I056",
+   "language": "english",
+   "type": "website",
+   "text": "Hiring] Shopify Website Upgrade in India l Pay 2-3k\n\nLooking for someone to improve my Shopify website\n\nI’m looking for someone who can upgrade my existing Shopify website and make it look considerably better.\n\nIt’s currently quite basic (that was intentional), but I’d now like to improve the overall look and feel, especially on mobile, and make the website faster and easier to use.\n\nNothing too complicated — just someone who can take the existing website and make it look more polished and improve the overall user experience.\n\nIf you have experience with Shopify and have done similar work, please DM me with some examples of your work and your charges.\n\nThanks!",
+   "present": [
+    "deliverable",
+    "hosting",
+    "style",
+    "features",
+    "budget"
+   ],
+   "missing": [
+    "pages",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "considerably better",
+    "quite basic",
+    "overall look and feel",
+    "faster",
+    "easier to use",
+    "Nothing too complicated",
+    "more polished",
+    "overall user experience"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1vlexdh/hiring_shopify_website_upgrade_in_india_l_pay_23k/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I057",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] need someone to create website for us.\n\nPlease email —> [email removed]\n\nBallpark price range $100-200 (depends on quality of your PAST work, but the website you create us must be up to par with the quality.)\n\nSend some work that you have done previously, if we are interested in your work we will reply to discuss what we want and get a quote from you.\n\nThe website isn’t complex, and we would like it finished within the week if possible. We have members of our team monitoring emails 24/7 so we will most likely find someone in first 24 hours.\n\nThis could lead to future work as well if you have a strong background/ knowledge as a dev.\n\nThanks everyone!\n\nCheers",
+   "present": [
+    "deliverable",
+    "style",
+    "budget",
+    "deadline"
+   ],
+   "missing": [
+    "features",
+    "pages",
+    "hosting",
+    "content",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "Ballpark",
+    "depends on",
+    "up to par",
+    "isn’t complex",
+    "within the week if possible"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/sc7l3y/hiring_need_someone_to_create_website_for_us/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I058",
+   "language": "english",
+   "type": "website",
+   "text": "[Hiring] Website redesign for service based business. Potentially SEO also\n\nNeed redesign of dumpster rental website. Need multiple pages for services and service areas. Budget $1000+ Must have examples of work Thanks",
+   "present": [
+    "deliverable",
+    "pages",
+    "features",
+    "budget"
+   ],
+   "missing": [
+    "style",
+    "hosting",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "multiple pages",
+    "Potentially",
+    "$1000+"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1k4utvf/hiring_website_redesign_for_service_based/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I059",
+   "language": "english",
+   "type": "app",
+   "text": "[Hiring] (Online) Website/Application Developer\n\nLooking for someone to design a vibrant, exciting, interactive application for website and potentially mobile for our event planning business. Think Forge of Empires meets Wedding planning, but simplicity is key. We want people to be able to arrange seating, floor plans, and even animate a timeline so when they press play they can see how the sequence of events will flow throughout the evening. I don't know much about coding, but I'm thinking Java or Flash? Pay will depend on resume/ previous work, open to first time designers though!! Pay is negotiable, I am not sure what fair pricing is, if it blows us away we could be willing to go higher, but current budget is $3K. Please send message on Reddit so we can connect",
+   "present": [
+    "deliverable",
+    "platforms",
+    "features",
+    "style",
+    "budget"
+   ],
+   "missing": [
+    "accounts",
+    "content",
+    "deadline",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "vibrant",
+    "exciting",
+    "interactive",
+    "potentially",
+    "simplicity is key",
+    "negotiable",
+    "blows us away"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/q81cfw/hiring_online_websiteapplication_developer/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I060",
+   "language": "english",
+   "type": "logo",
+   "text": "[Hiring] Logo, visual style + website for freelance IT consultant | Remote, EU-based preferred | Budget +- €2 000\n\nHi all,\nI’m a freelance IT consultant working mainly with mid-sized organisations and non-profits in Belgium. My focus is process automation and custom platforms: replacing Excel and legacy workflows with proper tooling, building internal tools and intranets, and connecting systems that don’t talk to each other. Most of my work comes through referrals, but I want a brand and website that reflect the level I work at and that actually bring in leads.\nCurrent situation\nI have a simple one-page site under my own name that I built myself between client projects. It works, but it doesn’t build trust, doesn’t explain clearly what I do, and doesn’t convert. I’ll share the link in DMs so you can see the starting point.\nScope\n\n* Brand identity: logo, colour palette, typography, tone of voice and a short brand guide\n* A professional, modern website (open on the stack, but it needs to be fast, easy for me to maintain and solid on SEO basics)\n* Guidance on page structure and messaging. I’m a developer, not a copywriter, so help with copy is a big plus\n* Nice to have: a proposal template, email signature and a few social media templates so everything feels consistent\n\nTarget audience\nDecision makers at SMEs and non-profits: operations managers, finance people, general managers. People with a messy process who want someone to fix it end to end. The result should feel premium, clear and trustworthy. Not flashy, not startup-y.\nBudget and practical\n\n* Budget: €2 000 to €4 000 for the full package, depending on scope and experience. Fixed price preferred, but I’m open to an hourly rate with a clear estimate\n* Remote. I’m in Belgium, so someone in or near a European timezone is preferred for the occasional call\n* Individual freelancers only, please\n* Timeline is flexible, quality matters more than speed\n* Payment via invoice, milestone-based",
+   "present": [
+    "brand",
+    "style",
+    "deliverable",
+    "budget",
+    "deadline"
+   ],
+   "missing": [
+    "concepts",
+    "formats",
+    "done",
+    "revisions"
+   ],
+   "vague": [
+    "professional",
+    "modern",
+    "fast",
+    "easy for me to maintain",
+    "solid on SEO basics",
+    "a big plus",
+    "a few",
+    "premium",
+    "clear",
+    "trustworthy",
+    "flashy",
+    "startup-y",
+    "flexible"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1x91nf6/hiring_logo_visual_style_website_for_freelance_it/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  },
+  {
+   "id": "I061",
+   "language": "english",
+   "type": "logo",
+   "text": "Quick [Hiring]\n\n[Hi all, lm looking for someone to do a quick job for $20/hr. Shouldn’t take more than an hour. Just cleaning up/recreating a design in a correct scale and sending me the finished pdfs (2 things). Basically it’s ai designed already, I just want real human finished work/touches. Thanks!",
+   "present": [
+    "deliverable",
+    "style",
+    "formats",
+    "budget",
+    "done",
+    "deadline"
+   ],
+   "missing": [
+    "brand",
+    "concepts",
+    "revisions"
+   ],
+   "vague": [
+    "quick",
+    "cleaning up",
+    "a correct scale",
+    "real human finished work/touches"
+   ],
+   "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1wjy481/quick_hiring/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+   "written_on": "2026-12-13"
+  }
+ ],
  "replies": []
 }

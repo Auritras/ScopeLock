@@ -155,7 +155,7 @@ export function Lab() {
   const indN = ind.requests + ind.replies
   const modes = Object.keys(data.latest)
   const [mode, setMode] = useState(modes.includes('ai') ? 'ai' : 'code')
-  const [set, setSet] = useState(indN >= ind.goal ? 'independent' : 'holdout')
+  const [set, setSet] = useState(indN ? 'independent' : 'holdout')
   const s = data.latest[mode]?.[set]
   const t = s?.totals
   const n = t ? t.requests + t.replies : 0
@@ -172,14 +172,14 @@ export function Lab() {
       </p>
 
       <section aria-labelledby="independent" className="mt-10 rounded-xl border-2 border-dashed border-green/30 bg-paper p-5">
-        <h2 id="independent" className="font-display text-xl text-green">Independent cases: {indN} of {ind.goal}</h2>
+        <h2 id="independent" className="font-display text-xl text-green">Independent cases: {indN < ind.goal ? `${indN} of ${ind.goal}` : `${indN} (the goal was ${ind.goal})`}</h2>
         <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-green-soft" role="progressbar" aria-valuemin={0} aria-valuemax={ind.goal} aria-valuenow={indN} aria-label="Independent cases written so far">
           <div className="h-full rounded-full bg-green" style={{ width: `${Math.min(100, (100 * indN) / ind.goal)}%` }} />
         </div>
         <p className="mt-3 max-w-[70ch] text-sm leading-relaxed">
-          {indN < ind.goal
-            ? <>The cases scored below were written by our own team, who also wrote ScopeLock’s rules, so they are not an independent test. We are collecting {ind.goal} or more requests and replies written by people who have not seen the rules. </>
-            : <>These cases were written by people who have not seen ScopeLock’s rules. </>}
+          {indN
+            ? <>Real client requests: public [Hiring] posts, copied word for word and never tuned on. The marks were drafted by Claude, which helped write ScopeLock, and checked by two team members who did not write its rules, so they are not fully independent of us. {indN < ind.goal && <>{ind.goal - indN} more are being checked. </>}</>
+            : <>The cases scored below were written by our own team, who also wrote ScopeLock’s rules, so they are not an independent test. We are collecting {ind.goal} or more requests and replies written by people who have not seen the rules. </>}
           <a href="#/reliability/write" className="font-semibold text-green underline underline-offset-2">Write cases for the independent set</a>
         </p>
       </section>

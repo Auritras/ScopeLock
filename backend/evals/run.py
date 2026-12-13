@@ -41,10 +41,11 @@ SETS = {
     "holdout": {"file": "holdout.json", "label": "Held-out set", "written_by": "Our team", "tuned_on": False,
                 "about": "Written and marked by our team, committed before ScopeLock was first run on them, and never tuned "
                          "on. Not independent: the people who marked them also wrote the rules."},
-    "independent": {"file": "independent.json", "label": "Independent set", "written_by": "People who did not write the rules",
+    "independent": {"file": "independent.json", "label": "Independent set", "written_by": "Real clients",
                     "tuned_on": False, "goal": 50,
-                    "about": "Written and marked with the case-writing tool by people who have not seen ScopeLock's rules "
-                             "or its output on their cases. Never tuned on."},
+                    "about": "Real [Hiring] posts from Reddit (r/forhire, r/DesignJobs), copied word for word, newest first, "
+                             "none skipped for being hard. Marks drafted by Claude (which helped write ScopeLock) and checked "
+                             "by two team members who did not write the rules. Never tuned on."},
 }
 LANGUAGES = {"english": "English", "hindi": "Hindi (Devanagari)", "hinglish": "Hinglish"}
 TYPES = {"website": "Website", "app": "App", "logo": "Logo or branding", "video": "Video", "content": "Content", "generic": "Other"}
