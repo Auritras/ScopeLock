@@ -95,36 +95,59 @@ More on the design and the main technical decisions: [docs/ARCHITECTURE.md](docs
 
 ## Run it locally
 
-You need Python 3.12+ and Node 20+.
+You need Python 3.12+ and Node 20+ (CI uses Python 3.13 and Node 24). No account or key is needed: without a
+`GROQ_API_KEY` everything runs on the code checks only, and the page says so on every review.
 
 ```bash
-# API
+git clone https://github.com/Auritras/ScopeLock
+cd ScopeLock
+
+# API (terminal 1)
 cd backend
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
-cp .env.example .env                              # optional: add GROQ_API_KEY for the AI reading
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env                              # optional: add a free Groq key for the AI reading
 .venv/bin/python -m uvicorn app.main:app --port 8000
 
-# Website (in a second terminal)
+# Website (terminal 2, from the ScopeLock folder)
 cd frontend
 npm ci
-npm run dev                                        # http://localhost:5173 (forwards /api to port 8000)
+npm run dev                                        # open http://localhost:5173 (it forwards /api to port 8000)
 ```
+
+On Windows (PowerShell) the API steps are:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+Copy-Item .env.example .env
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+```
+
+To check it works: open http://localhost:5173, press **Bakery website**, then **Review request**. The review should
+say "1 of 10 decisions settled" (with the code checks only) and http://localhost:8000/api/health should answer
+`{"ok":true,...}`. Voice notes need the Groq key; screenshots are read in the browser and need nothing.
 
 ## Tests and the reliability score
 
 ```bash
 cd backend
 .venv/bin/python -m pytest          # the API, the pipeline, the reliability gate and the reliability page's data
-.venv/bin/python -m evals.run       # the score on the sample requests (--set holdout, --set independent)
+.venv/bin/python -m evals.run       # the score on the sample requests and replies (--set holdout, --set independent)
 .venv/bin/python -m evals.report    # all sets, case by case, written for the reliability page
 
 cd ../frontend
-npm test                            # the quote: counts, budgets, prices, terms and sources
+npm test                            # the quote, changed answers, the checklist and its sources
+npm run lint                        # oxlint
+npm run build                       # the production build, as Vercel makes it
 ```
 
-`backend/evals/cases.json` holds 20 sample requests (websites, apps, logos, videos, writing, Hinglish), each
-marked by hand: which decisions it settles, which it leaves missing, and which vague words it uses. CI runs them on
+On Windows use `.venv\Scripts\python` in place of `.venv/bin/python`.
+
+`backend/evals/cases.json` holds 20 sample requests (websites, apps, logos, videos, writing, Hinglish) and 8 client
+replies, each marked by hand: which decisions a request settles, which it leaves missing, and which vague words it
+uses; for a reply, which answers are clear, which are vague and should be asked back. CI runs them on
 every push and fails if ScopeLock quotes something that is not in a request or its scores drop.
 
 **Two sets, kept apart.** `cases.json` (20 requests) is the *tuning* set: the word lists were fixed on it, so it
