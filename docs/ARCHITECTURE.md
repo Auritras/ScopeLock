@@ -79,7 +79,7 @@ reliability page (`#/reliability`) shows every case.
 | `backend/app/engine/review.py` | The pipeline: verify, merge, missing, brief, checklist, questions |
 | `backend/app/engine/reply.py` | The client's reply: answers per open decision, changes to agreed ones, conflicts, follow-ups |
 | `backend/app/engine/voice.py` | Voice notes to text (Whisper), with the checks for empty, silent and unreadable notes |
-| `backend/evals/` | `cases.json` (tuning), `holdout.json` (never tuned on), `independent.json` (written by outsiders), `run.py` (scorer), `report.py` (the page's data), `add.py` (checks and adds outsiders' cases) |
+| `backend/evals/` | `cases.json` (tuning), `holdout.json` (never tuned on), `independent.json` (61 real client posts), `run.py` (scorer), `report.py` (the page's data), `add.py` (checks and adds independent cases) |
 | `frontend/src/App.jsx`, `Site.jsx` | The first screen, recent reviews, and which page an address opens |
 | `frontend/src/Review.jsx` | The scope map, the marked-up request, points, editable brief, questions |
 | `frontend/src/Reply.jsx`, `ocr.js` | Paste a reply, a voice note or a screenshot; each round applied to the brief |

@@ -70,9 +70,10 @@ def run_checks(text: str) -> CodeResult:
     return res
 
 
-_WHEN = (r"(?:the\s+)?(?:end\b|next\b|this\b|tomorrow|tonight|today|\d|mid|early|late|monday|tuesday|wednesday|"
-         r"thursday|friday|saturday|sunday|jan|feb|mar|apr|may\b|jun|jul|aug|sep|oct|nov|dec|diwali|eid|christmas|"
-         r"new year|holi|navratri|pongal|weekend|q[1-4]\b)")
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b"
+_WHEN = (r"(?:the\s+)?(?:end\b|next\b|this\b|tomorrow|tonight|today|\d+(?:st|nd|rd|th)?(?:\s+" + _MONTH + r")?|mid|early|"
+         r"late|monday|tuesday|wednesday|thursday|friday|saturday|sunday|" + _MONTH + r"(?:\s+\d{1,2}\b)?|diwali|eid|"
+         r"christmas|new year|holi|navratri|pongal|weekend|q[1-4]\b)")
 
 
 def find_mentions(text: str, decisions: list[str]) -> dict[str, list[Hit]]:
