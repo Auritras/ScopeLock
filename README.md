@@ -4,7 +4,7 @@
 **unclear** and what is **missing**, quoting the client's own words. It writes an editable brief, built only from
 confirmed points, and a short list of questions to send back. It never fills a gap with a guess.
 
-Built by **GodCoders** for the BriefReady brief.
+Built by **GodCoders** for the BriefReady brief. **Round 3 slides:** [docs/ScopeLock-Round3.pdf](docs/ScopeLock-Round3.pdf) (17 slides, PDF).
 
 **Try it:** https://scope-lock-beta.vercel.app (the API runs on Render's free plan, which sleeps after 15 idle minutes;
 the first request then takes 30 to 50 seconds, and the page says it is waking the server. Before a demo, open the site
@@ -82,9 +82,12 @@ The model reads; code decides.
 
    Every answer then says where it came from, in the brief, the reply round and the quote: "from the client's voice
    note", "from the client's screenshot" or "from the client's reply". The quote is always from the text you checked.
-4. **Repeat until every decision is settled** and the brief says it is ready. Print it or save it as a PDF: every
-   agreed line quotes the client, anything still open says "To be confirmed", and it ends with sign-off lines for
-   the client and the freelancer.
+4. **Repeat until every decision is settled** and the brief says it is ready. Each "To be confirmed" in the brief
+   has **See the question**, which opens the question for it in the Questions tab (and the "N to be confirmed" stamp
+   opens all of them), so the brief and the questions stay one list. Print it, save it as a PDF, or download it as an
+   editable **Word file (.docx)** to attach to a contract (Google Docs opens it too): every agreed line quotes the
+   client, anything still open says "To be confirmed", and it ends with sign-off lines for the client and the
+   freelancer. The Word file is made in the browser (`frontend/src/docx.js`); its library loads only when it is used.
 5. **Make the quote.** Each settled part of the work becomes a line, with where the client said it ("Pages: Home,
    menu, about, contact", 4 pages, from the client's reply). You add your prices, and your usual price for each
    kind of line is remembered in the browser. The agreed deadline, rounds of changes and what counts as done are written

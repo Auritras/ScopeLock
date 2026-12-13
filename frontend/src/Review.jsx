@@ -362,9 +362,21 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
           <div className="mt-6">
             {tab === 'points' && <Points points={data.points} lit={lit} setLit={setLit} />}
             {tab === 'brief' && (
-              <Brief changes={changes.filter((c) => c.call === 'pending').length} onChanges={() => setTab('quote')} fresh={fresh} fields={fields} setFields={setFields} onReopen={reopen} checklist={checklist} setChecklist={setChecklist} saidAt={saidAt} openLines={openLines} open={needed.length - decided} say={say}
+              <Brief asks={new Set(questions.map((q) => q.decision))} onAsk={(ds) => { setFocusQs(new Set(ds)); setTab('questions') }} changes={changes.filter((c) => c.call === 'pending').length} onChanges={() => setTab('quote')} fresh={fresh} fields={fields} setFields={setFields} onReopen={reopen} checklist={checklist} setChecklist={setChecklist} saidAt={saidAt} openLines={openLines} open={needed.length - decided} say={say}
                 onCopy={() => copied(copyText(markdown()))}
-                onDownload={() => { download('brief.md', markdown()); return true }} />
+                onDownload={() => { download('brief.md', markdown()); return true }}
+                onDocx={async () => {
+                  try {
+                  const { briefDocx } = await import('./docx.js')
+                  const blob = await briefDocx({ title, label: data.project_label, fields, checklist, openLines, request: text,
+                    date: new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }),
+                    questions: message ? sending.map((q) => q.text) : [], replies: rounds.map((r) => r.reply) })
+                  const url = URL.createObjectURL(blob)
+                  Object.assign(document.createElement('a'), { href: url, download: 'brief.docx' }).click()
+                  setTimeout(() => URL.revokeObjectURL(url), 1000)
+                  return true
+                  } catch { say('The Word file could not be made. Try again, or use Download .md.'); return false }
+                }} />
             )}
             {tab === 'questions' && (
               <Questions focus={focusQs} onSeen={setFocusQs} name={name} setName={setName} hi={tone === 'hinglish' ? { busy: hi.key !== hiKey, error: hi.key === hiKey ? hi.error : '' } : null} tone={tone} setTone={setTone} subject={`A few questions about the ${data.project_label.toLowerCase()}`} questions={questions} setQuestions={setQuestions} asked={asked} setAsked={setAsked} filled={filled} message={message} onReply={() => setTab('reply')}
@@ -704,7 +716,7 @@ function Points({ points, lit, setLit }) {
   )
 }
 
-function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checklist, setChecklist, saidAt, openLines, open, onCopy, onDownload, say }) {
+function Brief({ asks = new Set(), onAsk, changes, onChanges, fresh, fields, setFields, onReopen, checklist, setChecklist, saidAt, openLines, open, onCopy, onDownload, onDocx, say }) {
   const [shake, setShake] = useState(0)
   const first = useRef(true)
   useEffect(() => { if (first.current) { first.current = false; return } setShake((n) => n + 1) }, [open])
@@ -717,15 +729,20 @@ function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checkli
       <div className="flex flex-wrap items-center gap-4">
         <h3 className="font-display text-2xl text-green">Draft brief</h3>
         {open > 0
-          ? <span key={shake} className={`stamp ${shake ? 'shake' : ''} inline-block rotate-[-4deg] border-[3px] border-pen px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep`}>{open} to be confirmed</span>
+          ? <button type="button" key={shake} onClick={() => onAsk(fields.filter((f) => !f.value.trim() && asks.has(f.decision)).map((f) => f.decision))} title="Go to the questions for these"
+              className={`stamp ${shake ? 'shake' : ''} inline-block rotate-[-4deg] border-[3px] border-pen px-3 py-1 font-mono text-sm font-medium tracking-wide text-pen-deep hover:bg-pen-soft/60`}>{open} to be confirmed</button>
           : <span key="ready" className="stamp stamp-ready inline-block border-[3px] border-green px-3 py-1 font-mono text-sm font-medium tracking-wide text-green">Ready to start</span>}
-        <div className="grid w-full grid-cols-3 gap-2 whitespace-nowrap sm:ml-auto sm:flex sm:w-auto">
+        <div className="grid w-full grid-cols-2 gap-2 whitespace-nowrap sm:ml-auto sm:flex sm:w-auto">
           <SwapButton onClick={onCopy} done="Copied" className="rounded-lg bg-green px-3 py-2 text-sm font-semibold text-bone hover:bg-green/90 sm:px-4">Copy brief</SwapButton>
           <button onClick={() => window.print()} aria-label="Print or save as PDF" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
             <span className="sm:hidden">Save PDF</span><span className="hidden sm:inline">Print or save as PDF</span>
           </button>
           <SwapButton onClick={onDownload} done="Saved" aria-label="Download as Markdown (.md)" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
             <span className="sm:hidden">.md file</span><span className="hidden sm:inline">Download .md</span>
+          </SwapButton>
+          <SwapButton onClick={onDocx} done="Saved" aria-label="Download as Word (.docx), editable; Google Docs opens it too" title="Editable in Word or Google Docs, for attaching to a contract"
+            className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
+            <span className="sm:hidden">Word file</span><span className="hidden sm:inline">Word (.docx)</span>
           </SwapButton>
         </div>
       </div>
@@ -754,7 +771,13 @@ function Brief({ changes, onChanges, fresh, fields, setFields, onReopen, checkli
                   {f.label}
                   {fresh.has(f.decision) && <span className="note-pop ml-2 font-hand text-lg font-normal text-green">from the reply</span>}
                 </label>
-                <Chip status={status} label={partly ? 'Partly settled' : undefined} />
+                <span className="flex items-baseline gap-3">
+                  {!f.value.trim() && asks.has(f.decision) && (
+                    <button type="button" onClick={() => onAsk([f.decision])} className="text-sm font-semibold text-pen-deep underline decoration-pen/40 underline-offset-2 hover:decoration-pen"
+                      aria-label={`To be confirmed: go to the question about ${f.label.toLowerCase()}`}>See the question</button>
+                  )}
+                  <Chip status={status} label={partly ? 'Partly settled' : undefined} />
+                </span>
               </div>
               <textarea id={`f-${f.decision}`} rows={1} value={f.value} placeholder={TBC} onChange={(e) => set(i, e.target.value)}
                 className={`mt-1.5 field-sizing-content block min-h-11 w-full resize-none rounded-lg border px-3 py-2 leading-6 focus:outline-none ${fresh.has(f.decision) ? 'just-settled' : ''} ${
@@ -851,7 +874,9 @@ function Questions({ focus, onSeen, name, setName, hi, tone, setTone, subject, q
   const list = useRef(null)
   useEffect(() => {
     if (!focus) return
-    list.current?.querySelector('[data-focus]')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    const first = list.current?.querySelector('[data-focus]')
+    first?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    first?.querySelector('textarea')?.focus({ preventScroll: true })   // keyboard and screen-reader users land on it too
     const t = setTimeout(() => onSeen(null), 2400)
     return () => clearTimeout(t)
   }, [focus, onSeen])
