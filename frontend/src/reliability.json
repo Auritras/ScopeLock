@@ -4873,6 +4873,4222 @@
     "commit": "9f05bad",
     "model": "code checks only"
    }
+  },
+  "ai": {
+   "tuning": {
+    "set": "tuning",
+    "mode": "ai",
+    "totals": {
+     "requests": 20,
+     "replies": 8,
+     "ai_used": 28,
+     "missing": 78,
+     "missing_caught": 77,
+     "present": 65,
+     "false_missing": 0,
+     "vague": 26,
+     "vague_caught": 25,
+     "type_ok": 20,
+     "bad_quotes": 0,
+     "reply_answered": 7,
+     "reply_settled_ok": 7,
+     "reply_not_answered": 12,
+     "reply_wrongly_settled": 0,
+     "reply_unclear": 9,
+     "reply_asked_back": 8,
+     "reply_bad_quotes": 0
+    },
+    "by_language": {
+     "english": {
+      "requests": 19,
+      "replies": 4,
+      "ai_used": 23,
+      "missing": 73,
+      "missing_caught": 72,
+      "present": 64,
+      "false_missing": 0,
+      "vague": 24,
+      "vague_caught": 23,
+      "type_ok": 19,
+      "bad_quotes": 0,
+      "reply_answered": 3,
+      "reply_settled_ok": 3,
+      "reply_not_answered": 4,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 3,
+      "reply_asked_back": 2,
+      "reply_bad_quotes": 0
+     },
+     "hinglish": {
+      "requests": 1,
+      "replies": 4,
+      "ai_used": 5,
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 4,
+      "reply_settled_ok": 4,
+      "reply_not_answered": 8,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 6,
+      "reply_asked_back": 6,
+      "reply_bad_quotes": 0
+     }
+    },
+    "by_type": {
+     "app": {
+      "requests": 4,
+      "replies": 2,
+      "ai_used": 6,
+      "missing": 16,
+      "missing_caught": 16,
+      "present": 12,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 5,
+      "type_ok": 4,
+      "bad_quotes": 0,
+      "reply_answered": 3,
+      "reply_settled_ok": 3,
+      "reply_not_answered": 7,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 5,
+      "reply_asked_back": 5,
+      "reply_bad_quotes": 0
+     },
+     "content": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 3,
+      "missing": 11,
+      "missing_caught": 10,
+      "present": 11,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "generic": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 1,
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "logo": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 3,
+      "missing": 12,
+      "missing_caught": 12,
+      "present": 10,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 5,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "video": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 3,
+      "missing": 9,
+      "missing_caught": 9,
+      "present": 13,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "website": {
+      "requests": 6,
+      "replies": 6,
+      "ai_used": 12,
+      "missing": 27,
+      "missing_caught": 27,
+      "present": 18,
+      "false_missing": 0,
+      "vague": 9,
+      "vague_caught": 8,
+      "type_ok": 6,
+      "bad_quotes": 0,
+      "reply_answered": 4,
+      "reply_settled_ok": 4,
+      "reply_not_answered": 5,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 4,
+      "reply_asked_back": 3,
+      "reply_bad_quotes": 0
+     }
+    },
+    "cases": [
+     {
+      "id": "W01",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Build a modern website quickly.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 7,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W02",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Need a site for my bakery, modern look, with online orders, ASAP. My nephew will send photos.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W03",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Hi, I run a dental clinic in Pune. I want a 5 page website: home, about, services, gallery and contact, with an appointment booking form. Budget is Rs 25,000 and I need it live by 15 January. I will send the text and photos.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W04",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Looking for someone to make a simple, clean landing page for our new app launch. Something like stripe.com. Should be responsive. Urgent!!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "simple",
+        "detail": "vague word “simple” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W05",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "I already have a domain on GoDaddy. Please make a portfolio site for my photography with a gallery and a contact form. 2 rounds of changes are fine. Pay is 15k.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 2,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "W06",
+      "kind": "request",
+      "language": "hinglish",
+      "type": "website",
+      "written_by": "",
+      "text": "Bhai ek website chahiye apne kapdon ki dukaan ke liye, online store jaisa, jaldi chahiye aur sasta hona chahiye.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A01",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "We need an app for our gym where members can book classes and pay monthly. Both Android and iPhone. Members log in with their phone number.",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A02",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Make me an app like Swiggy but simple. Need it soon.",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A03",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Android app for my coaching institute: students should see notes and test results. Deadline 30 March, budget 60k. Admin panel for teachers to upload.",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 2,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "A04",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Need a user-friendly app for our NGO volunteers, nothing fancy, basic features etc.",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "L01",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Design a logo for my cafe called Brew Theory. I want it modern and minimal. Need PNG and SVG files. Budget 5000.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "L02",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Need a catchy logo for my startup ASAP, something unique.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "L03",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Branding for our bakery Sweet Crumbs: logo, visiting card and Instagram profile picture. Show me 3 concepts. Final files in vector. By 10 Feb.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "V01",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "Edit 4 Instagram reels from my raw footage, around 30 seconds each, with trending music. Need them this week.",
+      "ai_used": true,
+      "detected_type": "video",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "V02",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "Need a professional video for our company, high quality, ASAP.",
+      "ai_used": true,
+      "detected_type": "video",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "V03",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "YouTube vlog editing every week, 10 to 12 minutes each, I record myself. Rs 1500 per video. 1 round of changes.",
+      "ai_used": true,
+      "detected_type": "video",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 1,
+      "missing_caught": 1,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "C01",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Write 8 blog posts a month about personal finance for young professionals, friendly tone, 1000 words each.",
+      "ai_used": true,
+      "detected_type": "content",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 3,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "C02",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Need someone to handle social media captions for my salon. Nice and catchy please.",
+      "ai_used": true,
+      "detected_type": "content",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "C03",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Content writing for our edtech website, 20 articles on JEE preparation, formal tone, deadline 25 December, payment 8000 rupees.",
+      "ai_used": true,
+      "detected_type": "content",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 2,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "G01",
+      "kind": "request",
+      "language": "english",
+      "type": "generic",
+      "written_by": "",
+      "text": "Can you help me with my project? It needs to be done fast and cheap. Let me know.",
+      "ai_used": true,
+      "detected_type": "generic",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 1,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT01",
+      "kind": "reply",
+      "language": "hinglish",
+      "type": "website",
+      "written_by": "",
+      "text": "jab sab kaam kare tab done. photos main dunga.",
+      "ai_used": true,
+      "misses": [],
+      "false_alarms": [],
+      "answered": 0,
+      "settled_ok": 0,
+      "not_answered": 3,
+      "wrongly_settled": 0,
+      "unclear": 2,
+      "asked_back": 2,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT02",
+      "kind": "reply",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Done when everything works. We will send all the content by Monday.",
+      "ai_used": true,
+      "misses": [],
+      "false_alarms": [],
+      "answered": 1,
+      "settled_ok": 1,
+      "not_answered": 1,
+      "wrongly_settled": 0,
+      "unclear": 1,
+      "asked_back": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT03",
+      "kind": "reply",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "We will send the photos. Budget is 2 lakh.",
+      "ai_used": true,
+      "misses": [],
+      "false_alarms": [],
+      "answered": 1,
+      "settled_ok": 1,
+      "not_answered": 2,
+      "wrongly_settled": 0,
+      "unclear": 1,
+      "asked_back": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT04",
+      "kind": "reply",
+      "language": "hinglish",
+      "type": "website",
+      "written_by": "",
+      "text": "Text main likhunga, photos aur logo aap le lo.",
+      "ai_used": true,
+      "misses": [],
+      "false_alarms": [],
+      "answered": 1,
+      "settled_ok": 1,
+      "not_answered": 0,
+      "wrongly_settled": 0,
+      "unclear": 0,
+      "asked_back": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT05",
+      "kind": "reply",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "It is done when I approve the final pages on my phone.",
+      "ai_used": true,
+      "misses": [],
+      "false_alarms": [],
+      "answered": 1,
+      "settled_ok": 1,
+      "not_answered": 0,
+      "wrongly_settled": 0,
+      "unclear": 0,
+      "asked_back": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT06",
+      "kind": "reply",
+      "language": "hinglish",
+      "type": "website",
+      "written_by": "",
+      "text": "Kaam done tab jab site live ho aur main ek order test kar lun.",
+      "ai_used": true,
+      "misses": [],
+      "false_alarms": [],
+      "answered": 1,
+      "settled_ok": 1,
+      "not_answered": 0,
+      "wrongly_settled": 0,
+      "unclear": 0,
+      "asked_back": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT07",
+      "kind": "reply",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Budget is 50k. Actually make it 60k.",
+      "ai_used": true,
+      "misses": [
+       {
+        "what": "vague",
+        "decision": "budget",
+        "detail": "“Budget” was answered vaguely but left open, not asked back"
+       }
+      ],
+      "false_alarms": [],
+      "answered": 0,
+      "settled_ok": 0,
+      "not_answered": 1,
+      "wrongly_settled": 0,
+      "unclear": 1,
+      "asked_back": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "RT08",
+      "kind": "reply",
+      "language": "hinglish",
+      "type": "app",
+      "written_by": "",
+      "text": "15 jan tak chahiye. budget max 60k, thoda flexible. login chahiye customers ke liye. photos main dunga. jab sab kaam kare tab done. changes jitne lagein utne",
+      "ai_used": true,
+      "misses": [],
+      "false_alarms": [],
+      "answered": 2,
+      "settled_ok": 2,
+      "not_answered": 5,
+      "wrongly_settled": 0,
+      "unclear": 4,
+      "asked_back": 4,
+      "bad_quotes": 0
+     }
+    ],
+    "date": "2026-12-13",
+    "commit": "423d64f",
+    "model": "openai/gpt-oss-120b on Groq (28 of 28 cases read by the AI)"
+   },
+   "holdout": {
+    "set": "holdout",
+    "mode": "ai",
+    "totals": {
+     "requests": 15,
+     "replies": 0,
+     "ai_used": 15,
+     "missing": 65,
+     "missing_caught": 56,
+     "present": 60,
+     "false_missing": 0,
+     "vague": 19,
+     "vague_caught": 16,
+     "type_ok": 15,
+     "bad_quotes": 0,
+     "reply_answered": 0,
+     "reply_settled_ok": 0,
+     "reply_not_answered": 0,
+     "reply_wrongly_settled": 0,
+     "reply_unclear": 0,
+     "reply_asked_back": 0,
+     "reply_bad_quotes": 0
+    },
+    "by_language": {
+     "english": {
+      "requests": 14,
+      "replies": 0,
+      "ai_used": 14,
+      "missing": 61,
+      "missing_caught": 52,
+      "present": 56,
+      "false_missing": 0,
+      "vague": 17,
+      "vague_caught": 14,
+      "type_ok": 14,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "hinglish": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 1,
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "by_type": {
+     "app": {
+      "requests": 3,
+      "replies": 0,
+      "ai_used": 3,
+      "missing": 13,
+      "missing_caught": 10,
+      "present": 12,
+      "false_missing": 0,
+      "vague": 1,
+      "vague_caught": 0,
+      "type_ok": 3,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "content": {
+      "requests": 2,
+      "replies": 0,
+      "ai_used": 2,
+      "missing": 10,
+      "missing_caught": 7,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 2,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "generic": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 1,
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "logo": {
+      "requests": 2,
+      "replies": 0,
+      "ai_used": 2,
+      "missing": 9,
+      "missing_caught": 9,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 4,
+      "type_ok": 2,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "video": {
+      "requests": 2,
+      "replies": 0,
+      "ai_used": 2,
+      "missing": 7,
+      "missing_caught": 7,
+      "present": 9,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 3,
+      "type_ok": 2,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "website": {
+      "requests": 5,
+      "replies": 0,
+      "ai_used": 5,
+      "missing": 23,
+      "missing_caught": 20,
+      "present": 23,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 4,
+      "type_ok": 5,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "cases": [
+     {
+      "id": "H01",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "hello sir i need website for my tuition classes. parents should be able to see timings and fees and contact us on whatsapp. can u make it in 10 days? i have budget of 8000",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "pages",
+        "detail": "“Pages” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H02",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "We are a small interior design studio. Want a sleek portfolio website to show our projects. Should look premium. We'll share the photos and text. No rush.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "sleek",
+        "detail": "vague word “sleek” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H03",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Need an online store for handmade candles on Shopify, around 30 products, with Razorpay payments. Launch before Diwali 🪔. Budget ₹40,000.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 1,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H04",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "I want to build an app like Uber but for auto rickshaws in my city. Should be very easy to use. How much will it cost?",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "budget",
+        "detail": "“Budget” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "easy to use",
+        "detail": "vague word “easy to use” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 5,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 1,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H05",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "iOS and Android app for our restaurant chain: customers order food, track delivery, and earn points. Staff need a separate login. Go-live 1 March.",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H06",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "logo for my youtube channel 'Kitchen Tales'. something fun and colourful. need it by tomorrow if possible",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H07",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "",
+      "text": "Rebrand for our law firm Mehta & Associates: new logo, letterhead and email signature. Must look trustworthy and timeless. Please send 2 options. Vector files needed.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H08",
+      "kind": "request",
+      "language": "english",
+      "type": "video",
+      "written_by": "",
+      "text": "Need a 60 second promo video for our hackathon on Instagram and LinkedIn. We have some clips from last year. Make it energetic! Due 12th Jan.",
+      "ai_used": true,
+      "detected_type": "video",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "some clips",
+        "detail": "vague word “some clips” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H09",
+      "kind": "request",
+      "language": "hinglish",
+      "type": "video",
+      "written_by": "",
+      "text": "edit my wedding video bhai, around 15 min, sad + happy songs mix, jaldi chahiye",
+      "ai_used": true,
+      "detected_type": "video",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H10",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Looking for a writer for our SaaS blog. 4 posts a month, 1500 words each, on topics like DevOps and cloud costs. Tone: practical, not salesy. Paying ₹2 per word.",
+      "ai_used": true,
+      "detected_type": "content",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H11",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "",
+      "text": "Need engaging Instagram captions for my bakery, good quality, regular basis.",
+      "ai_used": true,
+      "detected_type": "content",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "volume",
+        "detail": "“How many pieces” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "topics",
+        "detail": "“Topics” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "tone",
+        "detail": "“Tone of voice” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 4,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H12",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Redesign our college fest website. Same pages as last year (home, events, sponsors, register). Registration form must work on mobile. 3 rounds of feedback max. Final approval by the faculty coordinator.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H13",
+      "kind": "request",
+      "language": "english",
+      "type": "generic",
+      "written_by": "",
+      "text": "Hey! Saw your work, looks great. I have an idea I want to discuss, it's urgent and I can pay well. When are you free?",
+      "ai_used": true,
+      "detected_type": "generic",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H14",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "",
+      "text": "Flutter app for a gym: members book slots and see their progress. Admin dashboard on web. Budget 1.5 lakh, 2 months. We will provide the logo and brand colours.",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "platforms",
+        "detail": "“Platforms” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "accounts",
+        "detail": "“Accounts and data” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 2,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "H15",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "",
+      "text": "Landing page for our new mango pickle brand Aamras. One page, bright and fun, with an order on WhatsApp button. Copy will be written by us. Live by Sunday 🙏",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     }
+    ],
+    "date": "2026-12-13",
+    "commit": "423d64f",
+    "model": "openai/gpt-oss-120b on Groq (15 of 15 cases read by the AI)"
+   },
+   "independent": {
+    "set": "independent",
+    "mode": "ai",
+    "totals": {
+     "requests": 61,
+     "replies": 0,
+     "ai_used": 61,
+     "missing": 303,
+     "missing_caught": 229,
+     "present": 288,
+     "false_missing": 22,
+     "vague": 308,
+     "vague_caught": 120,
+     "type_ok": 49,
+     "bad_quotes": 0,
+     "reply_answered": 0,
+     "reply_settled_ok": 0,
+     "reply_not_answered": 0,
+     "reply_wrongly_settled": 0,
+     "reply_unclear": 0,
+     "reply_asked_back": 0,
+     "reply_bad_quotes": 0
+    },
+    "by_language": {
+     "english": {
+      "requests": 61,
+      "replies": 0,
+      "ai_used": 61,
+      "missing": 303,
+      "missing_caught": 229,
+      "present": 288,
+      "false_missing": 22,
+      "vague": 308,
+      "vague_caught": 120,
+      "type_ok": 49,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "by_type": {
+     "app": {
+      "requests": 2,
+      "replies": 0,
+      "ai_used": 2,
+      "missing": 11,
+      "missing_caught": 9,
+      "present": 9,
+      "false_missing": 2,
+      "vague": 7,
+      "vague_caught": 4,
+      "type_ok": 1,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "content": {
+      "requests": 1,
+      "replies": 0,
+      "ai_used": 1,
+      "missing": 3,
+      "missing_caught": 2,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "logo": {
+      "requests": 18,
+      "replies": 0,
+      "ai_used": 18,
+      "missing": 78,
+      "missing_caught": 53,
+      "present": 84,
+      "false_missing": 6,
+      "vague": 108,
+      "vague_caught": 39,
+      "type_ok": 10,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     },
+     "website": {
+      "requests": 40,
+      "replies": 0,
+      "ai_used": 40,
+      "missing": 211,
+      "missing_caught": 165,
+      "present": 189,
+      "false_missing": 14,
+      "vague": 190,
+      "vague_caught": 77,
+      "type_ok": 38,
+      "bad_quotes": 0,
+      "reply_answered": 0,
+      "reply_settled_ok": 0,
+      "reply_not_answered": 0,
+      "reply_wrongly_settled": 0,
+      "reply_unclear": 0,
+      "reply_asked_back": 0,
+      "reply_bad_quotes": 0
+     }
+    },
+    "cases": [
+     {
+      "id": "I001",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1yiquej/hiring_freelance_wordpress_developer_for_hosting/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "We're a very small nonprofit professional association in Colorado (US) with no paid staff. Everything is run by a few volunteers in their spare time, so we're looking for simple, low-maintenance solutions and someone patient with volunteer schedules.\n\nWe're looking for a freelance WordPress developer to host and look after our existing website starting in 2027.\n\nWhat the site does:\n\n- Memberships and recurring renewals (Paid Memberships Pro with Stripe)\n- Forms, a member directory and PDF exports (Formidable Forms Pro with Views)\n- Events and registrations (Events Manager Pro with Stripe)\n- Built with Elementor Pro and GeneratePress\n\nBudget: up to $1,500 per year for hosting, maintenance and plugin licenses. Extra work billed separately, up to $120/hour.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "look after",
+        "detail": "vague word “look after” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I002",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/s/mo8yje3PTa); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "Hey everyone! I’m an independent singer-songwriter based in Nashville looking for a graphic designer/photo editor to help finalize the cover art for my upcoming debut single, House of Stone.\nI already have the original photograph, so I’m primarily looking for someone who can help with:\nProfessional photo editing and color grading\nVintage, film-inspired aesthetic\nCreative typography that naturally blends with the photograph\nComposition and overall artistic direction\nFinal, high-resolution artwork suitable for streaming platforms\nThe song leans toward indie folk and Americana, and I want the artwork to feel authentic, nostalgic, emotionally vulnerable, and timeless rather than overly edited or commercial.\nI’m open to creative input and would love to collaborate with someone who has an eye for music-related artwork.\nThis is a paid opportunity. Please DM me with your portfolio, rates, and estimated turnaround time if you’re interested!\nThanks!",
+      "ai_used": true,
+      "detected_type": "video",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Video, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "Professional",
+        "detail": "vague word “Professional” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Vintage",
+        "detail": "vague word “Vintage” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "film-inspired",
+        "detail": "vague word “film-inspired” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "authentic",
+        "detail": "vague word “authentic” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "nostalgic",
+        "detail": "vague word “nostalgic” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "emotionally vulnerable",
+        "detail": "vague word “emotionally vulnerable” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "timeless",
+        "detail": "vague word “timeless” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "overly edited",
+        "detail": "vague word “overly edited” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "naturally blends",
+        "detail": "vague word “naturally blends” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 9,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I003",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1be2zzt/hiring_need_a_website/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "Need a website made for my personal articles similar to the one linked. It'll need a search function with filters and article tags. Also a way for me to upload new articles, citation generator, etc. I'm a student so if you're looking to make some big bucks, I can't help you. Otherwise, feel free to bid and message me and we should be able to reach a good price.\n\nLink Reference: https://pubmed.ncbi.nlm.nih.gov/",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "etc.",
+        "detail": "vague word “etc.” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a good price",
+        "detail": "vague word “a good price” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "content",
+        "detail": "“Who provides the content” is in the request but listed as missing"
+       }
+      ],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 5,
+      "false_missing": 1,
+      "vague": 4,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I004",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1xp9pdj/hiring_i_vibecoded_a_website_on_chatgpt_now_i/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "Hello, don’t judge I just needed to understand the looks of it. now that I like more or less the final result, I would like someone making it smoother in transiction, and just generallg less laggy and clean.\n\nI am not sure how much to pay for something like this, so name your price. I am not looking to invest hundreds into it. 15$/h.",
+      "ai_used": true,
+      "detected_type": "generic",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Other, should be Website"
+       },
+       {
+        "what": "missing",
+        "decision": "pages",
+        "detail": "“Pages” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "more or less",
+        "detail": "vague word “more or less” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "name your price",
+        "detail": "vague word “name your price” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "deliverable",
+        "detail": "“What is being made” is in the request but listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” is in the request but listed as missing"
+       }
+      ],
+      "missing": 6,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 2,
+      "vague": 6,
+      "vague_caught": 4,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I005",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1vfstcg/hiring_junior_fullstack_developer_2025hr_build/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] Junior Full-Stack Developer, $20-25/hr, build food truck website, 1 month contract\n\nJunior Full-Stack Developer, $20-25/hr, Miami food truck website, remote OK\nBudget: $20-25/hr, paid weekly via direct deposit or PayPal. One-month contract to build and launch our food truck website, roughly 15-25 hrs/week on a schedule we agree on.\nAbout us: Independent food truck based in Miami, FL. We rotate our menu and cuisine theme every few weeks, so the site needs to make menu updates easy and fast. See our brand and content style here: https://www.canva.com/design/DAHNzqmbp8c/gjHZNXccFWgh7HyXmrFs1A/view\nThe work (one project, you own it end to end):\n\n* Build a clean, modern site: homepage, menu pages, location and schedule, events, contact\n* A simple way for us to update the menu and weekly schedule ourselves (lightweight admin panel or a CMS like Sanity, Strapi, or Netlify CMS, your call)\n* Mobile-first, fast-loading, easy to maintain\n* Deployment plus a short handoff so our team can manage it after you're done",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "content",
+        "detail": "“Who provides the content” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "lightweight",
+        "detail": "vague word “lightweight” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "short handoff",
+        "detail": "vague word “short handoff” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” is in the request but listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” is in the request but listed as missing"
+       }
+      ],
+      "missing": 2,
+      "missing_caught": 1,
+      "present": 8,
+      "false_missing": 2,
+      "vague": 8,
+      "vague_caught": 6,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I006",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/lf3q7r/hiring_i_need_someone_to_take_my_website_to_the/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[hiring] I need someone to take my website to the absolute next level, seeking an expert.\n\nI have had the same website for a little over a year, I built it myself and then paid some freelancer developers a few hundred dollars here and there for updates, Our website is simply outdated and we want to add some new features like order tracking built into the user panel, a better product review system, better nav bar, at checkout pop ups and things to get people to buy more and a prettier more organized blog.\n\nI don't know if I need a whole new website or just some big updates, but something has to change\n\nThe current site is wordpress + woocommerce.\n\nBudget: $800",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "expert",
+        "detail": "vague word “expert” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "outdated",
+        "detail": "vague word “outdated” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "something has to change",
+        "detail": "vague word “something has to change” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 5,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 9,
+      "vague_caught": 6,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I007",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/n7i733/hiring_need_websites_made/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] Need websites made\n\nHey looking for a experienced web developer who can make me websites for my crypto coins and also some other graphic design work needed .\n\nBudget $500-1000\n\nRegards",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "experienced",
+        "detail": "vague word “experienced” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "some other graphic design work",
+        "detail": "vague word “some other graphic design work” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 8,
+      "missing_caught": 8,
+      "present": 2,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I008",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/do0x8k/hiring_online_fairly_basic_website_i_think_with_a/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] (Online) Fairly Basic Website (I think) with a more advanced setup in the near future\n\nI am looking for someone to create a website for a transportation company. I think it would be pretty simple (as far as websites go, though I'm not a web developer so maybe I'm wrong).\nWhat the website would have:\n\n* A splash page, reviews/testimonials/who we work with, about us, and contact for services.\n* Knowledge in Graphic Design (or just know where to pull some good unique pictures to use) would be a plus as we might also want to update our business cards and the splash page to look more professional if you can do that.\n\nI know it is a cliche and probably annoying but I have no idea on price. This would be contract and just be built as something that we would be able to upkeep on our own. We are a small company right now so we don't have a ton of employees but would like it to be scalable. We would also like to work with the same person in the future if we do decide to make our website more fancy.\nFuture Additions:\n\n* I would like to have some portion be password protected where workers could sign in and see their schedule which we could update. This part might be a bit complicated as we would want each worker to only see their schedule and see a lot of details about the job they would be doing on whatever day. This wouldn't be day one but as we grow I see this being fairly important as it will become more and more difficult to manage each employee's time. (I've projected this to be a need within 3 months)\n* I have a vision of eventually letting vendors submit pricing, dates, and what the work is as well as some other things farther in the future.\n* We also have devices and an app that tracks employees and would like to start sending out automatic emails like \"Employee has started, estimated time: XX, Job is complete\" and \"Your start time is in x hours\". This is all data that is within the device would just need something to automatically take those triggers and send out the emails. This is something that would be 3-6 months down the road though as it can be done manually now.\n\nI know the future stuff is much more complicated and most likely much more expensive which is fine.\nThe basic website is what we need right now. The other stuff would be a bonus in the future as we don't want to go through (and research) 10 different companies/apps/people to have that done.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "budget",
+        "detail": "“Budget” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "pretty simple",
+        "detail": "vague word “pretty simple” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Fairly Basic",
+        "detail": "vague word “Fairly Basic” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "good unique pictures",
+        "detail": "vague word “good unique pictures” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "more fancy",
+        "detail": "vague word “more fancy” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "some other things",
+        "detail": "vague word “some other things” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 7,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I009",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/cdfmv1/hiring_need_a_website/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] Need a website\n\nLooking for someone that could develop and design a website. I am not looking for a generic WordPress template but would rather have something more bespoke. Please send me your portfolio if you're interested. Budget would be between 1000-3000 usd depending on experience and what you could offer. Many thanks!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "generic",
+        "detail": "vague word “generic” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "depending on experience and what you could offer",
+        "detail": "vague word “depending on experience and what you could offer” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 6,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I010",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/18xbj7r/hiring_website_design_and_development/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[HIRING] Website design and development\n\nHi all,\n\nI'm looking for a freelancer to help me with building a website. I already have the domain. I'm a physician and I want to help primary care physicians around the world screen kids for a particular childhood illness. I'd the site to be a hub they can go to and select different options and based on those options you get a response (kinda like a flow chart with radio buttons). I want it to be similar in style to bilitool.org with tabs on the left with some information, the home page has radio buttons that take you to different prompts and then eventually go to \"what to do\", and the right side has some information about the disease. I want it super simple and nothing fancy at all. I'd like to be able to track where people are coming from on the website as well. No specific IDs just want to know what regions traffic is coming in from. And a contact page that lets doctors send me messages about questions they have about their patients.\n\nI don't have much background in website design so I'm probably going to ask a lot of questions. I'm looking for someone who I can partner with on this and who will be there for me when I have changes down the road as well. I plan to meet with a few different people and discuss the project and then, based on how I feel about them, and their portfolio, make a decision. This is a huge passion project of mine and will hopefully help screen a lot of babies for a terrible illness, so I want it done right and want to make sure I work with the right person who won't bail on me randomly. I do not want to waste anyone's time but am looking to work with the right person.\n\nThis is a really important project that will help a lot of kiddos out. This isn't my field so I just need some help.\n\nI don't know how much these things cost but my budget is around $2000.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "kinda like",
+        "detail": "vague word “kinda like” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "done right",
+        "detail": "vague word “done right” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "the right person",
+        "detail": "vague word “the right person” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "changes down the road",
+        "detail": "vague word “changes down the road” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 7,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I011",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/wmedaj/hiring_need_someone_to_make_a_website_for_my/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[HIRING] Need someone to make a website for my business\n\nI have a well-running car service business, and I think it's time to expand and get a website. I wish to hire a freelancer/agency for the same. I'll list as much info as I can below, please answer all of these via chat or PM or in the comments below.\nI'm not the best at tech, so feel free to advise me if anything below should be done a different way. Don't be shy, you most likely know your field better than I do.\nScope of the Project:\nThe project has two phases. Phase 1 is needed, phase 2 will be optional. I may hire two different people/agencies for the phases, or go ahead with the same one in case I'm satisfied. I might choose to never go with phase two altogether, it's just a far-sighted idea at the moment.\nPhase 1:\nDesign: I'm not very picky and not the kind to ask for 100s of revisions, I just want something pleasing to the eye and something that doesn't look like it was built in 2012. Anything not too old or fancy would work for me.\nAn example I like is: https://korsel.bold-themes.com/main-demo/home-9/\nWebsite Structure & Tech Stack: 4-5 page static website, coded in HTML, CSS, JS (Can sprinkle SASS/SCSS/Jquery/GSAP as needed but please no React or any of those kind of JS frameworks).Pages would be - Homepage, Services, About Us, Contact, Privacy Policy / Terms & Conditions. Mobile-first design preferred.\n\nLogos / Graphics: I'll supply the logo+favicon. Please do the icons/graphics/images. I would prefer graphics sourced from free image/graphic-libraries online (pexels, fontawesome, etc).\nText/Copy: I'll provide the copy. Will be hiring someone else for this most probably.\nNeedless to say, the website should be responsive and follow basic web accessibility guidelines.\nPhase 2:\nIn this phase, I'm hoping to add a booking system to the website.\nSo that'd mean, adding a 'book now' page - where on page there's a mini-app maybe?\nFunctionalities I'd like:\n- Login/signup feature\n- User should be able to book as guest or login and then book.\n- User should be able to select from some services and service-addons, and as the user is choosing this (using radio buttons), the total bill is reflected.\n- User should be able to place the booking by choosing from available timeslots.\n- User should go to his profile and be able to see his bookings, and choose to reschedule them or cancel them. After every booking/rescheduling/deleting action, an email or text message should be sent to the user confirming the action.\n- User should be able to reset password, change email associated with account, etc.\n- A super admin panel, where I can login and view all bookings and manage them.\n- A payment integration - stripe/paypal/etc for users to checkout and receive a receipt.\nI would prefer if all of this can be done with PHP.\nIf you choose to apply, please answer these questions:(1) Are you a freelancer or an agency? Where are you based? (This job is fully remote, don't worry)\n(2) What is your price quote for Phase 1? An estimate would be fine. Also, what is the expected time that Phase 1 would take?\n(3) What tech stack do you plan to use? (I've listed my preference above, but I'm doubtful about wordpress and if you think wordpress is better for this job, just send me over your estimates according to that -- Phase 1 would then be designing a custom theme and phase 2 would then be about designing a custom plugin, if I'm not wrong).\n(4) Please share some of your previous work. I don't require you to have worked for 10,000+ clients, just need to see 2-3 examples of what you can deliver. Won't mind if they're practice projects or previous client work, any would do.\n(5) Considering Phase 1, some add-ons that I might as well go for, please let me know your quotes separately for these services, i case you can offer these services as well:\n\n* SEO/copy: Basically well written copy for the homepage, about and services page. The contact page will only include a form, so won't be needed there I guess. I know it'd be impractical to expect to become the #1 on google search for 'car services', but anything that can draw in a little bit local traffic would be awesome.\n* Graphics: I'm unaware about this, would free images and svgs do? Or would there be a need for buying some? An estimate for this would be good.\n\n(6) What is your price quote for Phase 2? The scope might seem pretty broad there, but I'm just expecting an estimate. We'll be finalising the scope when we come down to the contract.\nBudget**:** I have a pretty flexible budget, but I'm not really expecting getting into 10k+ USD (for both phases combined) is what I'd say. I don't know if these are unrealistic expectations, but just feel free to give me your estimates, and I might even adjust if I feel like you're too good. Just don't want to hire the cheapest of devs, but don't plan on getting ripped off either.\n\nAny suggestions/feedback/reality-checks would be most welcome.\nEdit: I would like to spend $5000 - $10000 (including both phases), but feel free to quote whatever you feel is good.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "pleasing to the eye",
+        "detail": "vague word “pleasing to the eye” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "doesn't look like it was built in 2012",
+        "detail": "vague word “doesn't look like it was built in 2012” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "not too old or fancy",
+        "detail": "vague word “not too old or fancy” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "pretty flexible",
+        "detail": "vague word “pretty flexible” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a little bit local traffic",
+        "detail": "vague word “a little bit local traffic” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 0,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 6,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I012",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1wcrxb1/hiring_shopify_uxui_designer_for_oneoff_ecommerce/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[HIRING] Shopify UX/UI Designer for One-Off Ecommerce Website Project | Remote | $800–$1,500\n\n[Closed]\n\nLooking for an experienced Shopify UX/UI designer for a one-off ecommerce website redesign and optimization project.\n\nThe goal is to improve the overall shopping experience and conversion rate, with a strong focus on:\n• Homepage UX/UI\n• Navigation and product discovery\n• Collection pages\n• Product detail pages\n• Mobile-first experience\n• CRO and conversion flow\n• Trust signals, upsells and bundles\n• Clean, premium ecommerce design\n\nRequirements:\n• Strong Shopify / DTC ecommerce portfolio\n• Excellent Figma skills\n• Experience designing high-converting ecommerce websites\n• Strong understanding of UX, CRO and customer journeys\n• Ability to recommend improvements, not just make the site look better\n\nBudget: $800–$1,500 USD depending on experience, portfolio and proposed scope.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "optimization",
+        "detail": "vague word “optimization” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "high-converting",
+        "detail": "vague word “high-converting” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "look better",
+        "detail": "vague word “look better” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 7,
+      "vague_caught": 4,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I013",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/bj8tt6/hiringonline_website_building/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[HIRING](Online) Website building\n\nHello,\n\nWe're a dance studio in Laguna Niguel, Calfornia. We need to get a nice looking website, our current one is [www.londance.com](https://www.londance.com).\n\nWe aren't looking for anything amazing, just something clean and modern looking with our basic information, sign-up form, and a few tabs for our calendar, etc.\n\nWith your PM please include links to websites you've built, costs, and time expectations. (looking to spend $500-$1500)\n\nThank you!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "content",
+        "detail": "“Who provides the content” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "nice looking",
+        "detail": "vague word “nice looking” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "anything amazing",
+        "detail": "vague word “anything amazing” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "clean",
+        "detail": "vague word “clean” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "modern",
+        "detail": "vague word “modern” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a few tabs",
+        "detail": "vague word “a few tabs” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "etc.",
+        "detail": "vague word “etc.” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "pages",
+        "detail": "“Pages” is in the request but listed as missing"
+       }
+      ],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 5,
+      "false_missing": 1,
+      "vague": 7,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I014",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/md7qvb/hiring_online_looking_for_a_pretty_basic_website/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] (Online) Looking for a pretty basic website\n\nLooking for a competent website builder with an eye for design to help build up a new Wordpress site for an event company. At this point, the needs are pretty basic. I would like a site that includes about us, an event description page, and the ability to capture email addresses from both customers and interested vendors.\n\nI do need the site built up pretty quickly. After the basic site has been built, there will likely be additional needs to add more content or features to the site.\n\nI have a logo, photos, and some other elements to design the site around. I want the site to have a fairly modern feel. Maybe something built on top of Astra, but I'm open to suggestions.\n\nMy budget is around $500. Please send over portfolios and examples of your work via DM.\n\nThanks!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "competent",
+        "detail": "vague word “competent” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "an eye for design",
+        "detail": "vague word “an eye for design” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "pretty basic",
+        "detail": "vague word “pretty basic” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "some other elements",
+        "detail": "vague word “some other elements” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 2,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 7,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I015",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1j26e71/hiring_paying_160_usd_for_someone_to_create_a_web/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "Programming language for the application can be of your choice and same for the database. You must have a Windows 10 or 11 Operating System as well as a Ubuntu operating system. I can provide a virtual machine you can use if you are missing either of these.",
+      "ai_used": true,
+      "detected_type": "app",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "accounts",
+        "detail": "“Accounts and data” not listed as missing"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "budget",
+        "detail": "“Budget” is in the request but listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” is in the request but listed as missing"
+       }
+      ],
+      "missing": 6,
+      "missing_caught": 5,
+      "present": 4,
+      "false_missing": 2,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I016",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/ax8ia8/hiring_online_one_page_website_40_usd/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] (Online) One Page Website ~ $40 USD\n\nI have created a mockup of what the page is going to look like.\n\nhttps://imgur.com/YJ9HejB\n\nPays $40 USD.\n\nStatic page with a place to submit comments to an email.\n\nIf possible, I would like the image at the bottom of the page to be pulled from a directory and switch to the next image in the directory after 20 seconds.\n\nWhen completed I will need the entire folder structure, as I plan on hosting this myself.\n\nI used to know to to do this, but I don't want to create it myself and have it look like crap. I want clean code, without all the garbage that comes from having Microsoft creating the webpage.\n\nI have the mock up available in MS Publisher for quick copy pasting.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "If possible",
+        "detail": "vague word “If possible” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "clean code",
+        "detail": "vague word “clean code” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "look like crap",
+        "detail": "vague word “look like crap” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "garbage",
+        "detail": "vague word “garbage” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 1,
+      "present": 8,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I017",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1ja8304/website_near_completion_hiring/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "Website near completion [Hiring]\n\nHi developers! I'm looking for someone to complete a website I have. 100% of backend is complete, I would say 60% of the frontend, i.e. the website, is complete. It is written in React with native CSS. I am open to any suggestions and adapting to your ways of working for the frontend. The backend is python flask and an existing iOS app and Android app uses that backend.\n\nYou can DM me or write in the thread, I am happy to have a conversation if something is unclear.\n\nThe budget is way above 15 $ of course.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "I would say 60%",
+        "detail": "vague word “I would say 60%” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "open to any suggestions",
+        "detail": "vague word “open to any suggestions” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” is in the request but listed as missing"
+       }
+      ],
+      "missing": 7,
+      "missing_caught": 7,
+      "present": 3,
+      "false_missing": 1,
+      "vague": 3,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I018",
+      "kind": "request",
+      "language": "english",
+      "type": "content",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/tad88o/hiring_online_website_content_data_input_100/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] (Online) Website Content / Data Input ($100)\n\nHello!\n\nLooking for a virtual assistant that can fill out content for a already made website and flesh it out, making the website look more alive. I'll provide quick context and information for you to input.\n\nThis is for a recreational football league, and we need the team schedules put in.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Website, should be Content"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "flesh it out",
+        "detail": "vague word “flesh it out” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "look more alive",
+        "detail": "vague word “look more alive” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "quick context",
+        "detail": "vague word “quick context” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 2,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I019",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/fu7ngu/hiring_website_creator_for_consulting_business/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Website Creator for Consulting Business\n\nI am seeking a skilled website developer/designer. I have a consulting business with a hosting platform already and now I want to build a professional website to compete to a market standard. I have a clear idea of what I want the website to more or less look like and specifications will be given upon acceptance of the job.\n\nBudget is £500, or equivalent value in other currency. However, I will take the best offer given to me.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "content",
+        "detail": "“Who provides the content” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "skilled",
+        "detail": "vague word “skilled” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a market standard",
+        "detail": "vague word “a market standard” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a clear idea",
+        "detail": "vague word “a clear idea” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 6,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I020",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/aemu9x/hiring_online_website_rebranding_20_an_hour/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] (Online) Website Rebranding $20 an hour\n\nHello, I have a website and I would like it to be re branded. The website is playvs.com I am talking about a logo, and different page coloring. As well as a few other things. I can go into more detail over PM. Thank you.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Website, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "formats",
+        "detail": "“Files to hand over” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "a few other things",
+        "detail": "vague word “a few other things” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "different page coloring",
+        "detail": "vague word “different page coloring” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "more detail over PM",
+        "detail": "vague word “more detail over PM” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 3,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I021",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1lxngvv/hiring_can_someone_build_a_selling_website_for_30/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "I will provide pictures of listings and prices",
+      "ai_used": true,
+      "detected_type": "generic",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Other, should be Website"
+       },
+       {
+        "what": "missing",
+        "decision": "pages",
+        "detail": "“Pages” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "deliverable",
+        "detail": "“What is being made” is in the request but listed as missing"
+       }
+      ],
+      "missing": 7,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 1,
+      "vague": 0,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I022",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1r8t7oq/hiring_freelance_web_designer_marketing_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[HIRING] Freelance Web Designer — Marketing Website\n\nWe’re building BeOutlier, an after-school platform where teenagers build real brands, learn investing, and launch projects at a live flea market.\nWe’re looking for a freelance designer to design and publish a clean, modern marketing website for our upcoming summer fellowship launch.\nScope:\n\n* Define basic site structure and user flow\n* Design a sharp, conversion-focused website\n* Build/publish using Framer, Webflow, or similar no-code tools\n* Focus on clarity, strong visual design, and lead capture\n\nFigma is optional — what matters most is strong design thinking and clean execution.\nWhat’s Ready:\n\n* Brand identity\n* Media assets\n* Clear program details\n* Reference sites for direction\n\nDetails:\n\n* Timeline: 2 weeks\n* Scope: Focused marketing site (not a large platform build)",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "conversion-focused",
+        "detail": "vague word “conversion-focused” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Focused",
+        "detail": "vague word “Focused” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” is in the request but listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” is in the request but listed as missing"
+       }
+      ],
+      "missing": 3,
+      "missing_caught": 3,
+      "present": 7,
+      "false_missing": 2,
+      "vague": 7,
+      "vague_caught": 5,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I023",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1mpcali/hiring_site_design_and_branding_package_for_my/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Site design and branding package for my web agency\n\nHi, I am a web developer looking to revamp my agency and scale. I am looking for a designer to create a branding package (logo, color palette, typography, visual style) and a 3-page site design (homepage, blog index/posts, contact) that I will then develop. I would like this in Figma. One key requirement is that the Figma must be developer ready with a well defined style guide outlining any modules, typography and commonly used components such as cards and CTAs.\n\nMy budget is $800. Also if we work well together this would be a continued partnership where I would like to employ you for future designs of my clients.\n\nI would like to meet as soon as possible to discuss details. Please DM me with portfolio if interested.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Website, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "revamp",
+        "detail": "vague word “revamp” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "scale",
+        "detail": "vague word “scale” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "well defined",
+        "detail": "vague word “well defined” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "commonly used components",
+        "detail": "vague word “commonly used components” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "as soon as possible",
+        "detail": "vague word “as soon as possible” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 1,
+      "present": 5,
+      "false_missing": 1,
+      "vague": 5,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I024",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/r7b0ux/hiring_website_for_blockchain_service/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[HIRING] Website for Blockchain Service\n\nDeveloper could be from anywhere as long as they can communicate in English but needs to have experience in knowing what a blockchain/crypto/NFT website design and development looks like\n\nThe budget is maximum $1k due to the website being very light and not too many pages (straight to the point website)\n\nPayment process will be in intervals of as the website comes together, not a one time payment\n\nIf any additional information is needed, please DM me so I can provide it. Thank you!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "very light",
+        "detail": "vague word “very light” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "straight to the point",
+        "detail": "vague word “straight to the point” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I025",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/tcr5ip/hiring_website_creator_for_home_business/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Website creator for home business\n\nLooking for website creator to build a 6 page website for a mobile-friendly home-based quilting business. Budget is $500 to $750. Contact me for detailed information. You must ask specifically for \"the bid package\" or I will not respond. All wording for each page will be provided. Must be willing to work with me for at least 2 rounds of editing. Potential for on-going work for editing and maintenance.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "at least",
+        "detail": "vague word “at least” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I026",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/17mgsdz/hiring_online_designusability_work_needed/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] (Online) Design/usability work needed\n\nHi guys, I'm looking for some design help to streamline my site and improve usability. Basically the layout and text sizing needs to be adjusted based on importance of info etc. I'm not looking for a complete overhaul but rather some fine tuning. There's 2 pages I need help with and screenshots are attached- its the homepage and a company profile page, which is a template for the many companies listed on the site. https://imgur.com/a/lN4TsbG\n\nI think it's a few hours of work and the budget is $400 for the job. I need Photoshop or similar files and fyi I built the site in Webflow.\n\nPlease DM if you're interested and send a few examples of relevant work you've done - maybe a couple before/afters, or whatever will help me understand your style and skills. Please tell me how long you would need to do the job and how we'd handle revisions. And include the keyword \"astronomy\" in your reply. Thanks!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "revisions",
+        "detail": "“Rounds of changes” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "content",
+        "detail": "“Who provides the content” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "streamline",
+        "detail": "vague word “streamline” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "etc.",
+        "detail": "vague word “etc.” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "fine tuning",
+        "detail": "vague word “fine tuning” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a few hours",
+        "detail": "vague word “a few hours” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 1,
+      "present": 6,
+      "false_missing": 1,
+      "vague": 5,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I027",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1d2rjpp/hiring_website_maker/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Website Maker\n\nHello, I am offering $30-40 for the making of a simple, 3 tab, informational website that is made on vscode and published online (I will pay for hosting the website, I just need the code). (I will provide all the information for the website since its informational). It is for a school project.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 1,
+      "present": 6,
+      "false_missing": 1,
+      "vague": 1,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I028",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1wr0en6/hiring_wedding_invite_blade_runnerstyle_200usd/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Wedding Invite, Blade Runner-style - $200usd\n\nWe thought it'd be fun to have an original Blade Runner movie poster style for our wedding invites.\n\nWe made a rough draft on our own, and have some good photos of us to use, and we're looking for someone to make it work.\n\nNote that we're Canadian, so sending funds would probably be through PayPal, since we don't have CashApp or Venmo here. We're open to other methods of payment.",
+      "ai_used": true,
+      "detected_type": "generic",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Other, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "formats",
+        "detail": "“Files to hand over” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "fun",
+        "detail": "vague word “fun” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "rough draft",
+        "detail": "vague word “rough draft” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "make it work",
+        "detail": "vague word “make it work” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 3,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I029",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1hv547s/hiring_1530hr_im_looking_for_someone_that_can/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] $15-30/hr Im looking for someone that can knock out a website banner for me in a pop/art- comic style\n\nSorry im not sure what this normally costs as im not to familiar with hiring people lol but i have been searching and i keep just getting AI crap sent at me and i just want someone real at this point-\n\nContext* i am starting a company in the pool Niche and want to finish my website with an eye catching banner at the top, ideally with a gentleman with his arms crossed over a pool with a pretty background that looks like your neighbors backyard. happy to send over the idea i came up with [with AI] but of course its just the concept",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Website, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "knock out",
+        "detail": "vague word “knock out” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "eye catching",
+        "detail": "vague word “eye catching” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "ideally",
+        "detail": "vague word “ideally” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "pretty background",
+        "detail": "vague word “pretty background” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 2,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 0,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I030",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1smb9zl/hiring_brand_website_designer_for_music/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Brand + Website Designer for Music Artist/Entertainment Company\n\nI’m building a multi-brand entertainment company centered around a music group, individual artists, and future creative projects (music, visual content, and IP development).\n\nI already have a strong visual direction and extensive reference material (moodboards, concepts, aesthetic direction), but I need help organizing and executing it into a cohesive, professional brand presence.\n\nScope of Work:\n- Develop a cohesive brand kit (colors, typography, visual identity system)\n\n-Design a logo for the company\n\n- Design a website (artist/company site — Framer, Wix, or similar preferred)\n\n- Translate existing Pinterest/moodboards into a polished, industry-ready brand\n\n- Optional: social media visual templates (IG, TikTok, etc.)\n\nBudget:\n$200-$950+ depending on services provided",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Website, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "formats",
+        "detail": "“Files to hand over” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "strong",
+        "detail": "vague word “strong” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "extensive",
+        "detail": "vague word “extensive” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "cohesive",
+        "detail": "vague word “cohesive” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "polished",
+        "detail": "vague word “polished” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "industry-ready",
+        "detail": "vague word “industry-ready” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "depending on services provided",
+        "detail": "vague word “depending on services provided” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 3,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 8,
+      "vague_caught": 2,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I031",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1k9pqth/hiring_freelance_web_designer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[[Hiring]] Freelance Web Designer\n\n📣 Looking for a Website Designer!\n\nHey everyone — I’m launching a satirical news site and I’m looking for a freelancer to help me set up a clean, professional-looking homepage that will be easy for me to update each day\n\nGoal: • Make the homepage look like a real newspaper front page (with a featured article and a grid of smaller articles) • Set up basic blog functionality so I can easily post new satirical headlines and stories • Help connect a print-on-demand shop (shirts, stickers, etc.) • Bonus points if you can help with basic newsletter/email list setup!\n\nBudget: Open depending on experience and scope (please send me your rates and a few examples of your work!) MINIMUM OFFERED IS $20/hr",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "easy",
+        "detail": "vague word “easy” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "etc.",
+        "detail": "vague word “etc.” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Bonus points",
+        "detail": "vague word “Bonus points” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Open depending on experience and scope",
+        "detail": "vague word “Open depending on experience and scope” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "content",
+        "detail": "“Who provides the content” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 6,
+      "false_missing": 1,
+      "vague": 7,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I032",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1tuv4hp/hiring_website_header_banner_from_existing_logo/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Website Header Banner From Existing Logo ($50-$100/open to quotes)\n\nLooking for a graphic designer or Canva expert.\n\nI need a professional website header/banner created from my existing Sweet Jean's Candy Company logo.\n\nThis is NOT a rebrand. I want to keep the current denim, stitching, rivet, and leather patch aesthetic.\n\nThe original logo was created through VistaPrint, and I only have a flattened image. I need the logo adapted into a larger, cleaner website header that works well on desktop, tablet, and mobile.\n\nRequirements:\n• Preserve current branding and style\n• Larger leather patch for better readability\n• Website-ready banner\n• Fully editable in Canva for future updates",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Website, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "larger",
+        "detail": "vague word “larger” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "cleaner",
+        "detail": "vague word “cleaner” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "works well",
+        "detail": "vague word “works well” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Website-ready",
+        "detail": "vague word “Website-ready” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "open to quotes",
+        "detail": "vague word “open to quotes” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 6,
+      "vague_caught": 1,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I033",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1uxcz27/hiring_brand_designer_for_a_small_theater_company/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[HIRING] Brand designer for a small theater company / cultural experience — logo, visual system, website direction\n\nThe brand should feel\nPremium, inviting, charming, and atmospheric. Mature not stuffy, theatrical not cliché, warm not cute. Think creative art poster meets a timeless, classy invitation. Intimate, editorial, and distinctive.\nI’m trying to avoid anything that feels too startup-y, too Broadway, too luxury-hotel, or too template-y. The goal is something cultured, intelligent, and visually ownable.\nInitial brand and marketing strategy work has already been developed, including positioning, audience, tone, and messaging. I can share that document with selected candidates during the next step.\nDream Scope:\n\n* Primary logo or wordmark\n* Secondary mark/ monogram / brand symbol\n* Brand Color palette\n* Website: landing page layout exploration\n* Typography recommendations/guide\n* Multi-page document layout\n* Exported assets ready for web/social/print use\n\nBudget:\nStarting at $800. Open to discussing scope and budget.\nIdeal designer:\n\n* Has experience creating full visual identity systems, not only standalone logos\n* Has strong typography, color, and layout instincts\n* Understands how to build a brand that feels distinctive without becoming overdesigned\n* Is comfortable working with feedback and refining direction quickly\n* Has taste that leans editorial, arts/culture, hospitality, publishing, or boutique cultural brands\n* Is available for a quick turnaround.\n\nExperience with theater is not required, but an interest in arts, culture, interiors, events, or live experiences would be a plus.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "cultured",
+        "detail": "vague word “cultured” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "intelligent",
+        "detail": "vague word “intelligent” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "visually ownable",
+        "detail": "vague word “visually ownable” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "overdesigned",
+        "detail": "vague word “overdesigned” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "quick turnaround",
+        "detail": "vague word “quick turnaround” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "revisions",
+        "detail": "“Rounds of changes” is in the request but listed as missing"
+       }
+      ],
+      "missing": 2,
+      "missing_caught": 2,
+      "present": 7,
+      "false_missing": 1,
+      "vague": 21,
+      "vague_caught": 16,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I034",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1x11ua4/hiring_looking_for_web_designer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[hiring] looking for web designer\n\nLooking for a web designer who can code my business webpage following a design i sketched. From scratch until the website is online I will need support. It’s a simple design, no shop and shouldn’t be too much work.\n\nWilling to pay 20€/h but prefer a fixed price. Please reach out with your price and if possible portfolio and reference projects you’ve done.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "shouldn’t be too much work",
+        "detail": "vague word “shouldn’t be too much work” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "I will need support",
+        "detail": "vague word “I will need support” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I035",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1hzexaa/hiring_online_looking_for_a_logo_designer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] (Online) Looking for a logo designer\n\nLooking for someone to create a logo fore that can work on most kinds of media fory brand new company. (Think on invoices, website, email signature and so on.)\n\nThe company name is \"DigiBytes\", doing IT-consultancy, and to be quite honest I'm not sure what type of logo I'm looking for. I suppose not something very complicated or extremely stylized. Something that can fit the theme of the business.\n\nSend me a PM or something with work you've done before for a chat or add me on Discord and we can take it from there. My username is <snip>\n\nPreferably I'd like to keep the budget within $100, but I realize designers and digital marketers are extremely undervalued so I'd like to work with you on pricing if it's within my means.\n\nI'll preferably pay you through PayPal or bank transfer as I'm not into crypto, and we don't have cash app/Venmo/Chime/etc. in Europe.\n\nTIA for your consideration!",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "most kinds of media",
+        "detail": "vague word “most kinds of media” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "not sure",
+        "detail": "vague word “not sure” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Preferably",
+        "detail": "vague word “Preferably” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "within my means",
+        "detail": "vague word “within my means” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "formats",
+        "detail": "“Files to hand over” is in the request but listed as missing"
+       }
+      ],
+      "missing": 4,
+      "missing_caught": 3,
+      "present": 5,
+      "false_missing": 1,
+      "vague": 8,
+      "vague_caught": 4,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I036",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/zm2ql3/hiring_online_logo_for_an_restaurant/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] (Online) Logo for an Restaurant\n\nHello Everyone, I am in a need of logo designer who could create a logo design for an Restaurant. Attachment is included and I would like the logo to have the building in it.\n\nName: Neuwirt Should be kind of Medieval style / Austrian Restaurant\n\nImage: https://i.ibb.co/F3cmtcW/picture.jpg\n\nMy Budget is 120USD.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "formats",
+        "detail": "“Files to hand over” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "kind of",
+        "detail": "vague word “kind of” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 1,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I037",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1ul8fgj/hiring_logo_refinement_vector_finalization_350/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Logo refinement + vector finalization — $350.\n\n[Reference images.](https://imgur.com/a/4JeFI9e)\n\nThe core concept has been established. I'm looking for refinement rather than a ground-up redesign. I have a glyph: a gold omega formed into a gate/threshold with a stairway inside it, plus a wordmark lockup. I need a designer to refine and productionize it.\n\nThe mark:\n\nA brand symbol for a streaming/media project. It's an invitation: the \"end\" (omega) is a threshold through which a new beginning (stairs) is found. The message is \"you can always come back.\" It needs to work at every scale: social avatar, stream overlay, apparel, LED sign, eventually a ring.\n\nScope of work:\n\nOptical refinement of the staircase. They read as a pyramid silhouette or ziggurat rather than a staircase receding into a threshold. I'm looking for whatever geometric adjustments best communicate depth and ascent while preserving simplicity. The current prototype has 4 steps—explore 3-5 steps and recommend whichever version produces the best, most thematically accurate read at favicon size and larger applications.\n\nMaster vector files. Clean, hand-drawn paths (Al + SVG + EPS). Not auto-traced.\n\nOne-color versions. Black on white, white on black, gold on black.\n\nFinalized lockup. Glyph integrated into the \"ToR / TEMPLE OF RETURN\" wordmark, horizontal and stacked variants. Wordmark letterforms finalized as vectors, identify the closest matching licensed typeface for brand use, or recommend a companion serif.\n\nConsistent finish. One canonical gold texture applied across glyph and lockup (currently the avatar and lockup have different finishes), delivered as a layered file with the flat vector underneath. Think warm brass/champagne metal, engraved.\n\nOne-page usage/construction sheet. Minimum sizes, clearspace. I also want the geometry of the final glyph, circles, spacing, radii and proportions.\n\n32px test. Final glyph must survive favicon size.\n\nBudget: $350 fixed, half upfront, half on delivery.\n\nWhat I'm looking for: Portfolio with lettering, luxury, or editorial identity work. The aesthetic register is prestige title-card (A24/HBO), not esports. If your portfolio is gaming logos, this probably isn't the fit.\n\nPlease reply or DM with 2-3 relevant portfolio pieces and your turnaround estimate.\n\nAll rights to final deliverables transfer to me upon final payment (work-for-hire). The underlying glyph design is mine; you're being hired to refine and productionize it.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "whatever geometric adjustments best communicate",
+        "detail": "vague word “whatever geometric adjustments best communicate” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "the best, most thematically accurate read",
+        "detail": "vague word “the best, most thematically accurate read” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Clean",
+        "detail": "vague word “Clean” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "luxury",
+        "detail": "vague word “luxury” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "prestige",
+        "detail": "vague word “prestige” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "warm",
+        "detail": "vague word “warm” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 2,
+      "missing_caught": 1,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 6,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I038",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/g54ds9/hiring_us_need_a_logo_designed_for_my_company/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] (US) Need a logo designed for my company\n\nI am starting a company and I am looking for someone to design a logo, color scheme, and a favicon (or smaller versions of the logo).\n\nI am willing to pay 30 USD per hour, more if your portfolio demands it.\n\nPlease just link me and/or pm me your portfolio and I will look at them tonight and respond within a day.",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "brand",
+        "detail": "“Brand name and use” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "formats",
+        "detail": "“Files to hand over” is in the request but listed as missing"
+       }
+      ],
+      "missing": 6,
+      "missing_caught": 3,
+      "present": 3,
+      "false_missing": 1,
+      "vague": 1,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I039",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1il2kcz/hiring_for_buisness_logo/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] for buisness logo\n\nHey everyone looking for logo to be made for my company! Will pay one hour minimum of 15$ an hour will also pay more if the logo is worth more meaning the better your work is the more I’ll pay you. I believe someone should be paid there value honestly my top is around 100$-150$ I’m looking for\n-Hi res png with transparent background would like to be able to change the colors on my own after if this is possible if not I would like a pink version with a black background and clear background also.\n\n* my company is kawaii so would like it to be a girl wearing cat ears maybe sometime of illustration. I do have some examples.\n\nIn buying this logo and image I would expect to essentially own it and not see it being used anywhere else. Hope this is okay!",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "worth more",
+        "detail": "vague word “worth more” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "if this is possible",
+        "detail": "vague word “if this is possible” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "maybe",
+        "detail": "vague word “maybe” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "sometime of illustration",
+        "detail": "vague word “sometime of illustration” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 2,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I040",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/okud3v/hiring_simple_text_logo_needed/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[hiring] Simple text logo needed\n\nI need a simple text logo created for a small business, I already have an example of what I need done, just need it tweaked slightly. Thanks!\n\nedit to add price range, $20-$50 should be fine? I think? haha it should be pretty simple but I know no one likes to work for too cheap!",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "brand",
+        "detail": "“Brand name and use” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "tweaked slightly",
+        "detail": "vague word “tweaked slightly” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "should be fine? I think?",
+        "detail": "vague word “should be fine? I think?” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "pretty simple",
+        "detail": "vague word “pretty simple” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "too cheap",
+        "detail": "vague word “too cheap” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I041",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/18ligxi/hiring_graphic_designer_needed_for_company_logo/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "Hiring] Graphic Designer Needed for Company Logo\n\nHello, Forhire community,\n\nMy nonprofit organization and I are looking for a graphic designer who can design our organization's logo. We are willing to pay $100 for the job. If you are interested, please message, me and show previous work or portfolio.\n\nBeing that we are a nonprofit, we are looking for someone with experience with corporate professional logos. Feel free to message me with questions.\n\nTo give a timeline on the selection, my team and I will be reviewing all the portfolios and will choose one designer to work with by this Wednesday evening. Thank you all who are interested!",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 1,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I042",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1apu07x/hiring_logo_design_basic_branding_300/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[HIRING] Logo Design & basic branding - $300\n\nHi, I'm hiring a designer to help create a logo and associated branding stuff for a new project. The project is in the real estate space but will be a heavy text-content based site with real estate listings integrated where it makes sense.\n\n* Logo design with a basic but custom illustration\n* Branding: choose a color palette and typefaces for a content-heavy site\n* Landing Page wireframe to show how the above could be used (nothing fancy here at all, literally just rectangles are fine...more interested in how text colors would appear on background colors, etc.)",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "associated branding stuff",
+        "detail": "vague word “associated branding stuff” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "where it makes sense",
+        "detail": "vague word “where it makes sense” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "etc.",
+        "detail": "vague word “etc.” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I043",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/z2hwh8/hiring_in_need_of_a_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] In need of a website\n\nI am in the process of starting a construction business (roof installation) and I am in need of a website. I am hoping to find someone who can help me create a custom theme wordpress website and around 15 pages. I am not very familiar with the technical aspects of this, so I would need someone who is able to guide me through the process. My budget is around 4000-6000$.\n\nIf you're interested, please pm me with your portfolio.\n\nThanks!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "custom",
+        "detail": "vague word “custom” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "guide me through the process",
+        "detail": "vague word “guide me through the process” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 4,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I044",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1kugao3/hiring_website_creator_50/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[hiring] website Creator $50\n\nLooking for someone to create me either a Facebook page or a website for a dog walking business that I'm starting in my small community I'm giving you full range complete creativity is welcome and if you have any ideas on how I can get more traffic to my page please feel free to share we'll pay $50 upon completion of the site",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "pages",
+        "detail": "“Pages” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "full range",
+        "detail": "vague word “full range” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "complete creativity",
+        "detail": "vague word “complete creativity” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "more traffic",
+        "detail": "vague word “more traffic” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” is in the request but listed as missing"
+       }
+      ],
+      "missing": 7,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 1,
+      "vague": 4,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I045",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/gowa3b/hiring_need_a_new_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[HIRING] Need a new website\n\nHello! I work as a designer. I have a website with Livebooks.\n\nYou can look on their website to see the types of designs they have.\n\nI would like someone to replicate my current website with some small changes and a few updates.\n\nSo I think it will simplify the process if you're able to see exactly how my website works and just make one that's the same or similar.\n\nThe website is strictly a portfolio website with three galleries. There are no commerce or subscription pages.\n\nIf you are interested in the project please send a link or links where I can view your work and let me know your rates. This project pays $20 per hour minimum but I would rather have someone agree on a fee for the whole project once the details are understood.\n\nPlease let me know if you are based in the US.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "revisions",
+        "detail": "“Rounds of changes” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "the same or similar",
+        "detail": "vague word “the same or similar” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "minimum",
+        "detail": "vague word “minimum” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I046",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/c9gy7d/hiring_website_needed/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] website needed\n\nI paid an expensive firm to create a website for my bakery. Bad mistake! I’ve been open for 6 weeks now, and I can’t get them to even put me on the schedule. Customer complaints about not having a website are coming in daily!\n\nI currently have an A2 hosted site, with a landing page and a Mailchimp signup. Supposedly there is a wordpress site already created behind the landing page.\n\nI need a website that includes the following:\n\nAll normal expected web pages (contact info, descriptions, about us, FAQs, etc). I have text and photos.\n\nA menu where you can click on the item and see the nutritional info (I have the PDFs). I’d like to be able to add and subtract from this myself.\n\nLinks to Caviar, Facebook, Instagram.\n\nA web commerce site (for end of summer) for when we start shipping).\n\nDessertcrazy is the first keto, low carb, gluten-free bakery in Philadelphia. Help us get the word out.\n\nI understand the labor and costs associated with this, and I’m happy to pay. If possible, I’d hope to use what they’ve already done.\n\nPlease send me samples of other websites you’ve done along with timeframe, and a rough estimate (obviously we’ll need to talk more for you to give me a final estimate). I truly don’t know an exact cost, but I’m guessing it will be over 3k.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "normal expected",
+        "detail": "vague word “normal expected” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "If possible",
+        "detail": "vague word “If possible” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a rough estimate",
+        "detail": "vague word “a rough estimate” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 3,
+      "missing_caught": 2,
+      "present": 7,
+      "false_missing": 0,
+      "vague": 6,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I047",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1ek8y1h/hiring_need_someone_to_build_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] need someone to build website\n\nHi, I need to someone to build a simple website (I'll pay ofc) with some simple features such as a flashcard section (similar to quizlet where u can click and it shows question and answer). I also need it to accept payment for a premium version of my product. Feel free to dm, thanks!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "some simple features",
+        "detail": "vague word “some simple features” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "such as",
+        "detail": "vague word “such as” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "similar to quizlet",
+        "detail": "vague word “similar to quizlet” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I048",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/16u4w0n/hiring_looking_for_someone_or_a_couple_people_to/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[HIRING] Looking for someone or a couple people to help build a website.\n\nHey like the title suggest I am looking for someone or a couple people who can build a website. I have a clear vision of what I would like to website will look like and would love to work with someone who can bring the vision to life.\n\nFeel free to message me here on reddit and will provide other forms of communication.\n\nCompensation - range of $2,000-$4500 (VARIES) INCLUDED SO POST DOESN'T GET DELETED. Being generous so I can bring people onto the team.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "content",
+        "detail": "“Who provides the content” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "a clear vision",
+        "detail": "vague word “a clear vision” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "bring the vision to life",
+        "detail": "vague word “bring the vision to life” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "VARIES",
+        "detail": "vague word “VARIES” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "generous",
+        "detail": "vague word “generous” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I049",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/h7tjae/hiring_i_need_someone_to_help_me_finish_my_website/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] I need someone to help me finish my website.\n\nI'm looking for an intermediate web developer to help me finish my personal blog. I was working on the site myself but ran into some issues. I would like someone with a bit of experience to help me finish this up. The languages used are CSS, HTML, and Javascript. Feel free to ask any questions. My Budget is $200 - 500.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "intermediate",
+        "detail": "vague word “intermediate” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "some issues",
+        "detail": "vague word “some issues” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a bit of experience",
+        "detail": "vague word “a bit of experience” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "finish this up",
+        "detail": "vague word “finish this up” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 6,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I050",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/ercmp9/hiring_looking_to_get_a_website_with_a_few/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] Looking to get a website with a few requirements - 20/h\n\nThe requirements are:\n\n* fetch real-time data from another website to present in UI. Will stream at around 3 messages/sec.\n* allow the user to interact with sqlite data in a defined way. Page must not reload upon getting such a request, thus some sort of async js is likely required. Would settle for simpler alternatives;\n* must look professional. To not reinvent the wheel, likely some bootstrap theme will be necessary.\n* total pages: register, login, pretend-trade, template\n\nEssentially it would be bitcoin pretend-trade page, but without any of the logic or the underlying difficulties, just simple defined logic between the user and database. Other than websockets, and making it look good, there's nothing too difficult or demanding. Must be relatively easy to tinker, so no need for enterprise-grade anything.\nI've unfortunately been scammed by a dev (have half-built website to prove), so am looking to run a tighter ship. If upfront payment is required, do not apply.\nSince the scope is very limited I'd need it done within a few weeks.\nWe'd arrange a total sum, rather than a per hour amount. Would pay in crypto.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "some sort of",
+        "detail": "vague word “some sort of” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "simpler alternatives",
+        "detail": "vague word “simpler alternatives” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "look good",
+        "detail": "vague word “look good” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "nothing too difficult",
+        "detail": "vague word “nothing too difficult” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 6,
+      "false_missing": 0,
+      "vague": 7,
+      "vague_caught": 3,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I051",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1hvaokr/hiring_website_developer/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] website developer\n\nI'm looking to make a website which is a bank of multiple choice questions that healthcare professionals subscribe to a small cost to access.\n\nThe website should track their work and provide evidence for their continuing professional development.\n\nThey should be able to filter what sort of questions they want to do, such as the specialty, the topic, and the resource.\n\nI'm expecting LearnDash to make facilitate some of these features. As a result my budget is around £3000.",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "a small cost",
+        "detail": "vague word “a small cost” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "what sort of",
+        "detail": "vague word “what sort of” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 6,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I052",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/blehod/hiring_online_need_someone_to_make_a_listings/); marks drafted by Claude, confirmed by Priyabrata Mondal",
+      "text": "[Hiring] (Online) Need someone to make a listings website\n\nPreferably on Wordpress, very basic, only for one industry, will not require many catergories only about 3, with option for companies to add and update their own listings, banner adverts and the ability to take online payments, many thanks, cost price in the region of about £500",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "pages",
+        "detail": "“Pages” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "hosting",
+        "detail": "“Domain and hosting” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "Preferably",
+        "detail": "vague word “Preferably” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "about 3",
+        "detail": "vague word “about 3” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "in the region of about",
+        "detail": "vague word “in the region of about” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 4,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I053",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/i1sqzg/hiring_looking_to_hire_some_talent_to_revamp_our/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[HIRING] Looking to hire some talent to revamp our website\n\nHey guys,\n\nI'm looking for an experienced freelancer to help revamp our website. Having done 8+ years of web design & development myself prior to starting this company in 2014, I'm looking to go for somewhat of a corporate feel with a clean and modern look according to the new standards.\n\nOur current website: http:/axxon.co\n\nPlease pm me your website with a portfolio of recent work that you've done. Preferably of websites that are currently live so I can take a look of the websites as well.\n\nBudget is around $2000",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "somewhat",
+        "detail": "vague word “somewhat” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "corporate feel",
+        "detail": "vague word “corporate feel” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "clean",
+        "detail": "vague word “clean” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "modern",
+        "detail": "vague word “modern” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "the new standards",
+        "detail": "vague word “the new standards” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 7,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 6,
+      "vague_caught": 1,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I054",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/162rldf/hiring_looking_for_a_developer_that_can_create_a/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] LOOKING FOR A DEVELOPER THAT CAN CREATE A WEBSITE BY USING OTHER WEBSITES AS REFERENCE\n\nI'm looking for a skilled developer who will be able to duplicate parts of websites and compile them together into one.\nI can provide you with more details in private messages.\nBudget: 200- 500$ DM me on reddit or comment below your discord ID so that i can reach out to you",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "features",
+        "detail": "“What it must do” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "skilled",
+        "detail": "vague word “skilled” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "parts of websites",
+        "detail": "vague word “parts of websites” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "more details in private messages",
+        "detail": "vague word “more details in private messages” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 7,
+      "missing_caught": 5,
+      "present": 3,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I055",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/gdl3t7/hiring_need_website_created_for_online_ad_listings/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[HIRING] Need website created for online ad listings\n\nHello, I am in need of someone who can create a website for me. The website would be a place for people to submit listings of products for sale, with information 100% provided by the ad poster. The website would have to have a payment processor for \"sponsored\" ad listings that would be highlighted.\n\nAlso, a search function with category tags would also be necessary for the site.\n\nMust be an English speaker and able to accept payment via PayPal.\n\nBudget is anything less than 5K USD for total work, but am willing to negotiate. Thanks!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "deadline",
+        "detail": "“Deadline” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "anything less than",
+        "detail": "vague word “anything less than” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "willing to negotiate",
+        "detail": "vague word “willing to negotiate” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 4,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 2,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I056",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1vlexdh/hiring_shopify_website_upgrade_in_india_l_pay_23k/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "Hiring] Shopify Website Upgrade in India l Pay 2-3k\n\nLooking for someone to improve my Shopify website\n\nI’m looking for someone who can upgrade my existing Shopify website and make it look considerably better.\n\nIt’s currently quite basic (that was intentional), but I’d now like to improve the overall look and feel, especially on mobile, and make the website faster and easier to use.\n\nNothing too complicated — just someone who can take the existing website and make it look more polished and improve the overall user experience.\n\nIf you have experience with Shopify and have done similar work, please DM me with some examples of your work and your charges.\n\nThanks!",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "quite basic",
+        "detail": "vague word “quite basic” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "Nothing too complicated",
+        "detail": "vague word “Nothing too complicated” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 5,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 8,
+      "vague_caught": 6,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I057",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/sc7l3y/hiring_need_someone_to_create_website_for_us/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] need someone to create website for us.\n\nPlease email —> [email removed]\n\nBallpark price range $100-200 (depends on quality of your PAST work, but the website you create us must be up to par with the quality.)\n\nSend some work that you have done previously, if we are interested in your work we will reply to discuss what we want and get a quote from you.\n\nThe website isn’t complex, and we would like it finished within the week if possible. We have members of our team monitoring emails 24/7 so we will most likely find someone in first 24 hours.\n\nThis could lead to future work as well if you have a strong background/ knowledge as a dev.\n\nThanks everyone!\n\nCheers",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "Ballpark",
+        "detail": "vague word “Ballpark” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "depends on",
+        "detail": "vague word “depends on” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "up to par",
+        "detail": "vague word “up to par” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "isn’t complex",
+        "detail": "vague word “isn’t complex” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "within the week if possible",
+        "detail": "vague word “within the week if possible” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 6,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 5,
+      "vague_caught": 0,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I058",
+      "kind": "request",
+      "language": "english",
+      "type": "website",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/1k4utvf/hiring_website_redesign_for_service_based/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] Website redesign for service based business. Potentially SEO also\n\nNeed redesign of dumpster rental website. Need multiple pages for services and service areas. Budget $1000+ Must have examples of work Thanks",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "$1000+",
+        "detail": "vague word “$1000+” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 6,
+      "missing_caught": 5,
+      "present": 4,
+      "false_missing": 0,
+      "vague": 3,
+      "vague_caught": 2,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I059",
+      "kind": "request",
+      "language": "english",
+      "type": "app",
+      "written_by": "A real client's post (https://www.reddit.com/r/forhire/comments/q81cfw/hiring_online_websiteapplication_developer/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] (Online) Website/Application Developer\n\nLooking for someone to design a vibrant, exciting, interactive application for website and potentially mobile for our event planning business. Think Forge of Empires meets Wedding planning, but simplicity is key. We want people to be able to arrange seating, floor plans, and even animate a timeline so when they press play they can see how the sequence of events will flow throughout the evening. I don't know much about coding, but I'm thinking Java or Flash? Pay will depend on resume/ previous work, open to first time designers though!! Pay is negotiable, I am not sure what fair pricing is, if it blows us away we could be willing to go higher, but current budget is $3K. Please send message on Reddit so we can connect",
+      "ai_used": true,
+      "detected_type": "website",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Website, should be App"
+       },
+       {
+        "what": "missing",
+        "decision": "accounts",
+        "detail": "“Accounts and data” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "potentially",
+        "detail": "vague word “potentially” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "negotiable",
+        "detail": "vague word “negotiable” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "blows us away",
+        "detail": "vague word “blows us away” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 5,
+      "missing_caught": 4,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 7,
+      "vague_caught": 4,
+      "type_ok": 0,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I060",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1x91nf6/hiring_logo_visual_style_website_for_freelance_it/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "[Hiring] Logo, visual style + website for freelance IT consultant | Remote, EU-based preferred | Budget +- €2 000\n\nHi all,\nI’m a freelance IT consultant working mainly with mid-sized organisations and non-profits in Belgium. My focus is process automation and custom platforms: replacing Excel and legacy workflows with proper tooling, building internal tools and intranets, and connecting systems that don’t talk to each other. Most of my work comes through referrals, but I want a brand and website that reflect the level I work at and that actually bring in leads.\nCurrent situation\nI have a simple one-page site under my own name that I built myself between client projects. It works, but it doesn’t build trust, doesn’t explain clearly what I do, and doesn’t convert. I’ll share the link in DMs so you can see the starting point.\nScope\n\n* Brand identity: logo, colour palette, typography, tone of voice and a short brand guide\n* A professional, modern website (open on the stack, but it needs to be fast, easy for me to maintain and solid on SEO basics)\n* Guidance on page structure and messaging. I’m a developer, not a copywriter, so help with copy is a big plus\n* Nice to have: a proposal template, email signature and a few social media templates so everything feels consistent\n\nTarget audience\nDecision makers at SMEs and non-profits: operations managers, finance people, general managers. People with a messy process who want someone to fix it end to end. The result should feel premium, clear and trustworthy. Not flashy, not startup-y.\nBudget and practical\n\n* Budget: €2 000 to €4 000 for the full package, depending on scope and experience. Fixed price preferred, but I’m open to an hourly rate with a clear estimate\n* Remote. I’m in Belgium, so someone in or near a European timezone is preferred for the occasional call\n* Individual freelancers only, please\n* Timeline is flexible, quality matters more than speed\n* Payment via invoice, milestone-based",
+      "ai_used": true,
+      "detected_type": "logo",
+      "misses": [
+       {
+        "what": "vague",
+        "word": "easy for me to maintain",
+        "detail": "vague word “easy for me to maintain” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "solid on SEO basics",
+        "detail": "vague word “solid on SEO basics” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a big plus",
+        "detail": "vague word “a big plus” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a few",
+        "detail": "vague word “a few” not flagged"
+       }
+      ],
+      "false_alarms": [],
+      "missing": 4,
+      "missing_caught": 4,
+      "present": 5,
+      "false_missing": 0,
+      "vague": 13,
+      "vague_caught": 9,
+      "type_ok": 1,
+      "bad_quotes": 0
+     },
+     {
+      "id": "I061",
+      "kind": "request",
+      "language": "english",
+      "type": "logo",
+      "written_by": "A real client's post (https://www.reddit.com/r/DesignJobs/comments/1wjy481/quick_hiring/); marks drafted by Claude, confirmed by Tanmoy Ghosh",
+      "text": "Quick [Hiring]\n\n[Hi all, lm looking for someone to do a quick job for $20/hr. Shouldn’t take more than an hour. Just cleaning up/recreating a design in a correct scale and sending me the finished pdfs (2 things). Basically it’s ai designed already, I just want real human finished work/touches. Thanks!",
+      "ai_used": true,
+      "detected_type": "generic",
+      "misses": [
+       {
+        "what": "type",
+        "detail": "read as Other, should be Logo or branding"
+       },
+       {
+        "what": "missing",
+        "decision": "brand",
+        "detail": "“Brand name and use” not listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "concepts",
+        "detail": "“Number of concepts” not listed as missing"
+       },
+       {
+        "what": "vague",
+        "word": "cleaning up",
+        "detail": "vague word “cleaning up” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "a correct scale",
+        "detail": "vague word “a correct scale” not flagged"
+       },
+       {
+        "what": "vague",
+        "word": "real human finished work/touches",
+        "detail": "vague word “real human finished work/touches” not flagged"
+       }
+      ],
+      "false_alarms": [
+       {
+        "what": "missing",
+        "decision": "style",
+        "detail": "“Look and feel” is in the request but listed as missing"
+       },
+       {
+        "what": "missing",
+        "decision": "done",
+        "detail": "“What counts as done” is in the request but listed as missing"
+       }
+      ],
+      "missing": 3,
+      "missing_caught": 1,
+      "present": 6,
+      "false_missing": 2,
+      "vague": 4,
+      "vague_caught": 1,
+      "type_ok": 0,
+      "bad_quotes": 0
+     }
+    ],
+    "date": "2026-12-13",
+    "commit": "423d64f",
+    "model": "openai/gpt-oss-120b on Groq (61 of 61 cases read by the AI)"
+   }
   }
  },
  "runs": [
@@ -4950,6 +9166,32 @@
   },
   {
    "date": "2026-12-13",
+   "commit": "423d64f",
+   "mode": "ai",
+   "set": "holdout",
+   "totals": {
+    "requests": 15,
+    "replies": 0,
+    "ai_used": 15,
+    "missing": 65,
+    "missing_caught": 56,
+    "present": 60,
+    "false_missing": 0,
+    "vague": 19,
+    "vague_caught": 16,
+    "type_ok": 15,
+    "bad_quotes": 0,
+    "reply_answered": 0,
+    "reply_settled_ok": 0,
+    "reply_not_answered": 0,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 0,
+    "reply_asked_back": 0,
+    "reply_bad_quotes": 0
+   }
+  },
+  {
+   "date": "2026-12-13",
    "commit": "9f05bad",
    "mode": "code",
    "set": "holdout",
@@ -4964,6 +9206,32 @@
     "vague": 19,
     "vague_caught": 3,
     "type_ok": 15,
+    "bad_quotes": 0,
+    "reply_answered": 0,
+    "reply_settled_ok": 0,
+    "reply_not_answered": 0,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 0,
+    "reply_asked_back": 0,
+    "reply_bad_quotes": 0
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "commit": "423d64f",
+   "mode": "ai",
+   "set": "independent",
+   "totals": {
+    "requests": 61,
+    "replies": 0,
+    "ai_used": 61,
+    "missing": 303,
+    "missing_caught": 229,
+    "present": 288,
+    "false_missing": 22,
+    "vague": 308,
+    "vague_caught": 120,
+    "type_ok": 49,
     "bad_quotes": 0,
     "reply_answered": 0,
     "reply_settled_ok": 0,
@@ -4997,6 +9265,32 @@
     "reply_wrongly_settled": 0,
     "reply_unclear": 0,
     "reply_asked_back": 0,
+    "reply_bad_quotes": 0
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "commit": "423d64f",
+   "mode": "ai",
+   "set": "tuning",
+   "totals": {
+    "requests": 20,
+    "replies": 8,
+    "ai_used": 28,
+    "missing": 78,
+    "missing_caught": 77,
+    "present": 65,
+    "false_missing": 0,
+    "vague": 26,
+    "vague_caught": 25,
+    "type_ok": 20,
+    "bad_quotes": 0,
+    "reply_answered": 7,
+    "reply_settled_ok": 7,
+    "reply_not_answered": 12,
+    "reply_wrongly_settled": 0,
+    "reply_unclear": 9,
+    "reply_asked_back": 8,
     "reply_bad_quotes": 0
    }
   },
