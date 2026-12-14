@@ -306,8 +306,8 @@ text and is not kept by ScopeLock.
    Hinglish client messages, more apps and videos.
 2. **Better on vague words and contradictions:** fix what the real posts showed (adjectives about the look, such as
    "vintage" or "timeless"), catch more contradictions, then check it on posts we have not seen.
-3. **Steadier AI reading:** a second key or a paid plan, and caching the reviews of the sample requests so demos do
-   not spend the allowance.
+3. **Steadier AI reading:** a paid plan or a second provider behind the same verifier, so the main model never runs
+   out, and a paid server that never sleeps. (The sample requests are already read ahead, so demos do not wait.)
 4. **Client sign-off and quote to invoice:** the client approves the brief and the quote on their own page, and
    accepted changes add up into the final invoice.
 
