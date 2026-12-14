@@ -6,9 +6,9 @@ confirmed points, and a short list of questions to send back. It never fills a g
 
 Built by **GodCoders** for the BriefReady brief. **Round 3 slides:** [docs/ScopeLock-Round3.pdf](docs/ScopeLock-Round3.pdf) (17 slides, PDF).
 
-**Try it:** https://scope-lock-beta.vercel.app (the API runs on Render's free plan, which sleeps after 15 idle minutes;
-the first request then takes 30 to 50 seconds, and the page says it is waking the server. Before a demo, open the site
-a minute early: the page wakes the server as it loads).
+**Try it:** https://scope-lock-beta.vercel.app (the API runs on Render's free plan, which sleeps after 15 idle minutes.
+A free UptimeRobot monitor calls its health check every 5 minutes, so it stays awake; if it ever does sleep, the first
+request takes 30 to 50 seconds and the page says it is waking the server).
 
 ![The whole loop: the bakery request marked up, questions written, two client replies read, and the brief filled in](docs/tour.gif)
 
@@ -56,7 +56,7 @@ The model reads; code decides.
   ("5 pages") or a date in the past does not.
 - **A first look while typing:** the red pen underlines vague words in the box as they are typed, and ticks off a budget figure, a date and an example to follow. It runs in the browser from a copy of the server's word list, and a test keeps the two lists the same. A `.txt` file can be dropped on the box, and `?` lists the keyboard shortcuts.
 - **Comes back to you:** your last six reviews are kept in this browser (local storage, never the server) and listed on the first screen; "New request" can be undone for a few seconds, edits and replies included, and "Edit the request" puts it back in the box to review again.
-- **Waking the free server:** the page calls the API's health check as soon as it opens, and if a request is slow before the server has answered once, it says the server is waking (with a Stop button) rather than leaving the wait unexplained. A GitHub Actions job also calls the health check on a 10-minute schedule, but GitHub runs free scheduled jobs late and rarely (about twice a day in practice), so it does not stop the server sleeping.
+- **Waking the free server:** the page calls the API's health check as soon as it opens, and if a request is slow before the server has answered once, it says the server is waking (with a Stop button) rather than leaving the wait unexplained. An UptimeRobot monitor (free plan) calls the health check every 5 minutes, which keeps the server awake. A GitHub Actions job on a 10-minute schedule is kept as a backup, but GitHub runs free scheduled jobs late and rarely (about twice a day in practice), so it does not do this on its own.
 - **Works without a mouse or a big screen:** a skip link, every point reachable by keyboard, arrow keys between tabs, Back returning from a review to the request box, and on a phone each point has "Show it in the request", which scrolls to the client's words and back.
 
 ### The loop: from the first message to a quote
@@ -292,7 +292,7 @@ text and is not kept by ScopeLock.
   tested only on cases our team wrote.
 - **Free AI allowance:** when Groq's daily allowance runs out, the smaller model reads, then code checks only; the
   page always says which.
-- **The free server sleeps** after 15 idle minutes, so the first request can take 30 to 50 seconds.
+- **A free server:** it is kept awake by a 5-minute health check from UptimeRobot. If that monitor stops, the server sleeps after 15 idle minutes and the first request takes 30 to 50 seconds.
 - **Only some contradictions are caught:** two budgets or dates, a budget word next to a figure, and an app wanted
   in days. Others, such as "premium" next to a very small budget, are not.
 - **A few rush words are read as deadlines** when they are about something else ("quick context", "meet as soon as
