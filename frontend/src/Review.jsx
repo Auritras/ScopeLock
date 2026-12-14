@@ -754,13 +754,13 @@ function Brief({ asks = new Set(), onAsk, changes, onChanges, fresh, fields, set
           : <span key="ready" className="stamp stamp-ready inline-block border-[3px] border-green px-3 py-1 font-mono text-sm font-medium tracking-wide text-green">Ready to start</span>}
         <div className="grid w-full grid-cols-2 gap-2 whitespace-nowrap sm:ml-auto sm:flex sm:w-auto">
           <SwapButton onClick={onCopy} done="Copied" className="rounded-lg bg-green px-3 py-2 text-sm font-semibold text-bone hover:bg-green/90 sm:px-4">Copy brief</SwapButton>
-          <button onClick={() => window.print()} aria-label="Print or save as PDF" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
+          <button onClick={() => window.print()} className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
             <span className="sm:hidden">Save PDF</span><span className="hidden sm:inline">Print or save as PDF</span>
           </button>
-          <SwapButton onClick={onDownload} done="Saved" aria-label="Download as Markdown (.md)" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
+          <SwapButton onClick={onDownload} done="Saved" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
             <span className="sm:hidden">.md file</span><span className="hidden sm:inline">Download .md</span>
           </SwapButton>
-          <SwapButton onClick={onDocx} done="Saved" aria-label="Download as Word (.docx), editable; Google Docs opens it too" title="Editable in Word or Google Docs, for attaching to a contract"
+          <SwapButton onClick={onDocx} done="Saved" title="Editable in Word or Google Docs, for attaching to a contract"
             className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
             <span className="sm:hidden">Word file</span><span className="hidden sm:inline">Word (.docx)</span>
           </SwapButton>
@@ -794,7 +794,7 @@ function Brief({ asks = new Set(), onAsk, changes, onChanges, fresh, fields, set
                 <span className="flex items-baseline gap-3">
                   {!f.value.trim() && asks.has(f.decision) && (
                     <button type="button" onClick={() => onAsk([f.decision])} className="whitespace-nowrap text-sm font-semibold text-pen-deep underline decoration-pen/40 underline-offset-2 hover:decoration-pen"
-                      aria-label={`To be confirmed: go to the question about ${f.label.toLowerCase()}`}>See the question</button>
+                      aria-label={`See the question about ${f.label.toLowerCase()} (to be confirmed)`}>See the question</button>
                   )}
                   <Chip status={status} label={partly ? 'Partly settled' : undefined} />
                 </span>

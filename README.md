@@ -49,7 +49,11 @@ The model reads; code decides.
 - **Contradictions are asked about:** "cheap" next to "budget 5 lakh" asks "Is 5 lakh the budget to plan for, or are
   you hoping to spend less?", and an app, or anything with logins, wanted "by next week" or in a few days is asked
   about ("Is the date fixed, and what must be ready by then?") rather than quoted on.
-- **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so.
+- **No AI, no problem:** without a key, or if the AI fails, the code checks still run and the screen says so. They
+  settle what code can read for certain: a calendar date ("launch on 15 January 2027") settles the deadline even
+  beside "fast", which stays as its own question ("Is 15 January 2027 the date to plan for, or do you need it
+  sooner?"), and a list of named pages ("4 pages: Home, Services, About, Contact") settles the pages. A count alone
+  ("5 pages") or a date in the past does not.
 - **A first look while typing:** the red pen underlines vague words in the box as they are typed, and ticks off a budget figure, a date and an example to follow. It runs in the browser from a copy of the server's word list, and a test keeps the two lists the same. A `.txt` file can be dropped on the box, and `?` lists the keyboard shortcuts.
 - **Comes back to you:** your last six reviews are kept in this browser (local storage, never the server) and listed on the first screen; "New request" can be undone for a few seconds, edits and replies included, and "Edit the request" puts it back in the box to review again.
 - **Waking the free server:** the page calls the API's health check as soon as it opens, and if a request is slow before the server has answered once, it says the server is waking (with a Stop button) rather than leaving the wait unexplained. A GitHub Actions job also calls the health check on a 10-minute schedule, but GitHub runs free scheduled jobs late and rarely (about twice a day in practice), so it does not stop the server sleeping.
@@ -265,7 +269,20 @@ text and is not kept by ScopeLock.
   page, both replies and the quote. Nothing scrolls sideways, and on touch screens every text button and checkbox has
   a tap area of at least 24px (WCAG 2.5.8).
 
-Not yet done: a test with a real screen reader and a full contrast audit.
+**Audit, 14 Dec 2026:**
+
+- **axe-core 4** (WCAG 2.0, 2.1 and 2.2 A and AA, plus best practice) on every screen of the loop, at 1280px and at
+  375px: home, the review's five tabs, the client's page and the reliability page. It found two problems, both fixed:
+  white text on the red buttons was 4.24:1 (the red is now #DC3426, 4.6:1), and some buttons were read out with a
+  name that did not contain their visible words ("See the question" was read as "To be confirmed: go to…"), which
+  breaks voice control. **After the fixes: 0 violations on every screen at both widths.**
+- **Lighthouse** (accessibility and best practices), desktop and mobile, on the home and reliability pages: **100 and
+  100** on both. A review page cannot be opened by Lighthouse (reviews live in the browser's own storage), so axe
+  covers those screens.
+- **Screen reader:** the spoken names were checked in the accessibility tree (the scope map reads "Pages: Missing",
+  the tabs read their counts, "Copied" is announced). A hands-on NVDA pass follows
+  [docs/SCREEN-READER-CHECK.md](docs/SCREEN-READER-CHECK.md); until its results are recorded there, treat it as not
+  done.
 
 ## Known limitations
 

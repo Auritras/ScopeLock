@@ -128,6 +128,60 @@ def _clause(text: str, start: int, end: int) -> str:
     return text[a:min(ends) if ends else len(text)].strip()
 
 
+_MON = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+# A calendar date: "15 January 2027", "Jan 15, 2027", "15th March", "15/01/2027", "2027-01-15". A month alone, or
+# "12/10" without a year, is not one.
+DATE = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?" + _MON + r"(?:,?\s+(?P<y1>20\d\d))?\b"
+                  r"|\b" + _MON + r"\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+(?P<y2>20\d\d)\b)?"
+                  r"|\b\d{1,2}[/.-]\d{1,2}[/.-](?P<y3>20\d\d)\b|\b(?P<y4>20\d\d)-\d{2}-\d{2}\b")
+
+
+def _date(text: str):
+    """The first calendar date in the text that is not in the past (by its year), or None."""
+    from datetime import date
+    for m in DATE.finditer(text):
+        year = next((int(y) for y in m.group("y1", "y2", "y3", "y4") if y), None)
+        if year is None or year >= date.today().year:
+            return m
+    return None
+
+
+_PAGE = r"[A-Za-z][A-Za-z&'/-]*(?:\s+[A-Za-z&'/-]+){0,2}"
+_PAGES_AFTER = re.compile(r"(?i)\b(?:(?P<n>\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\s+)?pages?\b"
+                          r"\s*(?:[:(–—-]|\b(?:like|including|incl\.?|such as|for|are|is)\b)\s*(?P<list>" + _PAGE +
+                          r"(?:\s*(?:,|/|&|\band\b)\s*" + _PAGE + r")+)")
+_PAGES_BEFORE = re.compile(r"(?i)(?P<list>" + _PAGE + r"(?:\s*(?:,|/|&|\band\b)\s*" + _PAGE + r")+)\s+pages?\b")
+_NOT_PAGES = re.compile(r"(?i)\b(?:social|facebook|instagram|linkedin|insta|fb|yellow)\b")
+
+
+def _page_list(text: str):
+    """A list of named pages ("4 pages: Home, Services, About, Contact", "home, about and contact pages"):
+    (start, end, names), or None. A count alone ("5 pages") names no pages, so it is not a list."""
+    for rx in (_PAGES_AFTER, _PAGES_BEFORE):
+        for m in rx.finditer(text):
+            if _NOT_PAGES.search(m.group(0)):
+                continue
+            names = [n.strip(" .") for n in re.split(r"(?i)\s*(?:,|/|&|\band\b)\s*", m.group("list")) if n.strip(" .")]
+            names = [re.sub(r"(?i)^(?:a|an|the)\s+", "", n) for n in names]
+            if len(names) < 2 or any(len(n.split()) > 3 or n.lower() in ("etc", "more", "others") for n in names):
+                continue
+            if rx is _PAGES_BEFORE:   # "home, about and contact pages": the list ends at the clause start
+                start = max(m.start(), max(text.rfind(c, 0, m.end()) for c in ".;:!?\n") + 1)
+                names = [n for n in re.split(r"(?i)\s*(?:,|/|&|\band\b)\s*", text[start:m.end()].strip())]
+                names = [re.sub(r"(?i)\s*pages?$|^(?:a|an|the|we need|need|want)\s+", "", n).strip() for n in names]
+                names = [n for n in names if n]
+                if names:   # "a site with home": the list starts after the lead-in words
+                    lead = re.search(r"(?i)^.*\b(?:with|needs?|wants?|have|has|includes?|including|for|of)\s+", names[0])
+                    if lead:
+                        start += text[start:].lower().find(names[0].lower()) + lead.end()
+                        names[0] = names[0][lead.end():]
+                if len(names) < 2 or any(len(n.split()) > 3 for n in names):
+                    continue
+                return start + (len(text[start:m.end()]) - len(text[start:m.end()].lstrip())) if not lead else start, m.end(), names
+            return m.start(), m.end(), names
+    return None
+
+
 def _without(title: str, word: str) -> str:
     """The title with a vague word taken out ("Simple website for a cafe" -> "Website for a cafe")."""
     out = re.sub(r"(?i)(?<![\w])" + re.escape(word) + r"(?![\w])\s*(?:and\s+|,\s*)?", "", title).strip(" ,")
@@ -208,6 +262,35 @@ def review(text: str, *, post=None, use_ai: bool = True) -> Review:
             holder.title = _without(holder.title, hit.word)
         add(status="unclear", decision=decision, title=f"“{hit.word}” is open to interpretation",
             quote=hit.word, start=hit.start, end=hit.end, question=question)
+
+    # --- a calendar date settles the deadline even beside a word like "fast": the date is kept, confirmed, and the
+    # word stays as its own Unclear point, asking whether the date stands ("We need it fast, launch on 15 January")
+    when = _date(text) if "deadline" in needed else None
+    if when and not any(p.decision == "deadline" and p.status == "confirmed" for p in points):
+        rushed = [p for p in points if p.decision == "deadline"]
+        clause = _clause(text, when.start(), when.end())
+        start = text.find(clause)
+        for p in list(rushed):
+            if p.start <= when.start() and when.end() <= p.end:   # a point quoting the date itself is replaced
+                points.remove(p)
+                rushed.remove(p)
+        add(status="confirmed", decision="deadline", title=clause[:1].upper() + clause[1:] if len(clause) <= 50 else when.group(0),
+            quote=clause if len(clause) <= 50 else when.group(0),
+            start=start if len(clause) <= 50 else when.start(), end=(start + len(clause)) if len(clause) <= 50 else when.end())
+        for p in rushed:
+            if p.status == "unclear":
+                p.question = (f"You wrote “{p.quote}” and “{short(clause, 50)}”. Is {when.group(0).strip()} the date to plan "
+                              f"for, or do you need it sooner?")
+
+    # --- a list of named pages settles the pages ("4 pages: Home, Services, About, Contact")
+    listed_pages = _page_list(text) if "pages" in needed else None
+    if listed_pages and not any(p.decision == "pages" and p.status == "confirmed" for p in points):
+        a, b, names = listed_pages
+        for p in [p for p in points if p.decision == "pages" and p.start >= 0 and a <= p.start and p.end <= b]:
+            points.remove(p)   # "pages" inside the list was only a mention of it
+        if not any(p.decision == "pages" for p in points):
+            add(status="confirmed", decision="pages", title=f"{len(names)} pages: {', '.join(n[:1].upper() + n[1:] for n in names)}",
+                quote=text[a:b], start=a, end=b)
 
     # --- a budget is confirmed only when it is firm, and only in the currency the client wrote (as in a reply)
     for p in points:

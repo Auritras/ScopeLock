@@ -301,3 +301,29 @@ def test_an_app_with_logins_wanted_in_days_is_asked_about():
     calm = review("Website for my bakery, ready in 10 days.", post=fake_ai([
         {"status": "confirmed", "decision": "deadline", "title": "10 days", "quote": "ready in 10 days"}]))
     assert next(p for p in calm.points if p.decision == "deadline").status == "confirmed"   # a small site in 10 days is fine
+
+
+def test_an_explicit_date_is_kept_beside_a_vague_word(monkeypatch):
+    """Code checks only: "fast" must not take the place of "15 January 2027". The date settles the deadline, and
+    "fast" stays as its own Unclear point asking whether the date stands."""
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review("Need a website for my design studio. We need it fast, launch on 15 January 2027.")
+    deadline = next(b for b in r.brief if b["decision"] == "deadline")
+    assert deadline["status"] == "confirmed" and "15 January 2027" in deadline["value"]
+    fast = next(p for p in r.points if p.quote == "fast")
+    assert fast.status == "unclear" and "15 January 2027" in fast.question
+    # a date in the past is not a deadline
+    old = review("We were founded on 12 March 2019 and need a website.")
+    assert next(b for b in old.brief if b["decision"] == "deadline")["status"] != "confirmed"
+
+
+def test_a_numbered_page_list_settles_the_pages(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    r = review("Need a website. 4 pages: Home, Services, About, Contact.")
+    pages = next(b for b in r.brief if b["decision"] == "pages")
+    assert pages["status"] == "confirmed" and pages["value"] == "4 pages: Home, Services, About, Contact"
+    assert review("Website with home, about and contact pages.").brief  # the list may come before "pages" too
+    assert next(b for b in review("Website with home, about and contact pages.").brief if b["decision"] == "pages")["status"] == "confirmed"
+    # a count alone names no pages, and social media pages are not the site's pages
+    for t in ("Website with 5 pages.", "New website, link it to our Instagram and Facebook pages."):
+        assert next(b for b in review(t).brief if b["decision"] == "pages")["status"] != "confirmed"

@@ -45,7 +45,7 @@ export function Quote({ changes = [], onChange, title, quote, q, setQ, open, ope
           <SwapButton onClick={async () => (await copyText(text)) || (say('Copy failed: select the text and copy it'), false)} done="Copied" disabled={!lines.length} className="rounded-lg bg-green px-3 py-2 text-sm font-semibold text-bone hover:bg-green/90 disabled:opacity-40 sm:px-4">Copy quote</SwapButton>
           <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"
             className="rounded-lg border border-green/30 px-3 py-2 text-center text-sm font-semibold text-green hover:bg-green-soft sm:px-4">WhatsApp</a>
-          <button onClick={() => window.print()} aria-label="Print or save the quote as PDF" className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
+          <button onClick={() => window.print()} className="rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft sm:px-4">
             <span className="sm:hidden">Save PDF</span><span className="hidden sm:inline">Print or save as PDF</span>
           </button>
         </div>
