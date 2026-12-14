@@ -6,6 +6,7 @@ import { CountUp } from './CountUp.jsx'
 import { still, useInView } from './motion.js'
 import Review from './Review.jsx'
 import { reviewRequest, toJs, wakeServer } from './lib.js'
+import { readScreenshot } from './ocr.js'
 import { Recent } from './Recent.jsx'
 import { addRecent, clearRecent, loadRecent, removeRecent, replaceRecentReview } from './recent.js'
 import { SAMPLES } from './samples.js'
@@ -74,6 +75,8 @@ export default function App() {
   const [picked, setPicked] = useState(null)
   const [flash, setFlash] = useState(0)
   const [dragging, setDragging] = useState(false)
+  const [reading, setReading] = useState('') // a screenshot being read into the box: what is happening
+  const [shot, setShot] = useState(null)     // { mine } once a screenshot was read into the box, until it is edited
   const marks = useMemo(() => vagueMarks(text), [text])
   const [recent, setRecent] = useState(loadRecent)
   const [undo, setUndo] = useState(null) // the review just left with "New request", for a few seconds
@@ -105,27 +108,54 @@ export default function App() {
     return () => ro.disconnect()
   }, [text, result])
 
-  // A text file dropped on the box is read into it (in the browser; nothing is uploaded).
-  const drop = async (e) => {
-    e.preventDefault()
-    setDragging(false)
-    const file = e.dataTransfer.files?.[0]
-    if (!file) return
-    if (!file.type.startsWith('text/') && !/\.(txt|md|eml)$/i.test(file.name)) {
-      return setError('Drop a text file (.txt, .md or .eml), or paste the message.')
+  // A text file or a screenshot dropped on the box (or a screenshot pasted, or picked with the button) is read into
+  // it in the browser; nothing is uploaded. A screenshot of a chat keeps only the client's messages, as a reply does.
+  const addFile = async (file) => {
+    if (!file || busy || reading) return
+    const image = file.type.startsWith('image/')
+    if (!image && !file.type.startsWith('text/') && !/\.(txt|md|eml)$/i.test(file.name)) {
+      return setError('Add a screenshot or a text file (.txt, .md or .eml), or paste the message.')
     }
     cancelAnimationFrame(typing.current)
     pending.current = null
-    setText(await file.text())   // all of it: a file over the limit is said so under the box, never cut silently
-    setPicked(null)
     setError('')
+    if (!image) {
+      setText(await file.text())   // all of it: a file over the limit is said so under the box, never cut silently
+      setShot(null)
+    } else {
+      try {
+        setReading('Reading the screenshot on this device…')
+        const r = await readScreenshot(file, { onProgress: (pc) => setReading(pc == null
+          ? 'Getting the reader ready (the first time takes a few seconds)…' : `Reading the screenshot on this device: ${pc}%`) })
+          .catch((e) => { throw /decod|image|load/i.test(e?.message || '') ? new Error('That picture could not be opened. It may be damaged; take the screenshot again.') : e })
+        if (!r.client.length) {
+          throw new Error(r.mine.length
+            ? 'Only your own messages (on the right) were found in this screenshot. ScopeLock reviews what the client wrote.'
+            : 'No text was found in that picture.')
+        }
+        const read = r.client.join('\n')
+        setText((t) => (t.trim() ? `${t.trim()}\n${read}` : read))
+        setShot({ mine: r.mine.length })
+      } catch (e) {
+        return setError(e.message)
+      } finally {
+        setReading('')
+      }
+    }
+    setPicked(null)
     setFlash((n) => n + 1)
+  }
+  const drop = (e) => {
+    e.preventDefault()
+    setDragging(false)
+    addFile(e.dataTransfer.files?.[0])
   }
 
   // A sample is written into the box, quickly, as if typed. Nothing runs until "Review request".
   const fill = (s) => {
     cancelAnimationFrame(typing.current)
     setError('')
+    setShot(null)
     setPicked(s.label)
     setFlash((n) => n + 1)
     box.current.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' })
@@ -210,7 +240,7 @@ export default function App() {
       setUndo(null)
       // The request now lives in its review (and in Recent): the box is emptied, so a reload or the logo never brings
       // it back to have the next request pasted onto it. "Edit the request" puts it back when wanted.
-      setText('')
+      setText(''); setShot(null)
       pending.current = null
       const id = list[0]?.id
       swap(() => setResult({ text: t, review, id }))
@@ -253,7 +283,7 @@ export default function App() {
   // `now`: Back or Forward, which switch at once. An animated switch waits for the page to paint, so a page that is not
   // painting at that moment could be left on the old screen under the new address.
   const leave = (msg = 'Started a new request.', keepText = false, now = false) => {
-    if (!keepText) { setText(''); pending.current = null; setPicked(null) }
+    if (!keepText) { setText(''); setShot(null); pending.current = null; setPicked(null) }
     setUndo({ result, state: sessionStorage.getItem('sl_state'), msg })
     setRecent(loadRecent()) // the review's latest edits and replies are in the list now
     setDemo(false)
@@ -352,20 +382,26 @@ export default function App() {
           <div onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={drop}
             className={`sheet relative rounded-xl border shadow-[0_1px_0_#d9cfbf,0_18px_40px_-24px_rgba(15,55,43,.35)] transition-colors ${dragging ? 'border-pen border-dashed' : 'border-line'}`}>
             <DraftMarks text={text} marks={marks} />
-            <textarea ref={box} id="request" value={text} disabled={busy} aria-label="The client’s request" aria-describedby="request-count"
+            <textarea ref={box} id="request" value={text} disabled={busy || Boolean(reading)} aria-label="The client’s request" aria-describedby="request-count"
               spellCheck={false} autoCorrect="off" autoCapitalize="sentences"
-              onChange={(e) => { cancelAnimationFrame(typing.current); pending.current = null; setText(e.target.value); setError(''); setPicked(null) }}
+              onChange={(e) => { cancelAnimationFrame(typing.current); pending.current = null; setText(e.target.value); setError(''); setPicked(null); if (!e.target.value.trim()) setShot(null) }}
+              onPaste={(e) => { const f = e.clipboardData.files[0]; if (f?.type.startsWith('image/')) { e.preventDefault(); addFile(f) } }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run() }}
               placeholder="Need a site for my bakery, modern look, with online orders, ASAP…"
               className="relative block min-h-64 w-full resize-none overflow-hidden bg-transparent py-[7px] pl-14 pr-5 font-mono text-[17px] leading-8 text-ink placeholder:text-[#9b9282] focus:outline-none" />
-            {dragging && <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-xl bg-paper/85 font-hand text-3xl text-pen-deep">Drop the text file here</span>}
+            {dragging && <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-xl bg-paper/85 font-hand text-3xl text-pen-deep">Drop the screenshot or text file here</span>}
             {flash > 0 && <span key={flash} aria-hidden="true" className="sheet-fill pointer-events-none absolute inset-0 rounded-xl" />}
             {busy && <span aria-hidden="true" className="scan pointer-events-none absolute inset-0 overflow-hidden rounded-xl"><i /></span>}
           </div>
           {busy ? <Reading key="reading" waiting={waiting} onStop={() => { running.current?.abort(); setWaiting(0) }} /> : (
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
               <PenButton type="submit" className="text-base">Review request</PenButton>
-              <span className="hidden text-sm text-muted pointer-fine:inline"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden lg:inline"> · or drop a .txt file on the box</span></span>
+              <label className={`cursor-pointer rounded-lg border border-green/30 px-3 py-2 text-sm font-semibold text-green hover:bg-green-soft focus-within:ring-2 focus-within:ring-green ${reading ? 'pointer-events-none opacity-50' : ''}`}>
+                + Screenshot
+                <input type="file" accept="image/*" className="sr-only" disabled={Boolean(reading)}
+                  onChange={(e) => { addFile(e.target.files[0]); e.target.value = '' }} />
+              </label>
+              <span className="hidden text-sm text-muted pointer-fine:inline"><kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Ctrl</kbd> + <kbd className="rounded border border-line bg-paper px-1.5 font-mono text-xs">Enter</kbd><span className="hidden lg:inline"> · or drop or paste a screenshot on the box</span></span>
               <span id="request-count" className={`tabular ml-auto text-sm ${over > 0 ? 'font-semibold text-pen-deep' : 'text-muted'}`}>{(over + MAX).toLocaleString()} / {MAX.toLocaleString()}</span>
             </div>
           )}
@@ -375,6 +411,13 @@ export default function App() {
             <p role="status" className="mt-3 font-medium text-pen-deep">
               {over.toLocaleString()} characters over the {MAX.toLocaleString()} limit. Remove what is not about the work
               (signatures, older quoted messages) before reviewing, so nothing at the end is lost.
+            </p>
+          )}
+          {reading && <p role="status" className="mt-3 text-sm text-green">{reading}</p>}
+          {shot && !busy && !reading && (
+            <p role="status" className="mt-3 text-sm text-green">
+              Read from a screenshot on this device; the picture was not uploaded. Only the client’s messages were
+              kept{shot.mine ? ` (${shot.mine} of yours left out)` : ''}. Check names and amounts against the picture before reviewing.
             </p>
           )}
           {error && <p role="alert" className="mt-3 font-medium text-pen-deep">{error}</p>}
