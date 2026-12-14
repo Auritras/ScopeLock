@@ -14,12 +14,13 @@ import { Specimen } from './Specimen.jsx'
 import { vagueMarks } from './vague.js'
 
 const MAX = 8000
-// The held-out scores with the AI from the run of 8 December 2026 (the Round 2 run in the reliability page's dated runs).
+// The independent set (61 real client requests) with the AI, from the blind run of 13 December 2026 (in the
+// reliability page's dated runs).
 const SCORES = [
-  [0, 15, 'requests with a quote that was not in the client’s words. Every quote the AI gives is checked in code.'],
-  [17, 19, 'vague phrases caught, like “sleek”, “ASAP” or “not too expensive”.'],
-  [58, 65, 'missing decisions caught: the budget, the deadline, what counts as done, and the rest.'],
-  [2, 60, 'decisions shown as missing when the client had in fact settled them.'],
+  [0, 61, 'requests with a quote that was not in the client’s words. Every quote the AI gives is checked in code.'],
+  [229, 303, 'missing decisions caught: the budget, the deadline, what counts as done, and the rest.'],
+  [22, 288, 'decisions shown as missing when the client had in fact settled them.'],
+  [120, 308, 'vague phrases caught, like “sleek”, “ASAP” or “not too expensive”. Real clients use many; this is the weakest score.'],
 ]
 const LOOP = [
   ['Paste the request', 'Every phrase is marked confirmed or unclear, and every decision the project needs but the client never mentioned is listed as missing.'],
@@ -466,10 +467,10 @@ export default function App() {
         </section>
 
         <section ref={scoreRef} className={`mt-20 ${scoreIn ? 'in' : ''}`} aria-labelledby="scores">
-          <h2 id="scores" className="font-display text-2xl text-green sm:text-3xl">Tested on requests it had never seen</h2>
+          <h2 id="scores" className="font-display text-2xl text-green sm:text-3xl">Tested on 61 real client requests</h2>
           <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">
-            15 hand-marked client requests, frozen before ScopeLock was first run on them and never tuned on. With the AI reading
-            (run of 8 December 2026):
+            Real [Hiring] posts from Reddit, copied word for word, none skipped for being hard, and marked by hand. With the
+            AI reading, run blind on 13 December 2026:
           </p>
           <dl className="mt-8 grid gap-x-8 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
             {SCORES.map(([n, of, what], i) => (
@@ -483,8 +484,8 @@ export default function App() {
             ))}
           </dl>
           <p className="mt-4 max-w-[70ch] text-sm leading-relaxed text-muted">
-            Our own team wrote and marked the test requests, so this is not an independent test: an independent set is being
-            written by people who have not seen the rules.{' '}
+            The marks were drafted with Claude and checked by two of us who did not write the rules, so this is not a fully
+            independent test. On our own 15 held-out requests the AI catches 16 of 19 vague words.{' '}
             <a className="font-semibold text-green underline underline-offset-2" href="#/reliability">See every case, miss and false alarm, by language and project type</a>.
           </p>
         </section>
