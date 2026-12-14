@@ -334,8 +334,11 @@ frontend/  React + Vite + Tailwind CSS
 
 ## Team
 
-| Member | Role |
-|---|---|
-| Tanmoy Ghosh | Team leader, UI/UX and frontend |
-| Auritras Maitra | Backend and AI |
-| Priyabrata Mondal | Research and testing |
+| Member | Role | What they did |
+|---|---|---|
+| Tanmoy Ghosh | Team leader, UI/UX and frontend | Decided how ScopeLock looks and feels: the paper-and-red-pen style, the colours and type, and how each screen of the loop is laid out. |
+| Auritras Maitra | Backend and AI | Built the review engine and the API: the AI prompt and the checks that drop any point not quoting the client, the code rules for vague words, dates and budgets, and the scored test sets. |
+| Priyabrata Mondal | Research and testing | Went through Reddit's hiring posts to find real client requests, the source of the 61-case independent set. |
+
+All the code was committed from one account (Auritras's), so the commit history does not show who did what; the
+table above does.
