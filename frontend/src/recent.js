@@ -26,6 +26,12 @@ export function addRecent(text, review) {
   return save([entry, ...loadRecent().filter((r) => r.text !== text)].slice(0, MAX))
 }
 
+// The AI's reading replaces the first look from the code checks. The work done on the first look is dropped with it:
+// it was made on points the AI may have read differently.
+export function replaceRecentReview(id, review) {
+  return save(loadRecent().map((r) => (r.id === id ? { id: r.id, at: r.at, text: r.text, review } : r)))
+}
+
 // The work done on a review (edits, reworded questions, the client's replies), saved with it so reopening it later
 // picks up where it was left.
 export function saveRecentState(text, state) {

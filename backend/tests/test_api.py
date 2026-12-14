@@ -62,3 +62,18 @@ def test_only_scopelock_websites_may_call_the_api():
     assert allowed("http://localhost:5173")
     assert not allowed("https://evil.example.com")
     assert not allowed("https://scope-lock-beta.vercel.app.evil.com")
+
+
+def test_a_quick_review_never_calls_the_ai(monkeypatch):
+    """The page's first look: code checks only, at once, even with a key set; the full review follows."""
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    from app.engine import ai
+
+    def boom(*a, **k):
+        raise AssertionError("the quick review must not call the AI")
+    monkeypatch.setattr(ai, "read_request", boom)
+    r = client.post("/api/review", json={"text": "Need a simple website for my bakery ASAP", "quick": True})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["ai"]["used"] is False and "still reading" in body["ai"]["note"]
+    assert any(p["status"] == "unclear" for p in body["points"])

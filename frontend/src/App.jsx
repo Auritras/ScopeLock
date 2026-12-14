@@ -7,7 +7,7 @@ import { still, useInView } from './motion.js'
 import Review from './Review.jsx'
 import { reviewRequest, toJs, wakeServer } from './lib.js'
 import { Recent } from './Recent.jsx'
-import { addRecent, clearRecent, loadRecent, removeRecent } from './recent.js'
+import { addRecent, clearRecent, loadRecent, removeRecent, replaceRecentReview } from './recent.js'
 import { SAMPLES } from './samples.js'
 import { Specimen } from './Specimen.jsx'
 import { vagueMarks } from './vague.js'
@@ -45,11 +45,16 @@ export default function App() {
     // recent reviews are listed there.
     const id = reviewId()
     if (!id) return null
-    if (saved?.id === id) return saved
+    if (saved?.id === id && !saved.review?.pending) return saved
     const r = loadRecent().find((x) => x.id === id)
     if (!r) return null
     if (r.state) sessionStorage.setItem('sl_state', JSON.stringify(r.state))
-    return { text: r.text, review: r.review, id: r.id }
+    // A first look whose AI reading never came (the page was reloaded or closed while it read): say so, so the
+    // review offers to run it again instead of waiting for ever.
+    const review = r.review.pending
+      ? { ...r.review, pending: false, ai: { ...r.review.ai, note: 'The page was reloaded before the AI finished reading.' } }
+      : r.review
+    return { text: r.text, review, id: r.id }
   })
   useEffect(() => {
     if (result) sessionStorage.setItem('sl_result', JSON.stringify(result))
@@ -171,14 +176,30 @@ export default function App() {
     setBusy(true)
     running.current?.abort()
     running.current = new AbortController()
-    try {
-      let review = await reviewRequest(t, running.current.signal, setWaiting)
-      // The AI's free plan is often busy for a moment: wait a little and ask once more before showing the code checks only.
-      if (!review.ai?.used && !/allowance/i.test(review.ai?.note || '')) {
-        await new Promise((r) => setTimeout(r, 6000))
-        if (!running.current.signal.aborted) review = await reviewRequest(t, running.current.signal, setWaiting)
+    const ctl = running.current
+    // The AI takes a few seconds. The code checks answer at once, so they are shown first, marked as a first look,
+    // and the AI's reading replaces them when it comes (see upgrade). A sample, read ahead by the server, comes back
+    // from the AI at once: then the first look is skipped.
+    const full = (async () => {
+      let r = await reviewRequest(t, ctl.signal, setWaiting)
+      // The AI's free plan is often busy for a moment: wait a little and ask once more before settling for the code checks.
+      if (!r.ai?.used && !/allowance/i.test(r.ai?.note || '')) {
+        await new Promise((res) => setTimeout(res, 6000))
+        if (!ctl.signal.aborted) r = await reviewRequest(t, ctl.signal, setWaiting)
       }
-      review.points = toJs(t, review.points)
+      return { ...r, points: toJs(t, r.points) }
+    })()
+    full.catch(() => {}) // its failure is handled where it is awaited
+    const quick = reviewRequest(t, ctl.signal, setWaiting, true)
+    quick.catch(() => {})
+    try {
+      const first = await Promise.race([
+        full.then((r) => ['full', r]),
+        new Promise((res) => setTimeout(res, 400))
+          .then(() => quick)
+          .then((r) => ['quick', { ...r, points: toJs(t, r.points), pending: true }]),
+      ])
+      const review = first[1]
       // Nothing confirmed and nothing unclear: the text never says what to make (a greeting, a joke, a test). A
       // review of ten "Missing" would only confuse, so say so instead.
       if (review.points.every((p) => p.status === 'missing')) {
@@ -191,8 +212,15 @@ export default function App() {
       // it back to have the next request pasted onto it. "Edit the request" puts it back when wanted.
       setText('')
       pending.current = null
-      swap(() => setResult({ text: t, review, id: list[0]?.id }))
+      const id = list[0]?.id
+      swap(() => setResult({ text: t, review, id }))
       window.scrollTo({ top: 0 })
+      if (first[0] === 'quick') {
+        // the AI failed after the first look was shown: keep the code checks, with the reason
+        full.then((r) => upgrade(id, r), (e) => {
+          if (e.name !== 'AbortError') upgrade(id, { ...review, pending: false, ai: { ...review.ai, note: e.message } })
+        })
+      }
     } catch (e) {
       if (e.name !== 'AbortError') setError(e.message)
       setDemo(false)
@@ -201,6 +229,24 @@ export default function App() {
       setBusy(false)
     }
   }
+
+  // The AI's reading of a review shown as a first look. Untouched, it replaces the first look at once, on the same
+  // tab; once something was edited, the review offers it instead (Review's `upgrade`), so no work vanishes unasked.
+  const [later, setLater] = useState(null) // { id, review }
+  const shown = useRef(null)
+  useEffect(() => { shown.current = result?.id })
+  const take = (review) => {
+    const tab = JSON.parse(sessionStorage.getItem('sl_state') || '{}')?.tab
+    sessionStorage.setItem('sl_state', JSON.stringify(tab ? { tab } : {}))
+    setResult((r) => ({ ...r, review, v: (r.v ?? 0) + 1 }))
+  }
+  const upgrade = (id, review) => {
+    setRecent(replaceRecentReview(id, review))
+    if (shown.current !== id) return
+    if (sessionStorage.getItem('sl_touched') === id) setLater({ id, review })
+    else take(review)
+  }
+  const takeLater = () => { if (later && shown.current === later.id) take(later.review); setLater(null) }
 
   // "New request" (or N, or Back) leaves the review for an empty box, but the review can be brought back for a few
   // seconds, edits and replies included. "Edit the request" keeps its text in the box.
@@ -271,7 +317,8 @@ export default function App() {
   }
 
   useEffect(() => { openRef.current = open })
-  if (result) return <Review key={result.id ?? result.text} text={result.text} data={result.review} onNew={() => leave()} onEdit={edit} onRetry={() => run(result.text)} demo={demo} onDemoEnd={() => setDemo(false)} />
+  if (result) return <Review key={`${result.id ?? result.text}-${result.v ?? 0}`} id={result.id} text={result.text} data={result.review}
+    upgrade={later?.id === result.id ? takeLater : null} onNew={() => leave()} onEdit={edit} onRetry={() => run(result.text)} demo={demo} onDemoEnd={() => setDemo(false)} />
 
   return (
     <div className="min-h-screen overflow-x-clip">

@@ -54,7 +54,7 @@ export function Quote({ changes = [], onChange, title, quote, q, setQ, open, ope
 
       {open > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border-2 border-dashed border-ochre/60 bg-ochre-soft/60 px-4 py-3 text-sm">
-          <p className="min-w-0 flex-1">
+          <p className="min-w-0 basis-full sm:basis-0 sm:flex-1">
             <span className="font-semibold">{open} {open === 1 ? 'decision is' : 'decisions are'} still open</span> ({openLabels.join(', ')}).
             You can price the work now; those terms read “{TBC}” and the quote is marked as a draft.
           </p>

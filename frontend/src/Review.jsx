@@ -35,7 +35,7 @@ const TONES = {
 }
 const TABS = [['points', 'Points'], ['brief', 'Brief'], ['questions', 'Questions'], ['reply', 'Reply'], ['quote', 'Quote']]
 
-export default function Review({ text, data, onNew, onEdit, onRetry, demo = false, onDemoEnd }) {
+export default function Review({ id, text, data, upgrade, onNew, onEdit, onRetry, demo = false, onDemoEnd }) {
   const [retrying, setRetrying] = useState(false)
   // Edits and replies are kept in this tab's session storage with the review, so a refresh loses nothing.
   const [saved] = useState(() => JSON.parse(sessionStorage.getItem('sl_state') || 'null'))
@@ -72,11 +72,16 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
   const [tour, setTour] = useState(null) // the guided tour: { step, of, say, done? }
   const [autoReply, setAutoReply] = useState(null)
   const [focusQs, setFocusQs] = useState(null) // decisions whose questions to point at, from the scope map's key
+  const base = useRef(null) // the work as first shown, to tell whether anything was changed since
   useEffect(() => {
     const state = { tab, fields, checklist, questions, asked: [...asked], rounds, tone, quote: q }
     sessionStorage.setItem('sl_state', JSON.stringify(state))
     saveRecentState(text, state)
-  }, [text, tab, fields, checklist, questions, asked, rounds, tone, q])
+    // Anything changed but the tab: the AI's reading, when it comes, is offered rather than swapped in (see App).
+    const work = JSON.stringify({ ...state, tab: '' })
+    if (base.current === null) base.current = work
+    else if (work !== base.current && id) sessionStorage.setItem('sl_touched', id)
+  }, [id, text, tab, fields, checklist, questions, asked, rounds, tone, q])
   const needed = fields.filter((f) => f.decision !== 'other')
   const decided = needed.filter((f) => f.value.trim()).length
   const open = needed.filter((f) => !f.value.trim())
@@ -323,9 +328,16 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
         </button>
       </Header>
 
-      <main id="main" tabIndex={-1} className="mx-auto grid max-w-6xl focus:outline-none gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <main id="main" tabIndex={-1} className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] focus:outline-none gap-8 px-5 pb-24 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Without the AI only the code checks ran: say so where it is seen, not only in "How this was read". */}
-        {!data.ai?.used && onRetry && (
+        {upgrade && (
+          <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border-2 border-green/30 bg-green-soft px-4 py-3 text-sm lg:col-span-2">
+            <p className="min-w-0 basis-full sm:basis-0 sm:flex-1"><span className="font-semibold">The AI has finished reading.</span>{' '}
+              Its reading may mark more points; showing it replaces the edits made on this first look.</p>
+            <button onClick={upgrade} className="shrink-0 rounded-lg bg-green px-3.5 py-2 font-semibold text-bone hover:bg-green/90">Show the AI’s reading</button>
+          </div>
+        )}
+        {!data.ai?.used && !data.pending && onRetry && (
           <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border-2 border-dashed border-ochre/60 bg-ochre-soft/60 px-4 py-3 text-sm lg:col-span-2">
             <p className="min-w-0 flex-1"><span className="font-semibold">Only the code checks ran.</span>{' '}
               {/daily|allowance|today/i.test(data.ai?.note || '') ? 'The AI’s free allowance for today is used up' : 'The AI service did not answer'}, so
@@ -342,7 +354,7 @@ export default function Review({ text, data, onNew, onEdit, onRetry, demo = fals
           onAsk={() => { setTab(rounds.length ? 'reply' : 'questions'); showTabs() }}
           onQuote={() => { setTab('quote'); showTabs() }}
           onOpen={(ds) => { setFocusQs(new Set(ds)); setTab('questions') }}
-          ai={data.ai} />
+          ai={data.ai} pending={data.pending && !upgrade} />
         <section aria-labelledby="req-title" className="lg:sticky lg:top-6 lg:self-start">
           <h2 id="req-title" className="font-display text-2xl text-green">The request</h2>
           <p className="mt-1 text-sm text-muted">{data.project_label} · the client’s own words, marked up</p>
@@ -529,7 +541,7 @@ function titleOf(value = '') {
 
 // The scope map: one block per decision this kind of project needs, coloured by where it stands. Clicking a block
 // opens that field in the brief.
-function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk, onQuote, onOpen, ai }) {
+function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, onAsk, onQuote, onOpen, ai, pending }) {
   const left = fields.length - decided
   const state = (f) => (f.value.trim() ? (byYou(f) === 'added' ? 'yours' : 'confirmed') : f.status === 'unclear' ? 'unclear' : 'missing')
   const look = {
@@ -548,7 +560,7 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
               ? 'Every decision is settled. The brief is ready to quote on.'
               : <><span className="font-semibold text-green"><Count to={decided} /> of {fields.length} decisions settled.</span> {left} still open: ask before you quote.</>}
           </p>
-          <Trust ai={ai} yours={fields.filter((f) => state(f) === 'yours').length} />
+          <Trust ai={ai} pending={pending} yours={fields.filter((f) => state(f) === 'yours').length} />
         </div>
         {left === 0 && (
           <div className="flex flex-wrap items-center gap-4">
@@ -604,12 +616,20 @@ function ScopeMap({ title, fields, decided, fresh, questions, rounds, onPick, on
 }
 
 // How far to trust this reading: who read it, what was checked, and what rests on the freelancer's word alone.
-function Trust({ ai, yours }) {
+function Trust({ ai, pending, yours }) {
   if (!ai) return null
+  if (pending) {
+    return (
+      <p role="status" className="mt-2 flex max-w-3xl items-center gap-2 text-sm text-muted">
+        <span aria-hidden="true" className="inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-green/25 border-t-green motion-reduce:animate-none" />
+        <span>A first look from the code checks. The AI is still reading; this updates by itself in a few seconds.</span>
+      </p>
+    )
+  }
   const read = !ai.used
     ? 'Read with the code checks only, which miss most vague words: read the request yourself before you rely on it.'
     : ai.fallback
-      ? 'Read by the smaller backup AI (the main one is busy or used up for today), then checked: every point quotes the client. It misses more, so check the open points yourself.'
+      ? 'Read by the backup model, then checked: every point quotes the client. Check the open points.'
       : 'Read by the AI, then checked: every point must quote the client’s own words, or it is dropped. It can still misread or miss a vague word.'
   return (
     <p className="mt-2 max-w-3xl text-sm text-muted">
@@ -766,14 +786,14 @@ function Brief({ asks = new Set(), onAsk, changes, onChanges, fresh, fields, set
           const partly = !f.value.trim() && f.partial
           return (
             <div key={f.decision}>
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <label htmlFor={`f-${f.decision}`} className="font-semibold">
                   {f.label}
                   {fresh.has(f.decision) && <span className="note-pop ml-2 font-hand text-lg font-normal text-green">from the reply</span>}
                 </label>
                 <span className="flex items-baseline gap-3">
                   {!f.value.trim() && asks.has(f.decision) && (
-                    <button type="button" onClick={() => onAsk([f.decision])} className="text-sm font-semibold text-pen-deep underline decoration-pen/40 underline-offset-2 hover:decoration-pen"
+                    <button type="button" onClick={() => onAsk([f.decision])} className="whitespace-nowrap text-sm font-semibold text-pen-deep underline decoration-pen/40 underline-offset-2 hover:decoration-pen"
                       aria-label={`To be confirmed: go to the question about ${f.label.toLowerCase()}`}>See the question</button>
                   )}
                   <Chip status={status} label={partly ? 'Partly settled' : undefined} />

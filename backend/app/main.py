@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 from . import samples  # noqa: E402
 from .engine import ai, voice  # noqa: E402
+from .engine.review import review  # noqa: E402
 
 MAX_CHARS = 8000
 
@@ -59,6 +60,7 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_origin_regex=ori
 
 class ReviewIn(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_CHARS)
+    quick: bool = False   # code checks only, at once: no AI call, so it does not count against the rate limit
 
 
 # A small in-memory limit per network address, so one visitor cannot use up the free AI quota.
@@ -95,6 +97,8 @@ def post_review(body: ReviewIn, request: Request):
     text = body.text.strip()
     if len(text) < 8:
         raise HTTPException(422, "Paste the client's full message: there is not enough here to review.")
+    if body.quick:
+        return review(text, use_ai=False).to_dict()
     if not samples.ready(text):
         _limit(_visitor(request))
     return samples.review_dict(text)

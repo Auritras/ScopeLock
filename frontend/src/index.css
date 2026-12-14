@@ -262,3 +262,14 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .spin { animation: none; border-style: dotted; }
   .conf-mark { background-size: 100% 2px; }
 }
+
+/* Touch screens: text-link buttons and checkboxes get a finger-sized tap area (at least 24px, WCAG 2.5.8) without
+   moving the layout: the padding is taken back by a negative margin. */
+@media (pointer: coarse) {
+  main button:not([class*="py-"]):not([class*="h-"]):not([role="tab"]) { padding-block: 0.6rem; margin-block: -0.6rem; }
+  main input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+}
+
+/* Stamps land scaled up for a moment; on a phone that must not make the page scroll sideways. `clip`, unlike
+   `hidden`, makes no scroll container, so sticky headers keep working. */
+html, body { overflow-x: clip; }

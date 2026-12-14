@@ -77,7 +77,7 @@ export function Tabs({ tabs, value, onChange, label }) {
         <div aria-hidden="true" className="tab-clip pointer-events-none absolute inset-0 z-20 flex gap-1 p-1"
           style={{ clipPath: `inset(${mark.y}px ${mark.W - mark.x - mark.w}px ${mark.H - mark.y - mark.h}px ${mark.x}px round 8px)` }}>
           {tabs.map(([k, text, count]) => (
-            <span key={k} className="flex-1 rounded-lg px-3 py-2.5 text-center text-sm font-semibold text-bone">
+            <span key={k} className="flex-1 rounded-lg px-1.5 sm:px-3 py-2.5 text-center text-sm font-semibold text-bone">
               <span className="drawn" data-n={text} /> <span className="drawn tabular font-normal opacity-75" data-n={count ?? ''} />
             </span>
           ))}
@@ -85,7 +85,7 @@ export function Tabs({ tabs, value, onChange, label }) {
       )}
       {tabs.map(([k, text, count], i) => (
         <button key={k} role="tab" aria-selected={value === k} tabIndex={value === k ? 0 : -1} onClick={() => onChange(k)}
-          className={`relative z-10 flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold text-green ${value === k ? '' : 'hover:bg-green-soft'}`}>
+          className={`relative z-10 flex-1 rounded-lg px-1.5 sm:px-3 py-2.5 text-sm font-semibold text-green ${value === k ? '' : 'hover:bg-green-soft'}`}>
           {text} <span className="tabular font-normal opacity-75">{count}</span>
           <span className="sr-only"> (key {i + 1})</span>
         </button>

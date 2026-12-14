@@ -134,7 +134,8 @@ def _without(title: str, word: str) -> str:
     return (out[:1].upper() + out[1:]) if out else title
 
 
-def review(text: str, *, post=None) -> Review:
+def review(text: str, *, post=None, use_ai: bool = True) -> Review:
+    """`use_ai=False`: the code checks alone, at once (the page's first look while the AI reads)."""
     text = text.replace("\r\n", "\n")
     masked = mask_contacts(text)
     code = run_checks(text)
@@ -155,6 +156,8 @@ def review(text: str, *, post=None) -> Review:
     ai_info = {"used": False, "model": ai.MODEL, "provider": ai.PROVIDER, "proposed": 0, "dropped": 0,
                "masked": masked.count, "note": ""}
     try:
+        if not use_ai:
+            raise ai.AIError("A first look from the code checks; the AI is still reading.")
         proposed = ai.read_request(masked.text, needed, post=post)
         ai_info.update(used=True, proposed=len(proposed), model=ai.used_model(), fallback=ai.used_model() != ai.MODEL)
         seen = set()

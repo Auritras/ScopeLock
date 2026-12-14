@@ -60,8 +60,12 @@ The model reads; code decides.
 1. **Paste the request.** Confirmed phrases are underlined, unclear ones circled in red pen, and every decision the
    project needs but the client never mentioned is listed as missing. A scope map shows every decision at a glance;
    click a status in its key (Unclear 2, Missing 4) to go straight to those questions. One line under it says how far
-   to trust the reading: read by the AI, by the smaller backup AI, or by the code checks only, and how many answers
+   to trust the reading: read by the AI, by the backup model, or by the code checks only, and how many answers
    rest on your word alone. An answer you type in yourself is marked "Added by you", never as the client's words.
+   **The first look comes in under a second:** the code checks answer at once and are shown, marked "The AI is still
+   reading", and the AI's reading replaces them a few seconds later on the same tab. If you have already started
+   editing, it is offered instead ("Show the AI's reading"), so no work disappears. The samples are read ahead by the
+   server, so they show the AI's reading at once.
 2. **Send the questions,** reworded, reordered or added to as you like, as one message (friendly, formal or short, opened straight in WhatsApp or email) or as a **client link**: a page where the client sees what is agreed so far
    and answers each question in its own box (or taps "Not sure yet", and can add anything the questions missed), then sends the answers back from their own WhatsApp or email. The link
    carries everything after the `#`, which browsers never send to a server, so nothing is stored.
@@ -257,6 +261,9 @@ text and is not kept by ScopeLock.
 - **Motion is optional:** with "reduce motion" set in the system, animations and page transitions are turned off.
 - Statuses are never shown by colour alone: each says Confirmed, Unclear or Missing in words.
 - On a phone each point has "Show it in the request", which scrolls to the client's words and back.
+- **Checked at 375px wide** (a small phone) through the whole loop: review, scope map, brief, questions, the client's
+  page, both replies and the quote. Nothing scrolls sideways, and on touch screens every text button and checkbox has
+  a tap area of at least 24px (WCAG 2.5.8).
 
 Not yet done: a test with a real screen reader and a full contrast audit.
 
